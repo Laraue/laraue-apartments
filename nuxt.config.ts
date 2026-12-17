@@ -19,12 +19,12 @@ export default defineNuxtConfig({
       // The app renders in the browser only (ssr: false), so this head and the noscript link are all a crawler
       // gets from the generated page (BRD-390). The project's own page is laraue.com/crawled-apartments.
       htmlAttrs: { lang: 'en' },
-      title: "AI-Ranked Saint Petersburg Apartments",
+      title: "AI-Ranked Tbilisi Apartments",
       meta: [
-        { name: 'description', content: 'Cian and Avito apartment listings in Saint Petersburg, ranked by AI photo quality. Filter by rooms, renovation rating and price.' },
+        { name: 'description', content: 'Tbilisi flats for sale, ranked by the finish seen on their photos. Filter by rooms, renovation rating and price.' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:title', content: 'AI-Ranked Saint Petersburg Apartments' },
-        { property: 'og:description', content: 'Cian and Avito apartment listings in Saint Petersburg, ranked by AI photo quality.' },
+        { property: 'og:title', content: 'AI-Ranked Tbilisi Apartments' },
+        { property: 'og:description', content: 'Tbilisi flats for sale, ranked by the finish seen on their photos.' },
         { property: 'og:url', content: 'https://apartments.laraue.com/' },
       ],
       link: [

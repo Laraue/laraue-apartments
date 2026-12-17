@@ -97,6 +97,10 @@ const previous = () => {
   transition: opacity 0.2s;
 }
 .img-slider:hover .img-btn { opacity: 1; }
+/* a touch screen has no hover */
+@media (hover: none) {
+  .img-btn { opacity: 1; }
+}
 .img-btn.prev { left: 8px; }
 .img-btn.next { right: 8px; }
 
