@@ -12,17 +12,23 @@ export interface Advertisement {
     predictedMarketPrice: number
     squareMeterPrice: number
     realSquareMeterPrice: number
-    renovationRating: number
-    ideality: number
+    renovationRating: number | null
+    ratingConfidence: RatingConfidence
+    isDesign: boolean
     updatedAt: string
     crawledAt: string
     firstTimeCrawledAt: string
     shortDescription: string
-    advantages: string[]
     address: string | null
     houseNumber: string | null
     cityName: string | null
-    problems: string[]
+    district: string | null
+    subdistrict: string | null
+    publishedAt: string | null
+    comparedFlatsCount: number | null
+    comparedArea: string | null
+    condition: string | null
+    buildingStatus: string | null
     metroStations: Array<MetroStation>
     images: Array<AdvertisementImage>
 }
@@ -40,9 +46,15 @@ export interface AdvertisementImage{
 }
 
 export enum SourceType {
-    Cian = 0,
-    Avito = 1,
+    SsGe = 0,
     All = 999,
+}
+
+export enum RatingConfidence {
+    None = 0,
+    Low = 1,
+    Medium = 2,
+    High = 3,
 }
 
 export class Filter {
@@ -66,7 +78,23 @@ export class Filter {
     distanceInMinutes: number | null = null
     source: SourceType | null = null
     searchString: string | null = null
+    areas: string[] = []
 }
+
+export interface Area {
+    district: string
+    subdistrict: string | null
+    count: number
+}
+
+export interface MetroStationOption {
+    id: number
+    name: string
+}
+
+// the last rooms option stands for that many rooms or more
+export const maxRoomsOption = 4
+const maxRooms = 20
 
 export const useApartmentsApi = () => {
     const client = useApartmentsClient()
@@ -78,13 +106,15 @@ export const useApartmentsApi = () => {
             body: {
                 filter: {
                     ...filter,
-                    minPrice: filter.minPrice ? filter.minPrice * 1000000 : null,
-                    maxPrice: filter.maxPrice ? filter.maxPrice * 1000000 : null,
+                    minPrice: filter.minPrice ? filter.minPrice * 1000 : null,
+                    maxPrice: filter.maxPrice ? filter.maxPrice * 1000 : null,
                     source: toNumber(filter.source),
                     distanceInMinutes: toNumber(filter.distanceInMinutes),
                     metroIds: toNumber(filter.metroIds),
                     sortOrder: toNumber(filter.sortOrder),
-                    roomsCount: toNumber(filter.roomsCount),
+                    roomsCount: filter.roomsCount.flatMap(rooms => rooms === maxRoomsOption
+                        ? Array.from({ length: maxRooms - rooms + 1 }, (_, i) => rooms + i)
+                        : [rooms]),
                 },
                 pagination: {
                     page: page,
@@ -106,7 +136,13 @@ export const useApartmentsApi = () => {
         return parseFloat(source);
     }
 
+    const loadAreas = () => client<Area[]>('advertisements/areas')
+
+    const loadMetroStations = () => client<MetroStationOption[]>('metro-stations')
+
     return {
+        loadAreas,
+        loadMetroStations,
         loadApartments,
     }
 }

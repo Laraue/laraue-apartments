@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { RatingConfidence } from "~/composables/apartmentsApi";
   import LaImgSlider from "~/components/LaImgSlider.vue";
 
   const filter = reactive<Filter>(new Filter())
@@ -6,7 +7,7 @@
   const route = useRoute()
 
   import { useInfiniteScroll } from '@vueuse/core'
-  const { loadApartments } = useApartmentsApi();
+  const { loadApartments, loadAreas, loadMetroStations } = useApartmentsApi();
   const { t } = useI18n();
 
   const lastLoadedOffset = ref<null | number>(null)
@@ -53,7 +54,7 @@
 
   const moneyFormatter = new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'RUB',
+    currency: 'USD',
     maximumFractionDigits: 0,
   });
 
@@ -75,38 +76,85 @@
   if (query.maxRenovationRating)
     filter.maxRenovationRating = Number.parseInt(query.maxRenovationRating as string);
 
+  const areas = ref<Area[]>([])
+  const metroStations = ref<MetroStationOption[]>([])
+  const districts = computed(() => {
+    const result = new Map<string, Area[]>()
+    for (const area of areas.value)
+      result.set(area.district, [...(result.get(area.district) ?? []), area])
+    return [...result].map(([name, items]) => ({
+      name,
+      count: items.reduce((sum, i) => sum + i.count, 0),
+      subdistricts: items.filter(i => i.subdistrict),
+    }))
+  })
+
+  const selectedArea = computed({
+    get: () => filter.areas[0] ?? '',
+    set: (value: string) => { filter.areas = value ? [value] : [] },
+  })
+  const selectedStation = computed({
+    get: () => filter.metroIds[0] ?? 0,
+    set: (value: number) => { filter.metroIds = value ? [value] : [] },
+  })
+
+  try {
+    [areas.value, metroStations.value] = await Promise.all([loadAreas(), loadMetroStations()]);
+    metroStations.value.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  catch (error) {
+    console.error(error);
+  }
+
   await loadAdvertisements();
   watch(() => filter, async () => {
     await loadAdvertisements();
   }, { deep: true });
 
-  const isPriceInMarket = (item: Advertisement) => item.totalPrice < item.predictedMarketPrice;
+  // how far the price is from the one similar flats ask, in percent
+  const getPriceDifference = (item: Advertisement) =>
+    Math.round((item.totalPrice / item.predictedMarketPrice - 1) * 100);
+  const getPriceComparison = (item: Advertisement) => {
+    const difference = getPriceDifference(item);
+    const verdict = difference === 0 ? 'Same price as' : `${Math.abs(difference)}% ${difference < 0 ? 'below' : 'above'}`;
+    return `${verdict} similar flats in ${item.comparedArea} (${item.comparedFlatsCount})`;
+  }
+
+  const getTitle = (item: Advertisement) => {
+    const rooms = item.roomsCount > 0 ? `${item.roomsCount}-room flat` : 'Flat';
+    const place = item.subdistrict ?? item.district;
+    return `${rooms}, ${item.square} m²${place ? `, ${place}` : ''}`;
+  }
+
+  const newFlatDays = 7
+  const isNew = (item: Advertisement) => item.publishedAt !== null
+    && Date.now() - Date.parse(item.publishedAt) < newFlatDays * 24 * 60 * 60 * 1000;
+
   const getAddressString = (item: Advertisement) => {
-    const parts = [item.cityName, item.address, item.houseNumber];
+    const parts = [item.cityName, item.district, item.address, item.houseNumber];
     return parts.filter(i => i && i.length > 0).join(', ');
   }
 
+  const getSellerState = (item: Advertisement) =>
+    [item.condition, item.buildingStatus].filter(i => i).join(' · ');
+
   const renoColor = (r: number) => {
-    if (r >= 8) return '#5a9e6f';
-    if (r >= 7) return '#c9c040';
-    if (r >= 6) return '#c9a040';
+    if (r >= 5) return '#5a9e6f';
+    if (r >= 4) return '#c9c040';
+    if (r >= 3) return '#c9a040';
     return '#c05a5a';
-  }
-
-  const opened = reactive(new Set<string>());
-  const toggleToggle = (card: Advertisement) => {
-    if (isOpened(card))
-      opened.delete(getCardKey(card));
-    else
-      opened.add(getCardKey(card));
-  }
-
-  const isOpened = (card: Advertisement) => {
-    return opened.has(getCardKey(card));
   }
 
   const getCardKey = (item: Advertisement) => {
     return item.sourceType + ' ' + item.sourceId
+  }
+
+  const confidenceTitle = (card: Advertisement) => {
+    switch (card.ratingConfidence) {
+      case RatingConfidence.High: return 'kitchen and bathroom seen';
+      case RatingConfidence.Medium: return 'kitchen or bathroom not seen';
+      default: return 'no kitchen or bathroom photos';
+    }
   }
 
   const orderings = [
@@ -116,7 +164,7 @@
     },
     {
       value: 1,
-      title: 'RUB/m2'
+      title: '$/m2'
     },
     {
       value: 2,
@@ -137,10 +185,6 @@
   ]
 
   const roomsOptions = [
-    {
-      value: 0,
-      title: 'Studio'
-    },
     {
       value: 1,
       title: '1 room'
@@ -165,16 +209,16 @@
       title: 'Any'
     },
     {
-      value: 6,
-      title: '6+'
+      value: 3,
+      title: '3+ cosmetic'
     },
     {
-      value: 7,
-      title: '7+'
+      value: 4,
+      title: '4+ basic'
     },
     {
-      value: 8,
-      title: '8+'
+      value: 5,
+      title: '5+ good'
     }
   ]
 
@@ -206,8 +250,8 @@
   })
 
   useSeoMeta({
-    title: computed(() => 'AI-Ranked SPB Apartments'),
-    description: computed(() => 'The Cian and Avito advertisements aggregator that automatically rank renovations'),
+    title: computed(() => 'AI-Ranked Tbilisi Apartments'),
+    description: computed(() => 'Tbilisi flats for sale, ranked by the finish seen on their photos'),
   })
 </script>
 
@@ -215,11 +259,27 @@
   <div id="filter-bar">
     <div class="filter-bar-inner">
       <div class="filter-top">
-        <span class="filter-title">SPB Apartments</span>
+        <span class="filter-title">Tbilisi Apartments</span>
         <span class="result-count" id="result-count"></span>
       </div>
 
       <input v-model="filter.searchString" id="search-input" type="search" placeholder="Search address or description…">
+
+      <div class="range-row select-row">
+        <select v-model="selectedArea" class="range-input" aria-label="District">
+          <option value="">All districts</option>
+          <optgroup v-for="district in districts" :key="district.name" :label="district.name">
+            <option :value="district.name">All {{ district.name }} ({{ district.count }})</option>
+            <option v-for="area in district.subdistricts" :key="area.subdistrict!" :value="area.subdistrict">
+              {{ area.subdistrict }} ({{ area.count }})
+            </option>
+          </optgroup>
+        </select>
+        <select v-model="selectedStation" class="range-input" aria-label="Metro station">
+          <option :value="0">Any metro</option>
+          <option v-for="station in metroStations" :key="station.id" :value="station.id">{{ station.name }}</option>
+        </select>
+      </div>
 
       <div class="filter-row-label">Rooms</div>
       <div class="filter-scroll">
@@ -244,7 +304,7 @@
       </div>
 
       <div class="range-row">
-        <span class="range-label">Price&nbsp;M₽</span>
+        <span class="range-label">Price&nbsp;K$</span>
         <input v-model="filter.minPrice" class="range-input" id="price-min" type="number" placeholder="Min" min="0">
         <span class="range-sep">–</span>
         <input v-model="filter.maxPrice" class="range-input" id="price-max" type="number" placeholder="Max" min="0">
@@ -271,15 +331,14 @@
 
       <!-- Images -->
       <LaImgSlider :images="card.images">
-        <span v-if="card.updatedAt === card.crawledAt" class="badge badge-new">New</span>
-        <span v-else class="badge badge-updated">Updated</span>
-        <span class="badge badge-source">{{ card.sourceType === 0 ? 'Cian' : 'Avito' }}</span>
+        <span v-if="isNew(card)" class="badge badge-new">New</span>
+        <span class="badge badge-source">ss.ge</span>
       </LaImgSlider>
 
       <div class="card-body">
         <div class="card-price">{{ moneyFormatter.format(card.totalPrice) }}</div>
         <a :href="card.link" target="_blank" rel="nofollow" class="card-title">
-          #{{ card.sourceId }}
+          {{ getTitle(card) }} ↗
         </a>
         <div class="card-address">📍 {{ getAddressString(card) }}</div>
         <div class="metro-row" v-if="card.metroStations.length > 0">
@@ -296,44 +355,45 @@
               {{ card.roomsCount > 0 ? card.roomsCount + ' rooms' : 'studio' }}
             </span>
           <span class="stat"><span class="stat-icon">🏢</span>{{ card.floorNumber }}/{{ card.totalFloorsNumber }}</span>
-          <span class="stat"><span class="stat-icon">₽</span>{{ moneyFormatter.format(card.squareMeterPrice) }} / m²</span>
+          <span class="stat"><span class="stat-icon">💲</span>{{ moneyFormatter.format(card.squareMeterPrice) }} / m²</span>
         </div>
-        <div class="reno-row">
+        <div v-if="card.predictedMarketPrice" class="market-chip"
+             :class="getPriceDifference(card) <= 0 ? 'market-cheap' : 'market-exp'">
+          {{ getPriceComparison(card) }}
+        </div>
+        <div class="card-condition" v-if="getSellerState(card)">Seller: {{ getSellerState(card) }}</div>
+        <div class="reno-row" v-if="card.renovationRating === null">
           <div class="reno-label">
             <span>Renovation</span>
-            <span class="reno-val" style="color:#c9a040">{{ card.renovationRating }}/10</span>
+            <span class="reno-val">not graded</span>
+          </div>
+        </div>
+        <div class="reno-row" v-else>
+          <div class="reno-label">
+            <span>
+              Renovation
+              <span v-if="card.isDesign" class="design-mark">design</span>
+              <span v-if="card.ratingConfidence < RatingConfidence.High" :title="confidenceTitle(card)">· {{ confidenceTitle(card) }}</span>
+            </span>
+            <span class="reno-val" :style="{ color: renoColor(card.renovationRating) }">{{ card.renovationRating }}/6</span>
           </div>
           <div class="reno-bar">
             <div class="reno-fill" :style="{
-              width: `${card.renovationRating*10}%`,
+              width: `${card.renovationRating / 6 * 100}%`,
               background: renoColor(card.renovationRating)
             }"></div>
           </div>
         </div>
 
+        <details class="card-description" v-if="card.shortDescription">
+          <summary>{{ card.shortDescription.slice(0, 90) }}…</summary>
+          <p>{{ card.shortDescription }}</p>
+        </details>
+
       </div>
 
-      <button class="detail-toggle" :class="{open: isOpened(card)}" @click="toggleToggle(card)">
-        <span>AI Analysis</span>
-        <span class="chevron">▼</span>
-      </button>
-      <div class="detail-body" v-if="isOpened(card)">
-        <div class="pros-cons">
-          <div class="pros">
-            <div class="pros-label">Pros</div>
-            <ul>
-              <li v-for="feature in card.advantages">{{ feature }}</li>
-            </ul>
-          </div>
-          <div class="cons">
-            <div class="cons-label">Cons</div>
-            <ul>
-              <li v-for="feature in card.problems">{{ feature }}</li>
-            </ul>
-          </div>
-        </div>
-      </div>
       <div class="card-footer">
+        <span v-if="card.publishedAt">Published {{ formatDate(card.publishedAt) }}</span>
         <span>Updated {{ formatDate(card.updatedAt) }}</span>
       </div>
     </div>
@@ -540,7 +600,6 @@
   letter-spacing: 0.04em;
 }
 .badge-new { background: var(--green); color: #fff; }
-.badge-updated { background: #2e5c45; color: #7ecfa1; }
 .badge-source { background: rgba(0,0,0,0.55); color: var(--text-dim); backdrop-filter: blur(4px); }
 
 /* Card body */
@@ -617,6 +676,13 @@
   margin-bottom: 4px;
 }
 .reno-val { color: var(--text-dim); font-weight: 600; }
+.card-condition { margin-top: 8px; font-size: 11px; color: var(--text-dim); }
+.select-row { margin-top: 0; }
+.card-description { margin-top: 10px; font-size: 11px; color: var(--text-dim); line-height: 1.45; }
+.card-description summary { cursor: pointer; }
+.card-description[open] summary { color: var(--text-muted); }
+.card-description p { white-space: pre-line; margin: 6px 0 0; overflow-wrap: anywhere; }
+.design-mark { color: var(--accent); font-weight: 600; }
 .reno-bar {
   height: 3px;
   border-radius: 2px;
@@ -639,68 +705,6 @@
 .market-cheap { background: rgba(90,158,111,0.15); color: #7ecfa1; }
 .market-exp { background: rgba(192,90,90,0.15); color: #e8908a; }
 
-/* Pros/cons toggle */
-.detail-toggle {
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: none;
-  border-top: 1px solid var(--border);
-  padding: 10px 14px;
-  font-size: 11px;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-family: 'Sora', sans-serif;
-  letter-spacing: 0.03em;
-  transition: color 0.2s;
-}
-.detail-toggle:hover { color: var(--text-dim); }
-.detail-toggle .chevron { font-size: 10px; transition: transform 0.2s; }
-.detail-toggle.open .chevron { transform: rotate(180deg); }
-
-.detail-body {
-  display: block;
-  padding: 0 14px 14px;
-}
-
-.pros-cons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 2px;
-}
-.pros, .cons {
-  border-radius: var(--radius-sm);
-  padding: 8px;
-}
-.pros { background: rgba(90,158,111,0.08); }
-.cons { background: rgba(192,90,90,0.08); }
-.pros-label, .cons-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.pros-label { color: var(--green); }
-.cons-label { color: var(--red); }
-.pros ul, .cons ul {
-  list-style: none;
-  padding: 0;
-}
-.pros li, .cons li {
-  font-size: 11px;
-  line-height: 1.45;
-  color: var(--text-dim);
-  padding: 2px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-}
-.pros li:last-child, .cons li:last-child { border-bottom: none; }
-
 .card-footer {
   display: flex;
   justify-content: space-between;
@@ -714,6 +718,11 @@
 .sentinel {
   height: 1px;
   margin-top: 10px;
+}
+
+/* on a phone the filters would cover much of the screen, so they scroll away */
+@media (max-width: 639px) {
+  #filter-bar { position: static; }
 }
 
 /* ── GRID for wider screens ─────────────────────────── */
