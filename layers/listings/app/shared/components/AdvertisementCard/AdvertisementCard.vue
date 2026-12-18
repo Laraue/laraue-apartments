@@ -1,6 +1,10 @@
 <template>
-  <div class="card">
-    <ImageSlider :images="advertisement.images">
+  <article class="card">
+    <ImageSlider
+      :alt="title"
+      :images="advertisement.images"
+      :next-label="t('next')"
+      :previous-label="t('previous')">
       <span
         v-if="isNew(advertisement, Date.now())"
         class="badge badge-new">
@@ -10,103 +14,94 @@
     </ImageSlider>
 
     <div class="card-body">
-      <div class="card-price">
-        <NuxtLink
-          v-if="linkToFlat"
-          :to="localizedPath(flatPath(advertisement), locale)">
-          {{ formatMoney(advertisement.totalPrice, locale) }}
-        </NuxtLink>
-        <template v-else>{{ formatMoney(advertisement.totalPrice, locale) }}</template>
-      </div>
-      <a
-        class="card-title"
-        :href="advertisement.link"
-        rel="nofollow"
-        target="_blank">
-        {{ getTitle(advertisement, locale) }} ↗
-      </a>
-      <div class="card-address">📍 {{ getAddressString(advertisement) }}</div>
-      <div
-        v-if="advertisement.metroStations.length > 0"
-        class="metro-row">
+      <div class="card-top">
+        <div>
+          <p class="card-price">{{ formatMoney(advertisement.totalPrice, locale) }}</p>
+          <p class="card-per-meter">
+            {{ formatMoney(advertisement.squareMeterPrice, locale) }} / {{ t('squareUnit') }}
+          </p>
+        </div>
         <div
-          class="metro-dot"
-          :style="{ background: advertisement.metroStations[0]!.color }"></div>
-        <span>
-          {{ advertisement.metroStations[0]!.name }} ·
-          {{ advertisement.metroStations[0]!.distanceInMinutes }} {{ t('minutes') }}
-          {{ advertisement.metroStations[0]!.distanceType == 0 ? '🚶' : '🚗' }}
-        </span>
+          v-if="advertisement.renovationRating !== null"
+          class="grade"
+          :class="`grade-${gradeLevel}`"
+          :title="confidenceNote ?? undefined">
+          <span class="grade-label">{{ t('renovation') }}</span>
+          <span class="grade-value">
+            {{ formatNumber(advertisement.renovationRating, locale) }}
+            <span class="grade-max">/{{ maxRenovationRating }}</span>
+          </span>
+        </div>
+        <div
+          v-else
+          class="grade grade-none">
+          <span class="grade-label">{{ t('renovation') }}</span>
+          <span class="grade-none-text">{{ t('notGraded') }}</span>
+        </div>
       </div>
-      <div class="card-stats">
-        <span class="stat">
-          <span class="stat-icon">⬛</span>
-          {{ formatNumber(advertisement.square, locale) }} {{ t('squareUnit') }}
-        </span>
-        <span class="stat">
-          <span class="stat-icon">🛏</span>
-          {{ advertisement.roomsCount > 0 ? tp('rooms', advertisement.roomsCount) : t('studio') }}
-        </span>
-        <span class="stat">
-          <span class="stat-icon">🏢</span>
-          {{ advertisement.floorNumber }}/{{ advertisement.totalFloorsNumber }}
-        </span>
-        <span class="stat">
-          <span class="stat-icon">💲</span>
-          {{ formatMoney(advertisement.squareMeterPrice, locale) }} / {{ t('squareUnit') }}
-        </span>
-      </div>
-      <div
-        v-if="advertisement.predictedMarketPrice"
-        class="market-chip"
-        :class="getPriceDifference(advertisement) <= 0 ? 'market-cheap' : 'market-exp'">
+
+      <h2
+        v-if="linkToFlat"
+        class="card-title">
+        <NuxtLink :to="localizedPath(flatPath(advertisement), locale)">{{ title }}</NuxtLink>
+      </h2>
+
+      <p
+        v-if="verdict"
+        class="market"
+        :class="`market-${verdict}`">
         {{ getPriceComparison(advertisement, locale) }}
-      </div>
-      <div
-        v-if="getSellerState(advertisement)"
+      </p>
+
+      <p class="card-address">
+        <AppIcon name="pin" />
+        {{ getAddressString(advertisement) }}
+      </p>
+      <p
+        v-if="advertisement.metroStations[0]"
+        class="metro-row">
+        <span
+          class="metro-dot"
+          :style="{ background: advertisement.metroStations[0].color }"></span>
+        {{ advertisement.metroStations[0].name }} ·
+        {{
+          t(advertisement.metroStations[0].distanceType == 0 ? 'walkMinutes' : 'driveMinutes', {
+            minutes: advertisement.metroStations[0].distanceInMinutes,
+          })
+        }}
+      </p>
+
+      <ul class="card-stats">
+        <li>
+          <AppIcon name="area" />
+          {{ formatNumber(advertisement.square, locale) }} {{ t('squareUnit') }}
+        </li>
+        <li>
+          <AppIcon name="bed" />
+          {{ advertisement.roomsCount > 0 ? tp('rooms', advertisement.roomsCount) : t('studio') }}
+        </li>
+        <li>
+          <AppIcon name="building" />
+          {{ advertisement.floorNumber }}/{{ advertisement.totalFloorsNumber }}
+        </li>
+      </ul>
+
+      <p
+        v-if="advertisement.isDesign || confidenceNote"
+        class="card-note">
+        <span
+          v-if="advertisement.isDesign"
+          class="design-mark">
+          {{ t('design') }}
+        </span>
+        <span v-if="confidenceNote">{{ t('renovation') }}: {{ confidenceNote }}</span>
+      </p>
+
+      <p
+        v-if="sellerState"
         class="card-condition">
-        {{ t('seller', { state: getSellerState(advertisement) }) }}
-      </div>
-      <div
-        v-if="advertisement.renovationRating === null"
-        class="reno-row">
-        <div class="reno-label">
-          <span>{{ t('renovation') }}</span>
-          <span class="reno-val">{{ t('notGraded') }}</span>
-        </div>
-      </div>
-      <div
-        v-else
-        class="reno-row">
-        <div class="reno-label">
-          <span>
-            {{ t('renovation') }}
-            <span
-              v-if="advertisement.isDesign"
-              class="design-mark">
-              {{ t('design') }}
-            </span>
-            <span
-              v-if="advertisement.ratingConfidence < RatingConfidence.High"
-              :title="getConfidenceTitle(advertisement, locale)">
-              · {{ getConfidenceTitle(advertisement, locale) }}
-            </span>
-          </span>
-          <span
-            class="reno-val"
-            :style="{ color: getRenovationColor(advertisement.renovationRating) }">
-            {{ advertisement.renovationRating }}/6
-          </span>
-        </div>
-        <div class="reno-bar">
-          <div
-            class="reno-fill"
-            :style="{
-              width: `${(advertisement.renovationRating / 6) * 100}%`,
-              background: getRenovationColor(advertisement.renovationRating),
-            }"></div>
-        </div>
-      </div>
+        {{ t('seller', { state: sellerState }) }}
+      </p>
 
       <details
         v-if="advertisement.shortDescription"
@@ -117,17 +112,30 @@
     </div>
 
     <div class="card-footer">
-      <span v-if="advertisement.publishedAt">
-        {{ t('published', { date: formatDate(advertisement.publishedAt, locale) }) }}
+      <span class="card-dates">
+        <span v-if="advertisement.publishedAt">
+          {{ t('published', { date: formatDate(advertisement.publishedAt, locale) }) }}
+        </span>
+        <span>{{ t('updated', { date: formatDate(advertisement.updatedAt, locale) }) }}</span>
       </span>
-      <span>{{ t('updated', { date: formatDate(advertisement.updatedAt, locale) }) }}</span>
+      <a
+        class="source-link"
+        :href="advertisement.link"
+        rel="nofollow noopener"
+        target="_blank">
+        {{ t('viewOnSource', { source: advertisement.sourceName }) }}
+        <AppIcon name="external" />
+      </a>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { NuxtLink } from '#components'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
+import AppIcon from '#layers/core/app/ui/components/AppIcon.vue'
 import ImageSlider from '#layers/core/app/ui/components/ImageSlider.vue'
 
 import { flatPath, localizedPath } from '../../../../shared/urls'
@@ -139,25 +147,38 @@ import {
   formatNumber,
   getAddressString,
   getConfidenceTitle,
+  getGradeLevel,
   getPriceComparison,
-  getPriceDifference,
-  getRenovationColor,
+  getPriceVerdict,
   getSellerState,
   getTitle,
   isNew,
+  maxRenovationRating,
 } from '../../advertisementFormat'
 import { cardMessages } from './AdvertisementCard.i18n'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     advertisement: Advertisement
-    // The price opens the flat's own page; that page shows the card without the link.
+    // The title opens the flat's own page; that page shows the card without the link.
     linkToFlat?: boolean
   }>(),
   { linkToFlat: true },
 )
 
 const { locale, t, tp } = useI18n(cardMessages)
+
+const title = computed(() => getTitle(props.advertisement, locale.value))
+const verdict = computed(() => getPriceVerdict(props.advertisement))
+const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
+const gradeLevel = computed(() => getGradeLevel(props.advertisement.renovationRating ?? 0))
+// Why the grade may be off: said only when the photos did not show the kitchen and the bathroom.
+const confidenceNote = computed(() =>
+  props.advertisement.renovationRating !== null &&
+  props.advertisement.ratingConfidence < RatingConfidence.High
+    ? getConfidenceTitle(props.advertisement, locale.value)
+    : null,
+)
 </script>
 
 <style scoped>
@@ -165,189 +186,190 @@ const { locale, t, tp } = useI18n(cardMessages)
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  transition:
-    border-color 0.2s,
-    transform 0.15s;
-}
-.card:active {
-  transform: scale(0.995);
-}
-.card:hover {
-  border-color: var(--border-hover);
 }
 
 .badge {
-  border-radius: 4px;
-  font-size: 10px;
+  border-radius: 6px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 2px 7px;
+  padding: 3px 8px;
 }
 .badge-new {
-  background: var(--green);
+  background: var(--good);
   color: #fff;
 }
 .badge-source {
-  backdrop-filter: blur(4px);
-  background: rgba(0, 0, 0, 0.55);
+  background: rgb(255 255 255 / 92%);
   color: var(--text-dim);
 }
 
 .card-body {
-  padding: 12px 14px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 12px;
 }
 
+.card-top {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
 .card-price {
-  color: var(--text);
   font-family: 'Spectral', serif;
-  font-size: 22px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.card-per-meter {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* The grade is the point of the site: a large coloured badge beside the price. */
+.grade {
+  background: color-mix(in srgb, var(--grade-colour) 12%, #fff);
+  border-radius: var(--radius-sm);
+  color: var(--grade-colour);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 84px;
+  padding: 6px 10px 8px;
+  text-align: right;
+}
+.grade-high {
+  --grade-colour: var(--grade-high);
+}
+.grade-good {
+  --grade-colour: var(--grade-good);
+}
+.grade-mid {
+  --grade-colour: var(--grade-mid);
+}
+.grade-low {
+  --grade-colour: var(--grade-low);
+}
+.grade-none {
+  background: var(--pill-bg);
+  color: var(--text-dim);
+}
+.grade-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.grade-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+.grade-max {
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  margin-bottom: 4px;
+  opacity: 0.8;
 }
-
-.card-price a {
-  color: inherit;
-  text-decoration: none;
-}
-.card-price a:hover {
-  color: var(--accent);
-}
-
-.card-price a {
-  color: inherit;
-  text-decoration: none;
-}
-.card-price a:hover {
-  color: var(--accent);
+.grade-none-text {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .card-title {
-  color: var(--accent);
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.card-title a {
+  color: var(--text);
   text-decoration: none;
 }
-.card-title:hover {
-  color: var(--text);
+.card-title a:hover {
+  text-decoration: underline;
 }
 
-.card-address {
+.market {
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.market-below {
+  background: color-mix(in srgb, var(--good) 12%, #fff);
+  color: var(--good);
+}
+.market-above {
+  background: color-mix(in srgb, var(--bad) 10%, #fff);
+  color: var(--bad);
+}
+.market-same {
+  background: var(--pill-bg);
   color: var(--text-dim);
-  font-size: 12px;
-  line-height: 1.4;
-  margin-top: 6px;
+}
+
+.card-address,
+.metro-row {
+  align-items: center;
+  color: var(--text-dim);
+  display: flex;
+  font-size: 13px;
+  gap: 6px;
+}
+.metro-dot {
+  border-radius: 50%;
+  flex: none;
+  height: 10px;
+  width: 10px;
 }
 
 .card-stats {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+  list-style: none;
 }
-.stat {
+.card-stats li {
   align-items: center;
-  background: var(--surface);
-  border-radius: 5px;
-  color: var(--text-dim);
+  background: var(--pill-bg);
+  border-radius: 8px;
   display: flex;
-  font-size: 11px;
-  gap: 4px;
-  padding: 3px 8px;
-}
-.stat-icon {
-  font-size: 10px;
-  opacity: 0.65;
+  font-size: 13px;
+  gap: 6px;
+  padding: 5px 10px;
 }
 
-.metro-row {
-  align-items: center;
-  color: var(--text-dim);
-  display: flex;
-  font-size: 11px;
-  gap: 5px;
-  margin-top: 8px;
-}
-.metro-dot {
-  border-radius: 50%;
-  flex-shrink: 0;
-  height: 8px;
-  width: 8px;
-}
-
-/* Rating bar */
-.reno-row {
-  margin-top: 10px;
-}
-.reno-label {
-  color: var(--text-muted);
-  display: flex;
-  font-size: 11px;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-.reno-val {
-  color: var(--text-dim);
-  font-weight: 600;
-}
+.card-note,
 .card-condition {
   color: var(--text-dim);
-  font-size: 11px;
-  margin-top: 8px;
+  font-size: 12.5px;
 }
+.design-mark {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-right: 6px;
+  padding: 2px 6px;
+}
+
 .card-description {
   color: var(--text-dim);
-  font-size: 11px;
-  line-height: 1.45;
-  margin-top: 10px;
+  font-size: 13px;
 }
 .card-description summary {
   cursor: pointer;
 }
-.card-description[open] summary {
-  color: var(--text-muted);
-}
 .card-description p {
-  margin: 6px 0 0;
-  overflow-wrap: anywhere;
+  margin-top: 6px;
   white-space: pre-line;
-}
-.design-mark {
-  color: var(--accent);
-  font-weight: 600;
-}
-.reno-bar {
-  background: var(--border);
-  border-radius: 2px;
-  height: 3px;
-  overflow: hidden;
-}
-.reno-fill {
-  border-radius: 2px;
-  height: 100%;
-  transition: width 0.4s;
-}
-
-/* Market price */
-.market-chip {
-  align-items: center;
-  border-radius: 5px;
-  display: inline-flex;
-  font-size: 11px;
-  font-weight: 500;
-  gap: 4px;
-  margin-top: 8px;
-  padding: 3px 8px;
-}
-.market-cheap {
-  background: rgba(90, 158, 111, 0.15);
-  color: #7ecfa1;
-}
-.market-exp {
-  background: rgba(192, 90, 90, 0.15);
-  color: #e8908a;
 }
 
 .card-footer {
@@ -355,14 +377,27 @@ const { locale, t, tp } = useI18n(cardMessages)
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   display: flex;
-  font-size: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 6px 12px;
   justify-content: space-between;
-  padding: 8px 14px;
+  padding: 10px 16px;
 }
-
-@media (min-width: 640px) {
-  .card {
-    margin-bottom: 0;
-  }
+.card-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.source-link {
+  align-items: center;
+  color: var(--text-dim);
+  display: inline-flex;
+  font-weight: 600;
+  gap: 4px;
+  text-decoration: none;
+}
+.source-link:hover {
+  color: var(--text);
+  text-decoration: underline;
 }
 </style>

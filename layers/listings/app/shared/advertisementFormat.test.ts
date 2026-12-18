@@ -10,7 +10,8 @@ import {
   getConfidenceTitle,
   getPriceComparison,
   getPriceDifference,
-  getRenovationColor,
+  getGradeLevel,
+  getPriceVerdict,
   getSellerState,
   getTitle,
   isNew,
@@ -108,10 +109,10 @@ describe('texts', () => {
   })
 
   it('joins the seller condition and the building status', () => {
-    expect(getSellerState(advertisement({ buildingStatus: 'Old', condition: 'Renovated' }))).toBe(
-      'Renovated · Old',
-    )
-    expect(getSellerState(advertisement())).toBe('')
+    expect(
+      getSellerState(advertisement({ buildingStatus: 'Old', condition: 'Renovated' }), 'en'),
+    ).toBe('Renovated · Old')
+    expect(getSellerState(advertisement(), 'en')).toBe('')
   })
 
   it('explains how sure the rating is', () => {
@@ -120,11 +121,20 @@ describe('texts', () => {
     expect(confidenceTitle(RatingConfidence.Low)).toBe('no kitchen or bathroom photos')
   })
 
-  it('colours the rating from red to green', () => {
-    expect(getRenovationColor(6)).toBe('#5a9e6f')
-    expect(getRenovationColor(4)).toBe('#c9c040')
-    expect(getRenovationColor(3)).toBe('#c9a040')
-    expect(getRenovationColor(2)).toBe('#c05a5a')
+  it('sorts the grade into four levels', () => {
+    expect(getGradeLevel(6)).toBe('high')
+    expect(getGradeLevel(5)).toBe('high')
+    expect(getGradeLevel(4.9)).toBe('good')
+    expect(getGradeLevel(4)).toBe('good')
+    expect(getGradeLevel(3)).toBe('mid')
+    expect(getGradeLevel(2.9)).toBe('low')
+  })
+
+  it('says whether the flat asks less or more than similar flats', () => {
+    expect(getPriceVerdict(advertisement({ totalPrice: 90_000 }))).toBe('below')
+    expect(getPriceVerdict(advertisement({ totalPrice: 120_000 }))).toBe('above')
+    expect(getPriceVerdict(advertisement())).toBe('same')
+    expect(getPriceVerdict(advertisement({ predictedMarketPrice: 0 }))).toBeNull()
   })
 })
 
@@ -132,6 +142,18 @@ describe('formatDate', () => {
   it('writes the date the same way everywhere', () => {
     expect(formatDate('2026-12-02T23:30:00Z', 'en')).toBe('12/2/2026')
     expect(formatDate('2026-12-02T23:30:00Z', 'ru')).toBe('02.12.2026')
+  })
+})
+
+describe('seller state', () => {
+  it('shows the seller words in the language of the page', () => {
+    const flat = advertisement({ buildingStatus: 'Новостройка', condition: 'Новый ремонт' })
+
+    expect(getSellerState(flat, 'en')).toBe('New renovation · New building')
+    expect(getSellerState(flat, 'ru')).toBe('Новый ремонт · Новостройка')
+    expect(getSellerState(advertisement({ condition: 'Under renovation' }), 'ru')).toBe(
+      'На ремонте',
+    )
   })
 })
 

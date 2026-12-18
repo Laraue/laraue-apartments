@@ -102,6 +102,22 @@ browser as the visitor scrolls. In a container the server reaches the API throug
 | `/flat/{id}-{description}`     | A flat; a wrong description is redirected (301)                   |
 | `/sitemap.xml`, `/robots.txt`  | Server routes (see Sitemap below)                                 |
 
+### Look and layout
+
+The site is light only. The colours are tokens in `layers/core/app/assets/css/main.css`; a component
+uses a token, never a colour of its own (the only literals are white on image overlays). Every text
+colour passes WCAG AA (4.5:1) on `--bg` and `--card`; check a new one before using it. The
+renovation grade has four levels (`getGradeLevel`), each with its own token and a tint made with
+`color-mix`.
+
+The listing page (`ListingPage.vue`) is a column of filters (`FilterBar.vue`) and the flats on a
+wide screen (1024 px), and on a phone the filters are a sheet opened by a "Filters (n)" button. The
+chips (`ActiveFilters.vue`, `activeFilters.ts`) show what is set and remove it. More flats load with
+a "Show more" button, not by scrolling, so the footer and the district links are reachable. The API
+gives no total, so the count is exact when every page is loaded, the city's total when nothing is
+filtered, and "N+" otherwise. Controls are real `button`s and labelled fields; icons are
+`AppIcon.vue` (no emoji); the viewport can be zoomed.
+
 ### Languages
 
 The site is in English (`/...`) and Russian (`/ru/...`), by `@nuxtjs/i18n` with

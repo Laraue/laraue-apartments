@@ -1,4 +1,5 @@
 <template>
+  <SiteHeader />
   <main class="error">
     <h1>{{ title }}</h1>
     <p>{{ message }}</p>
@@ -16,6 +17,7 @@ import { clearError, useSeoMeta } from 'nuxt/app'
 import { NuxtLink } from '#components'
 import { useLocalePath } from '#imports'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
+import SiteHeader from '#layers/core/app/shell/SiteHeader.vue'
 
 const props = defineProps<{
   error: { statusCode: number; statusMessage?: string }

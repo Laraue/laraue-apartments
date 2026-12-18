@@ -1,29 +1,37 @@
 <template>
-  <div class="img-slider">
+  <div
+    class="img-slider"
+    role="group">
     <img
       v-for="(image, i) in images"
       :key="i"
-      alt=""
+      :alt="i === active ? alt : ''"
       :class="{ active: i === active }"
-      loading="lazy"
+      :loading="i === 0 ? 'eager' : 'lazy'"
       :src="image.url" />
-    <div class="img-nav">
-      <span
-        v-for="(image, i) in images"
-        :key="i"
-        class="img-dot"
-        :class="{ active: i === active }"></span>
-    </div>
-    <button
-      class="img-btn prev"
-      @click="previous">
-      ‹
-    </button>
-    <button
-      class="img-btn next"
-      @click="next">
-      ›
-    </button>
+    <template v-if="images.length > 1">
+      <div class="img-nav">
+        <span
+          v-for="(image, i) in images"
+          :key="i"
+          class="img-dot"
+          :class="{ active: i === active }"></span>
+      </div>
+      <button
+        :aria-label="previousLabel"
+        class="img-btn prev"
+        type="button"
+        @click="previous">
+        <AppIcon name="chevron-left" />
+      </button>
+      <button
+        :aria-label="nextLabel"
+        class="img-btn next"
+        type="button"
+        @click="next">
+        <AppIcon name="chevron-right" />
+      </button>
+    </template>
     <div class="img-badges">
       <slot></slot>
     </div>
@@ -33,12 +41,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+import AppIcon from './AppIcon.vue'
+
 interface Image {
   url: string
 }
 
 const props = defineProps<{
+  alt: string
   images: Image[]
+  nextLabel: string
+  previousLabel: string
 }>()
 
 const active = ref(0)
@@ -53,10 +66,9 @@ const previous = () => {
 </script>
 
 <style scoped>
-/* Image slider */
 .img-slider {
-  background: #111;
-  height: 200px;
+  aspect-ratio: 4 / 3;
+  background: var(--pill-bg);
   overflow: hidden;
   position: relative;
 }
@@ -74,54 +86,42 @@ const previous = () => {
 }
 
 .img-nav {
-  bottom: 8px;
+  bottom: 10px;
   display: flex;
-  gap: 4px;
+  gap: 5px;
   justify-content: center;
   left: 0;
+  pointer-events: none;
   position: absolute;
   right: 0;
-  z-index: 2;
 }
 .img-dot {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgb(255 255 255 / 55%);
   border-radius: 50%;
-  cursor: pointer;
-  height: 5px;
-  transition: background 0.2s;
-  width: 5px;
+  box-shadow: 0 0 2px rgb(0 0 0 / 40%);
+  height: 6px;
+  width: 6px;
 }
 .img-dot.active {
-  background: rgba(255, 255, 255, 0.9);
+  background: #fff;
 }
 
+/* 40 px is a comfortable target for a finger. */
 .img-btn {
   align-items: center;
-  background: rgba(0, 0, 0, 0.45);
-  border: none;
+  background: rgb(255 255 255 / 92%);
+  border: 0;
   border-radius: 50%;
-  color: #fff;
-  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  color: var(--text);
   display: flex;
-  font-size: 14px;
-  height: 32px;
+  font-size: 18px;
+  height: 40px;
   justify-content: center;
-  opacity: 0;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  transition: opacity 0.2s;
-  width: 32px;
-  z-index: 2;
-}
-.img-slider:hover .img-btn {
-  opacity: 1;
-}
-/* a touch screen has no hover */
-@media (hover: none) {
-  .img-btn {
-    opacity: 1;
-  }
+  width: 40px;
 }
 .img-btn.prev {
   left: 8px;
@@ -130,13 +130,11 @@ const previous = () => {
   right: 8px;
 }
 
-/* Badges on image */
 .img-badges {
   display: flex;
-  gap: 4px;
-  left: 8px;
+  gap: 6px;
+  left: 10px;
   position: absolute;
-  top: 8px;
-  z-index: 2;
+  top: 10px;
 }
 </style>

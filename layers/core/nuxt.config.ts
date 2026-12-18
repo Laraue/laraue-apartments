@@ -8,14 +8,14 @@ export default defineNuxtConfig({
     head: {
       link: [
         {
-          href: 'https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Spectral:ital,wght@0,300;0,500;1,300&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Spectral:wght@500;600&display=swap',
           rel: 'stylesheet',
         },
       ],
       meta: [
         {
-          content:
-            'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
+          // The visitor can zoom: a fixed scale fails the accessibility checks.
+          content: 'width=device-width, initial-scale=1.0, viewport-fit=cover',
           name: 'viewport',
         },
       ],

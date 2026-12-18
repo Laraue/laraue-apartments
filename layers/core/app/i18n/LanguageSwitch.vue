@@ -48,22 +48,29 @@ const options = computed(() =>
 
 <style scoped>
 .language-switch {
+  background: var(--pill-bg);
+  border-radius: 999px;
   display: flex;
-  gap: 8px;
+  padding: 3px;
 }
 
 .language {
+  border-radius: 999px;
   color: var(--text-dim);
   font-size: 12px;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
   text-decoration: none;
 }
 
-.language:hover {
-  color: var(--accent);
+a.language:hover {
+  color: var(--text);
 }
 
 .current {
-  color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(31 29 24 / 12%);
+  color: var(--text);
 }
 </style>
