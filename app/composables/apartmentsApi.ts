@@ -4,6 +4,7 @@ export interface Advertisement {
     sourceId: string
     link: string
     sourceType: SourceType
+    sourceName: string
     square: number
     roomsCount: number
     floorNumber: number
