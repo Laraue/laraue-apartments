@@ -2,9 +2,9 @@ name: Build Vue App
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ['main']
   pull_request:
-    branches: [ "main" ]
+    branches: ['main']
   workflow_dispatch:
 
 jobs:
@@ -20,9 +20,19 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '24.x'
           cache: 'pnpm'
       - run: pnpm i
+      - name: Lint
+        run: pnpm lint
+      - name: Check formatting
+        run: pnpm format
+      - name: Check styles
+        run: pnpm style
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Run tests
+        run: pnpm test
       - run: pnpm nuxt generate
 
       - name: Pack site
@@ -62,7 +72,7 @@ jobs:
           user: ${{ secrets.SSH_USER }} # "user"
           password: ${{ secrets.SSH_PASSWORD }} # "password"
           local: apartments-frontend.tar.gz
-          remote: "/home/laraue/apartments-frontend"
+          remote: '/home/laraue/apartments-frontend'
           post_upload: |-
             cd /home/laraue/apartments-frontend && find . -mindepth 1 ! -name apartments-frontend.tar.gz -delete &&
             tar -xzf apartments-frontend.tar.gz && rm apartments-frontend.tar.gz
