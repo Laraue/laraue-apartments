@@ -1,134 +1,149 @@
 <template>
-  <div id="filter-bar">
-    <div class="filter-bar-inner">
-      <div class="filter-top">
-        <span class="filter-title">{{ t('title') }}</span>
-        <LanguageSwitch />
-      </div>
-
+  <div class="filter-panel">
+    <div class="field">
+      <label
+        class="label"
+        for="search-input">
+        {{ t('search') }}
+      </label>
       <input
         id="search-input"
         v-model="filter.searchString"
-        :placeholder="t('search')"
+        class="control"
+        :placeholder="t('searchPlaceholder')"
         type="search" />
+    </div>
 
-      <div class="range-row select-row">
-        <select
-          v-model="selectedArea"
-          :aria-label="t('district')"
-          class="range-input">
-          <option value="">{{ t('allDistricts') }}</option>
-          <optgroup
-            v-for="district in districts"
-            :key="district.name"
-            :label="district.name">
-            <option :value="district.name">
-              {{ t('allOfDistrict', { count: district.count, name: district.name }) }}
-            </option>
-            <option
-              v-for="area in district.subdistricts"
-              :key="area.subdistrict!"
-              :value="area.subdistrict">
-              {{ area.subdistrict }} ({{ area.count }})
-            </option>
-          </optgroup>
-        </select>
-        <select
-          v-model="selectedStation"
-          :aria-label="t('metroStation')"
-          class="range-input">
-          <option :value="0">{{ t('anyMetro') }}</option>
-          <option
-            v-for="station in metroStations"
-            :key="station.id"
-            :value="station.id">
-            {{ station.name }}
+    <div class="field">
+      <label
+        class="label"
+        for="district-select">
+        {{ t('district') }}
+      </label>
+      <select
+        id="district-select"
+        v-model="selectedArea"
+        class="control">
+        <option value="">{{ t('allDistricts') }}</option>
+        <optgroup
+          v-for="district in districts"
+          :key="district.name"
+          :label="districtLabel(district.name, locale)">
+          <option :value="district.name">
+            {{
+              t('allOfDistrict', {
+                count: district.count,
+                name: districtLabel(district.name, locale),
+              })
+            }}
           </option>
-        </select>
-      </div>
+          <option
+            v-for="area in district.subdistricts"
+            :key="area.subdistrict!"
+            :value="area.subdistrict">
+            {{ districtLabel(area.subdistrict!, locale) }} ({{ area.count }})
+          </option>
+        </optgroup>
+      </select>
+    </div>
 
-      <div class="filter-row-label">{{ t('rooms') }}</div>
-      <div class="filter-scroll">
-        <span
+    <div class="field">
+      <label
+        class="label"
+        for="metro-select">
+        {{ t('metroStation') }}
+      </label>
+      <select
+        id="metro-select"
+        v-model="selectedStation"
+        class="control">
+        <option :value="0">{{ t('anyMetro') }}</option>
+        <option
+          v-for="station in metroStations"
+          :key="station.id"
+          :value="station.id">
+          {{ station.name }}
+        </option>
+      </select>
+    </div>
+
+    <fieldset class="field">
+      <legend class="label">{{ t('rooms') }}</legend>
+      <div class="choices">
+        <button
           v-for="option in roomsOptions"
           :key="option.value"
-          class="pill"
-          :class="{ active: filter.roomsCount.includes(option.value) }"
+          :aria-pressed="filter.roomsCount.includes(option.value)"
+          class="choice"
+          type="button"
           @click="toggleRoomsCount(option.value)">
           {{ t(option.key) }}
-        </span>
+        </button>
       </div>
+    </fieldset>
 
-      <div class="filter-row-label filter-row-label-spaced">{{ t('renovationRating') }}</div>
-      <div
-        id="reno-filter"
-        class="filter-scroll">
-        <span
+    <fieldset class="field">
+      <legend class="label">{{ t('renovationRating') }}</legend>
+      <div class="choices">
+        <button
           v-for="option in ratingOptions"
           :key="option.key"
-          class="pill"
-          :class="{ active: filter.minRenovationRating === option.value }"
+          :aria-pressed="filter.minRenovationRating === option.value"
+          class="choice"
+          type="button"
           @click="filter.minRenovationRating = option.value">
           {{ t(option.key) }}
-        </span>
+        </button>
       </div>
+      <GradeInfo class="grade-info" />
+    </fieldset>
 
-      <div class="range-row">
-        <span class="range-label">{{ t('price') }}</span>
+    <fieldset class="field">
+      <legend class="label">{{ t('price') }}</legend>
+      <div class="range">
         <input
-          id="price-min"
           v-model="filter.minPrice"
-          class="range-input"
+          :aria-label="`${t('price')}: ${t('min')}`"
+          class="control"
+          inputmode="numeric"
           min="0"
           :placeholder="t('min')"
           type="number" />
-        <span class="range-sep">–</span>
+        <span aria-hidden="true">–</span>
         <input
-          id="price-max"
           v-model="filter.maxPrice"
-          class="range-input"
+          :aria-label="`${t('price')}: ${t('max')}`"
+          class="control"
+          inputmode="numeric"
           min="0"
           :placeholder="t('max')"
           type="number" />
       </div>
-
-      <div
-        id="sort-bar"
-        class="sort-row">
-        <span
-          v-for="ordering in orderings"
-          :key="ordering.value"
-          class="sort-pill"
-          :class="{ active: filter.sortBy === ordering.value }"
-          @click="toggleSortOrder(ordering.value)">
-          {{ t(ordering.key) }}
-          {{ filter.sortBy === ordering.value && filter.sortOrder === 0 ? '↑' : '↓' }}
-        </span>
-      </div>
-    </div>
+    </fieldset>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import LanguageSwitch from '#layers/core/app/i18n/LanguageSwitch.vue'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
 
+import { districtLabel } from '../../../../../shared/urls'
+import GradeInfo from '../../../../shared/components/GradeInfo/GradeInfo.vue'
 import { groupDistricts } from '../../groupDistricts'
 import type { Area, ListingFilter, MetroStationOption } from '../../ListingPage.deps'
 import { filterMessages } from './FilterBar.i18n'
-import { orderings, ratingOptions, roomsOptions } from './filterOptions'
+import { ratingOptions, roomsOptions } from './filterOptions'
 
-// `filter` belongs to the listing page, which reloads the flats when it changes; this bar edits it
-// in place.
+// `filter` belongs to the listing page, which reloads the flats when it changes; this panel edits
+// it in place.
 const props = defineProps<{
   areas: Area[]
   filter: ListingFilter
   metroStations: MetroStationOption[]
 }>()
 
-const { t } = useI18n(filterMessages)
+const { locale, t } = useI18n(filterMessages)
 
 const districts = computed(() => groupDistricts(props.areas))
 
@@ -154,203 +169,83 @@ function toggleRoomsCount(roomsCount: number) {
     props.filter.roomsCount.push(roomsCount)
   }
 }
-
-function toggleSortOrder(ordering: number) {
-  if (props.filter.sortBy === ordering) {
-    props.filter.sortOrder = props.filter.sortOrder === 0 ? 1 : 0
-  } else {
-    props.filter.sortBy = ordering
-    props.filter.sortOrder = 0
-  }
-}
 </script>
 
 <style scoped>
-#filter-bar {
-  backdrop-filter: blur(12px);
-  background: rgba(15, 14, 11, 0.92);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
+.filter-panel {
+  display: grid;
+  gap: 18px;
 }
 
-.filter-top {
-  align-items: center;
-  display: flex;
-  gap: 10px;
-  margin-bottom: 8px;
+.field {
+  border: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 
-.filter-title {
-  color: var(--accent);
-  flex: 1;
-  font-family: 'Spectral', serif;
-  font-size: 17px;
-  font-style: italic;
-  font-weight: 300;
-  white-space: nowrap;
-}
-
-#search-input {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-family: 'Sora', sans-serif;
-  font-size: 13px;
-  margin-bottom: 8px;
-  outline: none;
-  padding: 8px 12px;
-  transition: border-color 0.2s;
-  width: 100%;
-}
-#search-input:focus {
-  border-color: var(--accent-dim);
-}
-#search-input::placeholder {
-  color: var(--text-muted);
-}
-
-/* Scrollable pill rows */
-.filter-scroll {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-.filter-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.pill {
-  background: var(--pill-bg);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+.label {
   color: var(--text-dim);
-  cursor: pointer;
-  flex-shrink: 0;
   font-size: 12px;
-  font-weight: 500;
-  padding: 5px 12px;
-  transition: all 0.15s;
-  user-select: none;
-  white-space: nowrap;
-}
-.pill:active {
-  transform: scale(0.96);
-}
-.pill.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0f0e0b;
-}
-
-.filter-row-label {
-  color: var(--text-muted);
-  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  margin-bottom: 4px;
-  margin-top: 6px;
+  letter-spacing: 0.04em;
+  padding: 0;
   text-transform: uppercase;
 }
-.filter-row-label-spaced {
-  margin-top: 8px;
-}
 
-/* Sort row */
-.sort-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.sort-row::-webkit-scrollbar {
-  display: none;
-}
-
-.sort-pill {
-  align-items: center;
-  background: var(--pill-bg);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  color: var(--text-dim);
-  cursor: pointer;
-  display: flex;
-  flex-shrink: 0;
-  font-size: 11px;
-  gap: 4px;
-  padding: 5px 10px;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.sort-pill.active {
+.control {
+  appearance: none;
   background: var(--surface);
-  border-color: var(--border-hover);
-  color: var(--text);
-}
-
-/* Price range row */
-.range-row {
-  align-items: center;
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-.select-row {
-  margin-top: 0;
-}
-.range-input {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hover);
   border-radius: var(--radius-sm);
   color: var(--text);
-  flex: 1;
-  font-family: 'Sora', sans-serif;
-  font-size: 12px;
-  min-width: 0;
-  outline: none;
-  padding: 6px 10px;
-  transition: border-color 0.2s;
+  font: inherit;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0 12px;
+  width: 100%;
 }
-.range-input:focus {
-  border-color: var(--accent-dim);
+select.control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235a5547' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  padding-right: 36px;
 }
-.range-input::placeholder {
+.control::placeholder {
   color: var(--text-muted);
 }
-.range-sep {
-  color: var(--text-muted);
-  flex-shrink: 0;
-  font-size: 11px;
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.range-label {
-  color: var(--text-muted);
-  flex-shrink: 0;
-  font-size: 10px;
+.choice {
+  background: var(--surface);
+  border: 1px solid var(--border-hover);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 14px;
+}
+.choice:hover {
+  border-color: var(--ink);
+}
+.choice[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
 }
 
-/* on a phone the filters would cover much of the screen, so they scroll away */
-@media (max-width: 639px) {
-  #filter-bar {
-    position: static;
-  }
+.range {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto 1fr;
 }
 
-@media (min-width: 640px) {
-  .filter-bar-inner {
-    margin: 0 auto;
-    max-width: 900px;
-  }
-}
-
-@media (min-width: 1024px) {
-  #filter-bar {
-    padding: 12px 24px;
-  }
+.grade-info {
+  margin-top: 2px;
 }
 </style>

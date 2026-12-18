@@ -12,6 +12,7 @@
     <AdvertisementCard
       :advertisement="advertisement"
       :link-to-flat="false" />
+    <GradeInfo class="flat-grade-info" />
   </main>
 </template>
 
@@ -23,6 +24,7 @@ import { districtLabel, listingPath, localizedPath } from '../../../shared/urls'
 import type { Advertisement } from '../../shared/advertisement'
 import { getTitle } from '../../shared/advertisementFormat'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
+import GradeInfo from '../../shared/components/GradeInfo/GradeInfo.vue'
 import { flatMessages } from './flatSeo.i18n'
 
 defineProps<{
@@ -35,31 +37,35 @@ const { locale, t } = useI18n(flatMessages)
 <style scoped>
 .flat {
   margin: 0 auto;
-  max-width: 520px;
-  padding: 16px 12px 60px;
+  max-width: 560px;
+  padding: 20px 16px 24px;
 }
 
 .flat-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .flat-nav a {
-  color: var(--text-dim);
-  font-size: 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
 }
 .flat-nav a:hover {
-  color: var(--accent);
+  text-decoration: underline;
 }
 
 h1 {
-  color: var(--accent);
   font-family: 'Spectral', serif;
-  font-size: 20px;
-  font-style: italic;
-  font-weight: 300;
-  margin-bottom: 12px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.flat-grade-info {
+  margin-top: 16px;
 }
 </style>
