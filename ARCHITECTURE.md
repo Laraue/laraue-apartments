@@ -127,11 +127,13 @@ id answers 404 with `error.vue`. A flat that was shown and is removed answers 41
 ### Sitemap
 
 `/sitemap.xml` is an index of `/sitemap-pages.xml` (the city and the districts with enough flats)
-and `/sitemap-flats.xml?page=n`, one file for each 10,000 shown flats (the limit is 50,000), with
-`lastmod` from the flat's `updatedAt`. The flats come from `GET advertisements/sitemap`, ordered by
-id, so a flat keeps its file while newer ones are added after it. Each file is built from the same
-cached list (one hour); the addresses come from `urls.ts`, as on the pages. `robots.txt` points to
-the index. A removed flat leaves the sitemap with the next refresh.
+and `/sitemap-flats.xml?page=n`, one file for each 10,000 shown flats, with `lastmod` from the
+flat's `updatedAt`. The flats come from `GET advertisements/sitemap`, ordered by id, so a flat keeps
+its file while newer ones are added after it. Each file is built from the same cached list (one
+hour); the addresses come from `urls.ts`, as on the pages. `robots.txt` points to the index. Every
+page is listed in English and in Russian (`/ru/...`), each `<url>` with `xhtml:link` alternates for
+`en`, `ru` and `x-default`, so a flat file holds 20,000 addresses (the limit is 50,000). A removed
+flat leaves the sitemap with the next refresh.
 
 ### Indexing
 
