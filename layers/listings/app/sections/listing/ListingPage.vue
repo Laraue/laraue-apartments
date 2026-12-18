@@ -1,4 +1,6 @@
 <template>
+  <h1 class="heading">{{ heading }}</h1>
+
   <FilterBar
     :areas="state.areas"
     :filter="filter"
@@ -27,46 +29,88 @@
       ref="sentinel"
       class="sentinel"></div>
   </div>
+
+  <nav
+    aria-label="Browse flats"
+    class="browse">
+    <template v-if="district">
+      <NuxtLink :to="listingPath()">All Tbilisi flats</NuxtLink>
+      <NuxtLink :to="listingPath(district)">All flats in {{ districtLabel(district) }}</NuxtLink>
+      <NuxtLink
+        v-for="rooms in roomsOptions"
+        :key="rooms"
+        :to="listingPath(district, rooms)">
+        {{ roomsLabel(rooms) }} in {{ districtLabel(district) }}
+      </NuxtLink>
+    </template>
+    <template v-else>
+      <NuxtLink
+        v-for="item in districts"
+        :key="item.name"
+        :to="listingPath(item.name)">
+        {{ districtLabel(item.name) }} ({{ item.count }})
+      </NuxtLink>
+    </template>
+  </nav>
 </template>
 
 <script setup lang="ts">
 import { useInfiniteScroll } from '@vueuse/core'
 import { onMounted, reactive, ref, watch } from 'vue'
 
-import { getCardKey } from './advertisementFormat'
-import AdvertisementCard from './components/AdvertisementCard/AdvertisementCard.vue'
-import FilterBar from './components/FilterBar/FilterBar.vue'
-import type { ListingQuery } from './listingFilter'
-import { applyListingQuery, createListingFilter } from './listingFilter'
-import type { Advertisement, Area, ListingDeps, MetroStationOption } from './ListingPage.deps'
+import { NuxtLink } from '#components'
 
+import { districtLabel, listingPath } from '../../../shared/urls'
+import { getCardKey } from '../../shared/advertisementFormat'
+import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
+import FilterBar from './components/FilterBar/FilterBar.vue'
+import { groupDistricts } from './groupDistricts'
+import { listingPageSize } from './listingFilter'
+import type { ListingDeps, ListingFilter, ListingInitialData } from './ListingPage.deps'
+import { buildListingHeading } from './listingSeo'
+
+// The first page of flats comes with the route (it is rendered on the server); the rest loads as the
+// visitor scrolls or changes the filter.
 const props = defineProps<{
   deps: ListingDeps
-  query: ListingQuery
+  // The district of the address, when it has one: the page then links to its rooms pages.
+  district: null | string
+  filter: ListingFilter
+  initial: ListingInitialData
+  rooms: null | number
 }>()
 
-const perPage = 21
+const roomsOptions = [1, 2, 3, 4]
+
+const roomsLabel = (rooms: number) => (rooms >= 4 ? '4+ room flats' : `${rooms}-room flats`)
 
 const state = reactive({
-  advertisements: [] as Advertisement[],
-  areas: [] as Area[],
+  advertisements: [...props.initial.advertisements],
+  areas: props.initial.areas,
   isLoading: false,
-  lastLoadedOffset: null as null | number,
-  lastPageLoaded: false,
-  metroStations: [] as MetroStationOption[],
+  lastLoadedOffset: 0 as null | number,
+  lastPageLoaded: props.initial.advertisements.length < listingPageSize,
+  metroStations: props.initial.metroStations,
 })
 
-const filter = reactive(applyListingQuery(createListingFilter(), props.query))
+const filter = reactive<ListingFilter>({
+  ...props.filter,
+  areas: [...props.filter.areas],
+  metroIds: [...props.filter.metroIds],
+  roomsCount: [...props.filter.roomsCount],
+})
 const sentinel = ref<HTMLElement | null>(null)
+const districts = groupDistricts(props.initial.areas)
+const heading = buildListingHeading({ district: props.district, rooms: props.rooms })
 
 async function appendNextPagesBatch() {
   try {
     state.isLoading = true
     const nextOffset = state.lastLoadedOffset === null ? 0 : state.lastLoadedOffset + 1
-    const nextBatch = await props.deps.loadAdvertisements(filter, nextOffset, perPage)
+    const nextBatch = await props.deps.loadAdvertisements(filter, nextOffset, listingPageSize)
     state.advertisements.push(...nextBatch)
     state.lastLoadedOffset = nextOffset
-    if (nextBatch.length < perPage) {
+    if (nextBatch.length < listingPageSize) {
       state.lastPageLoaded = true
     }
   } catch (error) {
@@ -89,18 +133,6 @@ async function loadNextPage() {
   }
 }
 
-try {
-  const [areas, metroStations] = await Promise.all([
-    props.deps.loadAreas(),
-    props.deps.loadMetroStations(),
-  ])
-  state.areas = areas
-  state.metroStations = metroStations.toSorted((a, b) => a.name.localeCompare(b.name))
-} catch (error) {
-  console.error(error)
-}
-
-await loadAdvertisements()
 watch(filter, loadAdvertisements, { deep: true })
 
 onMounted(() => {
@@ -128,6 +160,51 @@ onMounted(() => {
 .sentinel {
   height: 1px;
   margin-top: 10px;
+}
+
+.heading {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 300;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 16px 16px 0;
+}
+
+.browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 0 16px 40px;
+}
+.browse a {
+  color: var(--text-dim);
+  font-size: 12px;
+  text-decoration: none;
+}
+.browse a:hover {
+  color: var(--accent);
+}
+
+.browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 0 16px 40px;
+}
+.browse a {
+  color: var(--text-dim);
+  font-size: 12px;
+  text-decoration: none;
+}
+.browse a:hover {
+  color: var(--accent);
 }
 
 @media (min-width: 640px) {

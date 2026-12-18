@@ -10,7 +10,14 @@
     </ImageSlider>
 
     <div class="card-body">
-      <div class="card-price">{{ formatMoney(advertisement.totalPrice) }}</div>
+      <div class="card-price">
+        <NuxtLink
+          v-if="linkToFlat"
+          :to="flatPath(advertisement)">
+          {{ formatMoney(advertisement.totalPrice) }}
+        </NuxtLink>
+        <template v-else>{{ formatMoney(advertisement.totalPrice) }}</template>
+      </div>
       <a
         class="card-title"
         :href="advertisement.link"
@@ -119,8 +126,12 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import ImageSlider from '#layers/core/app/ui/components/ImageSlider.vue'
 
+import { flatPath } from '../../../../shared/urls'
+import type { Advertisement } from '../../advertisement'
+import { RatingConfidence } from '../../advertisement'
 import {
   formatDate,
   formatMoney,
@@ -133,12 +144,15 @@ import {
   getTitle,
   isNew,
 } from '../../advertisementFormat'
-import type { Advertisement } from '../../ListingPage.deps'
-import { RatingConfidence } from '../../ListingPage.deps'
 
-defineProps<{
-  advertisement: Advertisement
-}>()
+withDefaults(
+  defineProps<{
+    advertisement: Advertisement
+    // The price opens the flat's own page; that page shows the card without the link.
+    linkToFlat?: boolean
+  }>(),
+  { linkToFlat: true },
+)
 </script>
 
 <style scoped>
@@ -187,6 +201,22 @@ defineProps<{
   font-weight: 500;
   letter-spacing: -0.01em;
   margin-bottom: 4px;
+}
+
+.card-price a {
+  color: inherit;
+  text-decoration: none;
+}
+.card-price a:hover {
+  color: var(--accent);
+}
+
+.card-price a {
+  color: inherit;
+  text-decoration: none;
+}
+.card-price a:hover {
+  color: var(--accent);
 }
 
 .card-title {

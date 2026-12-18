@@ -1,0 +1,130 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import type { Advertisement } from '../../shared/advertisement'
+import type { Area, ListingDeps } from './ListingPage.deps'
+import { buildListingHeading, buildListingSeo } from './listingSeo'
+import { loadListingPageData } from './loadListingPageData'
+
+const areas: Area[] = [
+  { count: 8, district: 'Сабуртало', subdistrict: 'Ваке-Сабуртало' },
+  { count: 5, district: 'Сабуртало', subdistrict: null },
+  { count: 3, district: 'Ваке', subdistrict: null },
+]
+
+function createDeps(flats = 21): ListingDeps {
+  return {
+    loadAdvertisements: vi.fn<ListingDeps['loadAdvertisements']>(() =>
+      Promise.resolve(Array.from({ length: flats }, () => ({}) as Advertisement)),
+    ),
+    loadAreas: vi.fn<ListingDeps['loadAreas']>(() => Promise.resolve(areas)),
+    loadMetroStations: vi.fn<ListingDeps['loadMetroStations']>(() =>
+      Promise.resolve([
+        { id: 2, name: 'Station B' },
+        { id: 1, name: 'Station A' },
+      ]),
+    ),
+  }
+}
+
+describe('loadListingPageData', () => {
+  it('loads the first page of the whole city for /tbilisi', async () => {
+    const deps = createDeps()
+    const data = await loadListingPageData(deps, [], {})
+
+    expect(data?.district).toBeNull()
+    expect(data?.filter.areas).toEqual([])
+    expect(deps.loadAdvertisements).toHaveBeenCalledWith(data?.filter, 0, 21)
+  })
+
+  it('sorts the metro stations by name', async () => {
+    const data = await loadListingPageData(createDeps(), [], {})
+
+    expect(data?.initial.metroStations.map((station) => station.name)).toEqual([
+      'Station A',
+      'Station B',
+    ])
+  })
+
+  it('filters by the district the address names', async () => {
+    const data = await loadListingPageData(createDeps(), ['saburtalo'], {})
+
+    expect(data?.district).toBe('Сабуртало')
+    expect(data?.filter.areas).toEqual(['Сабуртало'])
+  })
+
+  it('filters by the district and the rooms', async () => {
+    const data = await loadListingPageData(createDeps(), ['vake', '2-room'], {})
+
+    expect(data?.rooms).toBe(2)
+    expect(data?.filter.roomsCount).toEqual([2])
+  })
+
+  it('lets the query add to the filter the address sets', async () => {
+    const data = await loadListingPageData(createDeps(), ['vake'], { minPrice: '50' })
+
+    expect(data?.filter.areas).toEqual(['Ваке'])
+    expect(data?.filter.minPrice).toBe(50)
+  })
+
+  it('answers nothing for an address that does not exist', async () => {
+    const deps = createDeps()
+
+    expect(await loadListingPageData(deps, ['nowhere'], {})).toBeNull()
+    expect(await loadListingPageData(deps, ['vake', '9-room'], {})).toBeNull()
+    expect(await loadListingPageData(deps, ['vake', '2-room', 'extra'], {})).toBeNull()
+    expect(deps.loadAdvertisements).not.toHaveBeenCalled()
+  })
+
+  it('shows the city page even when the lists of areas and stations fail', async () => {
+    const deps = createDeps()
+    deps.loadAreas = () => Promise.reject(new Error('down'))
+    deps.loadMetroStations = () => Promise.reject(new Error('down'))
+
+    const data = await loadListingPageData(deps, [], {})
+
+    expect(data?.initial.areas).toEqual([])
+  })
+
+  it('fails a district page when the areas cannot be loaded', async () => {
+    const deps = createDeps()
+    deps.loadAreas = () => Promise.reject(new Error('down'))
+
+    await expect(loadListingPageData(deps, ['vake'], {})).rejects.toThrow('down')
+  })
+})
+
+describe('listing SEO', () => {
+  it('names the page after the district and the rooms', async () => {
+    const data = await loadListingPageData(createDeps(), ['saburtalo', '2-room'], {})
+
+    expect(buildListingHeading(data!)).toBe('2-room apartments for sale in Saburtalo, Tbilisi')
+    expect(buildListingHeading({ district: null, rooms: null })).toBe(
+      'Apartments for sale in Tbilisi',
+    )
+    expect(buildListingHeading({ district: null, rooms: 4 })).toBe(
+      '4+ room apartments for sale in Tbilisi',
+    )
+  })
+
+  it('indexes the city page and a district with enough flats', async () => {
+    const city = await loadListingPageData(createDeps(), [], {})
+    const district = await loadListingPageData(createDeps(), ['vake'], {})
+
+    expect(buildListingSeo(city!, {}).noindex).toBe(false)
+    expect(buildListingSeo(district!, {})).toMatchObject({ noindex: false, path: '/tbilisi/vake' })
+  })
+
+  it('keeps a district with a few flats out of search results', async () => {
+    const district = await loadListingPageData(createDeps(4), ['vake'], {})
+
+    expect(buildListingSeo(district!, {}).noindex).toBe(true)
+  })
+
+  it('keeps a filtered list out and points at the page without the filter', async () => {
+    const data = await loadListingPageData(createDeps(), ['vake'], { minPrice: '50' })
+    const seo = buildListingSeo(data!, { minPrice: '50' })
+
+    expect(seo.noindex).toBe(true)
+    expect(seo.path).toBe('/tbilisi/vake')
+  })
+})

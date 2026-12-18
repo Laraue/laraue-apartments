@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import type { Advertisement } from './advertisement'
+import { RatingConfidence } from './advertisement'
 import {
+  formatDate,
   getAddressString,
   getConfidenceTitle,
   getPriceComparison,
@@ -10,8 +13,6 @@ import {
   getTitle,
   isNew,
 } from './advertisementFormat'
-import type { Advertisement } from './ListingPage.deps'
-import { RatingConfidence } from './ListingPage.deps'
 
 function advertisement(overrides: Partial<Advertisement> = {}): Advertisement {
   return {
@@ -24,6 +25,7 @@ function advertisement(overrides: Partial<Advertisement> = {}): Advertisement {
     district: null,
     floorNumber: 1,
     houseNumber: null,
+    id: 1,
     images: [],
     isDesign: false,
     link: '',
@@ -119,5 +121,11 @@ describe('texts', () => {
     expect(getRenovationColor(4)).toBe('#c9c040')
     expect(getRenovationColor(3)).toBe('#c9a040')
     expect(getRenovationColor(2)).toBe('#c05a5a')
+  })
+})
+
+describe('formatDate', () => {
+  it('writes the date the same way everywhere', () => {
+    expect(formatDate('2026-12-02T23:30:00Z')).toBe('12/2/2026')
   })
 })

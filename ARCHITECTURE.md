@@ -10,7 +10,7 @@ The frontend is one Nuxt application and deployment. It has one product area and
 the pages share:
 
 - `layers/listings/` — the product: the listing of Tbilisi flats ranked by the finish seen on their
-  photos. District and flat pages are added here (APR-10).
+  photos, its district and rooms pages, and the page of a single flat.
 - `layers/core/` — what the pages share: the root `app.vue`, the base styles and tokens, the UI kit
   and the texts about the site.
 
@@ -28,14 +28,20 @@ layers/
       app.vue                    The root: renders the current page.
       assets/css/                Design tokens and the base page styles.
       constants/                 The title, description and links of the site.
+      error.vue                  The 404 and error page (noindex).
+      seo/                       What a page tells search engines: head tags and `usePageSeo`.
       ui/components/             Generic UI kit: components that know no application domain.
     nuxt.config.ts               Viewport, fonts and the base styles.
   listings/
     app/
       pages/                     Routes: create dependencies and render a page section.
-      sections/<page>/           A page and its private implementation.
+      sections/<page>/           A page and its private implementation (listing, flat).
+      shared/                    What both pages use: the flat view model, formatting, the flat card.
+    shared/                      Page addresses (`urls.ts`): no Vue and no Nuxt, the server uses it too.
     nuxt.config.ts
-server/                          Host-level server code: plugins, the sitemap source (APR-12).
+server/
+  routes/                        `/sitemap.xml` and `/robots.txt`.
+  utils/                         Building the sitemap.
 infrastructure/
   api/                           The transport to the apartments API and its shapes.
 tools/eslint/                    The import-boundaries rule and its tests.
@@ -71,24 +77,44 @@ project code or resolve a component by its global name.
 
 ESLint validates resolved local paths for static imports, re-exports, dynamic imports, and import
 types. The same boundaries apply to aliases and relative paths. The product cannot be imported by
-core; the UI kit cannot import anything but itself; server and infrastructure code cannot import the
-client or the Nuxt runtime. Dynamic module paths must be literals so the rule can identify the
-target. The rule and its regression cases live in `tools/eslint/`.
+core; the UI kit cannot import anything but itself; server, infrastructure and
+`layers/listings/shared` code cannot import the client or the Nuxt runtime. Dynamic module paths
+must be literals so the rule can identify the target. The rule and its regression cases live in
+`tools/eslint/`.
 
 ## Rendering
 
-The app renders in the browser only (`ssr: false`) and is published as a static site, so a crawler
-gets only the static head from `nuxt.config.ts`. Moving to server rendering, the URL tree and the
-SEO rules are the work of APR-10; this file is updated with it. Until then do not add pages that
-need server data to be indexable.
+The app renders on the server (`ssr: true`) and is deployed as the Nitro server in a container, as
+Laraue Boards is. The first page of flats is loaded on the server with `useAsyncData`, so a crawler
+gets the flats, the heading, the links and the head tags in the HTML; later pages load in the
+browser as the visitor scrolls. In a container the server reaches the API through
+`NUXT_APARTMENTS_SERVER_BASE_ADDRESS`, while the browser uses the public address.
 
-## Language and SEO
+### Addresses
 
-User-facing text is English and written in the components. APR-13 adds `@nuxtjs/i18n` locales with
-`prefix_except_default` (English `/...`, Russian `/ru/...`), `useLocalePath` for internal links and
-hreflang through `useLocaleHead`. Canonical, og tags and the title template come from
-`nuxt-seo-utils`, structured data from `nuxt-schema-org` (APR-10, APR-11). Until the modules are
-installed the page head comes from `useSeoMeta` in the page and from `nuxt.config.ts`.
+| Address                        | Page                                                              |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `/`                            | 301 to `/tbilisi`                                                 |
+| `/tbilisi`                     | All flats                                                         |
+| `/tbilisi/{district}`          | A district (slug from the district name, `urls.ts`)               |
+| `/tbilisi/{district}/{n}-room` | Rooms in a district (`1-room`, `2-room`, `3-room`, `4-plus-room`) |
+| `/flat/{id}-{description}`     | A flat; a wrong description is redirected (301)                   |
+| `/sitemap.xml`, `/robots.txt`  | Server routes                                                     |
+
+Addresses have no trailing slash. An unknown district, an unknown rooms segment or an unknown flat
+id answers 404 with `error.vue`. The flat API answers 204 for an unknown id and still returns flats
+that have disappeared from the sources; a 410 for them needs a field on the API (APR-12).
+
+### Indexing
+
+- Filters stay in the query string. A page with a query has the canonical address of the page
+  without it and is `noindex, follow`.
+- A district or rooms page with fewer than `minIndexableFlats` (10) flats on its first page is
+  `noindex`. The sitemap lists the city and the districts with that many flats.
+- Each page sets its title, description, canonical address and og tags with `usePageSeo`
+  (`layers/core/app/seo`); the text is built by a plain function (`listingSeo.ts`, `flatSeo.ts`).
+- Dates are formatted in one locale and the UTC zone, so the server and the browser write the same
+  text.
 
 ## Data flow
 

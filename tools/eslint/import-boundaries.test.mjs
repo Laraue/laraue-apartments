@@ -16,6 +16,7 @@ const common = resolve(root, 'layers/core/app/constants/example.ts')
 const ui = resolve(root, 'layers/core/app/ui/components/example.ts')
 const infrastructure = resolve(root, 'infrastructure/api/example.ts')
 const server = resolve(root, 'server/plugins/example.ts')
+const contracts = resolve(root, 'layers/listings/shared/example.ts')
 const boundary = [{ messageId: 'boundary' }]
 
 new RuleTester({ languageOptions: { parser: tsParser } }).run('import-boundaries', rule, {
@@ -51,6 +52,21 @@ new RuleTester({ languageOptions: { parser: tsParser } }).run('import-boundaries
       code: "import page from '#layers/listings/app/Page'",
       errors: boundary,
       filename: infrastructure,
+    },
+    {
+      code: "import { flatPath } from '#layers/listings/app/shared/advertisement'",
+      errors: boundary,
+      filename: server,
+    },
+    {
+      code: "import { useRuntimeConfig } from 'nuxt/app'",
+      errors: boundary,
+      filename: contracts,
+    },
+    {
+      code: "import { createApartmentsApi } from '#infrastructure/api/apartments'",
+      errors: boundary,
+      filename: contracts,
     },
     {
       code: 'const page = import(pagePath)',
@@ -102,5 +118,8 @@ new RuleTester({ languageOptions: { parser: tsParser } }).run('import-boundaries
       filename: server,
     },
     { code: "const issue = import('./sections/listing/ListingPage.vue')", filename: listings },
+    { code: "import { flatPath } from '#layers/listings/shared/urls'", filename: listings },
+    { code: "import { districtSlug } from '#layers/listings/shared/urls'", filename: server },
+    { code: "import { toSlug } from './urls'", filename: contracts },
   ],
 })

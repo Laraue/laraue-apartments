@@ -3,6 +3,8 @@ import type { ListingFilter } from './ListingPage.deps'
 // The last rooms option stands for that many rooms or more.
 export const maxRoomsOption = 4
 
+export const listingPageSize = 21
+
 export type ListingQuery = Record<string, (null | string)[] | null | string | undefined>
 
 export function createListingFilter(): ListingFilter {
@@ -54,4 +56,16 @@ function readInteger(value: ListingQuery[string]): number | undefined {
   }
   const parsed = Number.parseInt(text)
   return Number.isNaN(parsed) ? undefined : parsed
+}
+
+// The address can name a district and a number of rooms: /tbilisi/saburtalo/2-room.
+export function applyListingPath(
+  filter: ListingFilter,
+  selection: { district: null | string; rooms: null | number },
+): ListingFilter {
+  return {
+    ...filter,
+    areas: selection.district ? [selection.district] : filter.areas,
+    roomsCount: selection.rooms ? [selection.rooms] : filter.roomsCount,
+  }
 }

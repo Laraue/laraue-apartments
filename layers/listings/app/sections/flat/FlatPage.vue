@@ -1,0 +1,61 @@
+<template>
+  <main class="flat">
+    <nav class="flat-nav">
+      <NuxtLink :to="listingPath()">All Tbilisi flats</NuxtLink>
+      <NuxtLink
+        v-if="advertisement.district"
+        :to="listingPath(advertisement.district)">
+        Flats in {{ districtLabel(advertisement.district) }}
+      </NuxtLink>
+    </nav>
+    <h1>{{ getTitle(advertisement) }}</h1>
+    <AdvertisementCard
+      :advertisement="advertisement"
+      :link-to-flat="false" />
+  </main>
+</template>
+
+<script setup lang="ts">
+import { NuxtLink } from '#components'
+
+import { districtLabel, listingPath } from '../../../shared/urls'
+import type { Advertisement } from '../../shared/advertisement'
+import { getTitle } from '../../shared/advertisementFormat'
+import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
+
+defineProps<{
+  advertisement: Advertisement
+}>()
+</script>
+
+<style scoped>
+.flat {
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 16px 12px 60px;
+}
+
+.flat-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.flat-nav a {
+  color: var(--text-dim);
+  font-size: 12px;
+  text-decoration: none;
+}
+.flat-nav a:hover {
+  color: var(--accent);
+}
+
+h1 {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 300;
+  margin-bottom: 12px;
+}
+</style>

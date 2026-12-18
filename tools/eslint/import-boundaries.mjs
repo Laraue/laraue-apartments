@@ -13,15 +13,18 @@ const aliases = [
   ['@', 'app'],
 ]
 // The product is the `listings` layer; it shares only the `core` layer (root, layouts, the UI kit).
-// The UI kit knows nothing else. Server and infrastructure code never import the client.
+// The UI kit knows nothing else. Server and infrastructure code never import the client; what the
+// client and the server share (the page addresses) lives in `layers/listings/shared` ("contracts")
+// and imports nothing but itself.
 const allowed = {
   common: ['common', 'ui', 'infrastructure'],
+  contracts: ['contracts'],
   infrastructure: ['infrastructure'],
-  listings: ['listings', 'common', 'ui', 'infrastructure'],
-  server: ['server', 'infrastructure'],
+  listings: ['listings', 'common', 'ui', 'contracts', 'infrastructure'],
+  server: ['server', 'contracts', 'infrastructure'],
   ui: ['ui'],
 }
-const noClient = ['server', 'infrastructure']
+const noClient = ['server', 'infrastructure', 'contracts']
 // Exports of external modules that may be imported from '#imports'.
 const moduleExports = new Set([
   'defineBreadcrumb',
@@ -49,6 +52,9 @@ function area(filename) {
   const [, layer, folder, section] = parts
   if (layer === 'core') {
     return folder === 'app' && section === 'ui' ? 'ui' : 'common'
+  }
+  if (layer === 'listings' && folder === 'shared') {
+    return 'contracts'
   }
   return layer === 'listings' ? layer : undefined
 }

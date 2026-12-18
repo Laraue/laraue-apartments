@@ -7,7 +7,10 @@ export interface ApartmentsClient {
 
 export function createApartmentsClient(baseURL: string): ApartmentsClient {
   return {
-    get: <T>(path: string) => $fetch<T>(path, { baseURL }),
-    post: <T>(path: string, body: object) => $fetch<T>(path, { baseURL, body, method: 'POST' }),
+    // The cast: with server routes in the project Nuxt types $fetch by route, which a relative
+    // API path to another host does not belong to.
+    get: async <T>(path: string) => (await $fetch<unknown>(path, { baseURL })) as T,
+    post: async <T>(path: string, body: object) =>
+      (await $fetch<unknown>(path, { baseURL, body, method: 'POST' })) as T,
   }
 }

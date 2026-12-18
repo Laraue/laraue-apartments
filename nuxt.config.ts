@@ -21,16 +21,14 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      // The app renders in the browser only (ssr: false), so this head and the noscript link are all a
-      // crawler gets from the generated page (BRD-390).
+      // The defaults; each page sets its own title, description, canonical address and og tags
+      // (`usePageSeo`).
       htmlAttrs: { lang: 'en' },
-      link: [{ href: `${siteUrl}/`, rel: 'canonical' }],
       meta: [
         { content: siteDescription, name: 'description' },
         { content: 'website', property: 'og:type' },
         { content: siteTitle, property: 'og:title' },
         { content: siteSummary, property: 'og:description' },
-        { content: `${siteUrl}/`, property: 'og:url' },
       ],
       noscript: [
         // In the body: a noscript in the head may hold only link, style and meta.
@@ -64,13 +62,22 @@ export default defineNuxtConfig({
     imports: false,
   },
 
+  routeRules: {
+    // The old address of the listing.
+    '/': { redirect: { statusCode: 301, to: '/tbilisi' } },
+  },
+
   runtimeConfig: {
+    // The address of the API the server renders from, when it differs from the public one (inside
+    // the Docker network). Set with NUXT_APARTMENTS_SERVER_BASE_ADDRESS.
+    apartmentsServerBaseAddress: '',
     public: {
       apartmentsBaseAddress:
         process.env.NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS ||
         'https://apartments.laraue.com/api/real-estate',
+      siteUrl,
     },
   },
 
-  ssr: false,
+  ssr: true,
 })
