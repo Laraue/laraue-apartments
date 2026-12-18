@@ -1,0 +1,89 @@
+import type { AdvertisementDto } from '#infrastructure/api/apartments'
+
+// A flat as the pages show it. The API sends more (when it was crawled, the square meter price
+// without the market comparison); `toAdvertisement` keeps what the pages use.
+
+export enum RatingConfidence {
+  None = 0,
+  Low = 1,
+  Medium = 2,
+  High = 3,
+}
+
+export interface Advertisement {
+  address: null | string
+  buildingStatus: null | string
+  cityName: null | string
+  comparedArea: null | string
+  comparedFlatsCount: null | number
+  condition: null | string
+  district: null | string
+  floorNumber: number
+  houseNumber: null | string
+  id: number
+  images: AdvertisementImage[]
+  isDesign: boolean
+  link: string
+  metroStations: MetroStation[]
+  predictedMarketPrice: number
+  publishedAt: null | string
+  ratingConfidence: RatingConfidence
+  renovationRating: null | number
+  roomsCount: number
+  shortDescription: string
+  sourceId: string
+  sourceName: string
+  sourceType: number
+  square: number
+  squareMeterPrice: number
+  subdistrict: null | string
+  totalFloorsNumber: number
+  totalPrice: number
+  updatedAt: string
+}
+
+export interface AdvertisementImage {
+  url: string
+}
+
+export interface MetroStation {
+  color: string
+  distanceInMinutes: string
+  distanceType: number
+  id: number
+  name: string
+}
+
+export function toAdvertisement(dto: AdvertisementDto): Advertisement {
+  return {
+    address: dto.address,
+    buildingStatus: dto.buildingStatus,
+    cityName: dto.cityName,
+    comparedArea: dto.comparedArea,
+    comparedFlatsCount: dto.comparedFlatsCount,
+    condition: dto.condition,
+    district: dto.district,
+    floorNumber: dto.floorNumber,
+    houseNumber: dto.houseNumber,
+    id: dto.id,
+    images: dto.images.map((image) => ({ url: image.url })),
+    isDesign: dto.isDesign,
+    link: dto.link,
+    metroStations: dto.metroStations.map((station) => ({ ...station })),
+    predictedMarketPrice: dto.predictedMarketPrice,
+    publishedAt: dto.publishedAt,
+    ratingConfidence: dto.ratingConfidence,
+    renovationRating: dto.renovationRating,
+    roomsCount: dto.roomsCount,
+    shortDescription: dto.shortDescription,
+    sourceId: dto.sourceId,
+    sourceName: dto.sourceName,
+    sourceType: dto.sourceType,
+    square: dto.square,
+    squareMeterPrice: dto.squareMeterPrice,
+    subdistrict: dto.subdistrict,
+    totalFloorsNumber: dto.totalFloorsNumber,
+    totalPrice: dto.totalPrice,
+    updatedAt: dto.updatedAt,
+  }
+}

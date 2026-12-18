@@ -1,5 +1,5 @@
-import type { Advertisement } from './ListingPage.deps'
-import { RatingConfidence } from './ListingPage.deps'
+import type { Advertisement } from './advertisement'
+import { RatingConfidence } from './advertisement'
 
 const newFlatDays = 7
 const dayInMilliseconds = 24 * 60 * 60 * 1000
@@ -14,8 +14,9 @@ export function formatMoney(value: number): string {
   return moneyFormatter.format(value)
 }
 
+// One format and one time zone, so the server and the browser write the same text.
 export function formatDate(date: string): string {
-  return new Date(Date.parse(date)).toLocaleDateString()
+  return new Date(Date.parse(date)).toLocaleDateString('en-US', { timeZone: 'UTC' })
 }
 
 // How far the price is from the one similar flats ask, in percent.

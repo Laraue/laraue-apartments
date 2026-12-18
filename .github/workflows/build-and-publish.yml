@@ -1,4 +1,4 @@
-name: Build Vue App
+name: Build and deploy
 
 on:
   push:
@@ -33,11 +33,12 @@ jobs:
         run: pnpm typecheck
       - name: Run tests
         run: pnpm test
-      - run: pnpm nuxt generate
+      - name: Build SSR app
+        run: pnpm build
 
-      - name: Pack site
+      - name: Pack build output
         if: github.ref == 'refs/heads/main'
-        run: tar -czf apartments-frontend.tar.gz -C .output/public .
+        run: tar -czf apartments-frontend.tar.gz -C .output .
 
       - name: Upload artifact
         if: github.ref == 'refs/heads/main'
@@ -72,10 +73,24 @@ jobs:
           user: ${{ secrets.SSH_USER }} # "user"
           password: ${{ secrets.SSH_PASSWORD }} # "password"
           local: apartments-frontend.tar.gz
-          remote: '/home/laraue/apartments-frontend'
+          remote: '/home/laraue/laraue-apartments'
           post_upload: |-
-            cd /home/laraue/apartments-frontend && find . -mindepth 1 ! -name apartments-frontend.tar.gz -delete &&
+            cd /home/laraue/laraue-apartments && find . -mindepth 1 ! -name apartments-frontend.tar.gz -delete &&
             tar -xzf apartments-frontend.tar.gz && rm apartments-frontend.tar.gz
+
+      - name: Build container
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            set -e
+            cd /home/laraue && docker compose build laraue-apartments
+            docker compose up -d --force-recreate laraue-apartments
+            docker image prune -f || true
+            docker builder prune -f --filter until=168h || true
 
       - name: Notify deploy finished
         if: success()

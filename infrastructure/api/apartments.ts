@@ -15,6 +15,7 @@ export interface AdvertisementDto {
   firstTimeCrawledAt: string
   floorNumber: number
   houseNumber: null | string
+  id: number
   images: AdvertisementImageDto[]
   isDesign: boolean
   link: string
@@ -99,6 +100,11 @@ export interface MetroStationOptionDto {
 
 export function createApartmentsApi(client: ApartmentsClient) {
   return {
+    // The API answers 204 with no body for an id it does not know.
+    getAdvertisement: async (id: number): Promise<AdvertisementDto | null> => {
+      const dto = await client.get<AdvertisementDto | undefined>(`advertisements/${id}`)
+      return dto || null
+    },
     listAdvertisements: (request: ListAdvertisementsRequestDto) =>
       client.post<PaginatedDto<AdvertisementDto>>('advertisements/list', request),
     listAreas: () => client.get<AreaDto[]>('advertisements/areas'),

@@ -1,9 +1,10 @@
-import type { AdvertisementDto, ListAdvertisementsRequestDto } from '#infrastructure/api/apartments'
+import type { ListAdvertisementsRequestDto } from '#infrastructure/api/apartments'
 import { createApartmentsApi } from '#infrastructure/api/apartments'
 import type { ApartmentsClient } from '#infrastructure/api/apartmentsClient'
 
+import { toAdvertisement } from '../../shared/advertisement'
 import { maxRoomsOption } from './listingFilter'
-import type { Advertisement, ListingDeps, ListingFilter } from './ListingPage.deps'
+import type { ListingDeps, ListingFilter } from './ListingPage.deps'
 
 // Rooms the API can hold: the last option stands for that many rooms or more.
 const maxRooms = 20
@@ -65,37 +66,4 @@ function expandRooms(rooms: number): number[] {
   return rooms === maxRoomsOption
     ? Array.from({ length: maxRooms - rooms + 1 }, (_, index) => rooms + index)
     : [rooms]
-}
-
-export function toAdvertisement(dto: AdvertisementDto): Advertisement {
-  return {
-    address: dto.address,
-    buildingStatus: dto.buildingStatus,
-    cityName: dto.cityName,
-    comparedArea: dto.comparedArea,
-    comparedFlatsCount: dto.comparedFlatsCount,
-    condition: dto.condition,
-    district: dto.district,
-    floorNumber: dto.floorNumber,
-    houseNumber: dto.houseNumber,
-    images: dto.images.map((image) => ({ url: image.url })),
-    isDesign: dto.isDesign,
-    link: dto.link,
-    metroStations: dto.metroStations.map((station) => ({ ...station })),
-    predictedMarketPrice: dto.predictedMarketPrice,
-    publishedAt: dto.publishedAt,
-    ratingConfidence: dto.ratingConfidence,
-    renovationRating: dto.renovationRating,
-    roomsCount: dto.roomsCount,
-    shortDescription: dto.shortDescription,
-    sourceId: dto.sourceId,
-    sourceName: dto.sourceName,
-    sourceType: dto.sourceType,
-    square: dto.square,
-    squareMeterPrice: dto.squareMeterPrice,
-    subdistrict: dto.subdistrict,
-    totalFloorsNumber: dto.totalFloorsNumber,
-    totalPrice: dto.totalPrice,
-    updatedAt: dto.updatedAt,
-  }
 }

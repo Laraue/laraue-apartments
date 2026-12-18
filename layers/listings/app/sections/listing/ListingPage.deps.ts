@@ -1,3 +1,5 @@
+import type { Advertisement } from '../../shared/advertisement'
+
 // The contract of the listing page: what it needs from outside, and the shapes it works with.
 
 export interface ListingDeps {
@@ -10,54 +12,11 @@ export interface ListingDeps {
   loadMetroStations: () => Promise<MetroStationOption[]>
 }
 
-export enum RatingConfidence {
-  None = 0,
-  Low = 1,
-  Medium = 2,
-  High = 3,
-}
-
-export interface Advertisement {
-  address: null | string
-  buildingStatus: null | string
-  cityName: null | string
-  comparedArea: null | string
-  comparedFlatsCount: null | number
-  condition: null | string
-  district: null | string
-  floorNumber: number
-  houseNumber: null | string
-  images: AdvertisementImage[]
-  isDesign: boolean
-  link: string
-  metroStations: MetroStation[]
-  predictedMarketPrice: number
-  publishedAt: null | string
-  ratingConfidence: RatingConfidence
-  renovationRating: null | number
-  roomsCount: number
-  shortDescription: string
-  sourceId: string
-  sourceName: string
-  sourceType: number
-  square: number
-  squareMeterPrice: number
-  subdistrict: null | string
-  totalFloorsNumber: number
-  totalPrice: number
-  updatedAt: string
-}
-
-export interface AdvertisementImage {
-  url: string
-}
-
-export interface MetroStation {
-  color: string
-  distanceInMinutes: string
-  distanceType: number
-  id: number
-  name: string
+// What the route loaded before the page is shown, on the server for the first visit.
+export interface ListingInitialData {
+  advertisements: Advertisement[]
+  areas: Area[]
+  metroStations: MetroStationOption[]
 }
 
 export interface Area {

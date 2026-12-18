@@ -21,6 +21,7 @@
 - User-facing text is English until the translations of APR-13 exist. Do not add a second language
   by hand in a component.
 - Indexing rules of the site (APR-10): filters stay in the query string and the page keeps its
-  canonical address and `noindex`; a district or rooms page with fewer than about 10 flats is
-  `noindex`; a flat that disappeared from the sources answers 410. Do not add a page that breaks
-  them.
+  canonical address and `noindex`; a district or rooms page with fewer than 10 flats is `noindex`;
+  an unknown address answers 404 (410 for a removed flat needs an API field). Build page addresses
+  only with `layers/listings/shared/urls.ts`, and set a page's head with `usePageSeo`. Do not add a
+  page that breaks these rules.

@@ -28,18 +28,19 @@ NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS=http://localhost:5212/api pnpm dev
 
 ## Settings
 
-| Variable                              | Default                                         | Use                                    |
-| ------------------------------------- | ----------------------------------------------- | -------------------------------------- |
-| `NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS` | `https://apartments.laraue.com/api/real-estate` | Base address of the apartments API     |
-| `NUXT_PUBLIC_SITE_URL`                | `https://apartments.laraue.com`                 | Public address: canonical and `og:url` |
+| Variable                              | Default                                         | Use                                                      |
+| ------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
+| `NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS` | `https://apartments.laraue.com/api/real-estate` | Base address of the apartments API, for the browser      |
+| `NUXT_APARTMENTS_SERVER_BASE_ADDRESS` | empty (the public address is used)              | The API address for the server, e.g. inside Docker       |
+| `NUXT_PUBLIC_SITE_URL`                | `https://apartments.laraue.com`                 | Public address: canonical, `og:url`, the sitemap, robots |
 
 ## Scripts
 
 | Command           | What it does                                            |
 | ----------------- | ------------------------------------------------------- |
 | `pnpm dev`        | Development server                                      |
-| `pnpm build`      | Production build                                        |
-| `pnpm generate`   | Static site in `.output/public` (what is deployed now)  |
+| `pnpm build`      | Production build: the Nitro server in `.output`         |
+| `pnpm generate`   | Static site (no server routes; not what is deployed)    |
 | `pnpm lint`       | oxlint and ESLint (Vue templates and import boundaries) |
 | `pnpm format`     | Check the formatting with oxfmt                         |
 | `pnpm style`      | Stylelint for the CSS in components                     |
@@ -50,6 +51,7 @@ NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS=http://localhost:5212/api pnpm dev
 
 ## Deploy
 
-A push to `main` runs the checks, builds the static site and uploads it to the server over SSH
-(`.github/workflows/build-and-publish.yml`). The move to server rendering and a container, as for
-Laraue Boards, is planned in APR-10.
+A push to `main` runs the checks, builds the Nitro server, uploads `.output` to
+`/home/laraue/laraue-apartments` over SSH and rebuilds the `laraue-apartments` container
+(`.github/workflows/build-and-publish.yml`), the way Laraue Boards is deployed. The container, its
+proxy in nginx and its memory limit are in the infrastructure repository; deploy that first.
