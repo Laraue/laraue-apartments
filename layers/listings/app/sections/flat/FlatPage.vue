@@ -1,14 +1,14 @@
 <template>
   <main class="flat">
     <nav class="flat-nav">
-      <NuxtLink :to="listingPath()">All Tbilisi flats</NuxtLink>
+      <NuxtLink :to="localizedPath(listingPath(), locale)">{{ t('allCity') }}</NuxtLink>
       <NuxtLink
         v-if="advertisement.district"
-        :to="listingPath(advertisement.district)">
-        Flats in {{ districtLabel(advertisement.district) }}
+        :to="localizedPath(listingPath(advertisement.district), locale)">
+        {{ t('flatsInDistrict', { district: districtLabel(advertisement.district, locale) }) }}
       </NuxtLink>
     </nav>
-    <h1>{{ getTitle(advertisement) }}</h1>
+    <h1>{{ getTitle(advertisement, locale) }}</h1>
     <AdvertisementCard
       :advertisement="advertisement"
       :link-to-flat="false" />
@@ -17,15 +17,19 @@
 
 <script setup lang="ts">
 import { NuxtLink } from '#components'
+import { useI18n } from '#layers/core/app/i18n/useI18n'
 
-import { districtLabel, listingPath } from '../../../shared/urls'
+import { districtLabel, listingPath, localizedPath } from '../../../shared/urls'
 import type { Advertisement } from '../../shared/advertisement'
 import { getTitle } from '../../shared/advertisementFormat'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
+import { flatMessages } from './flatSeo.i18n'
 
 defineProps<{
   advertisement: Advertisement
 }>()
+
+const { locale, t } = useI18n(flatMessages)
 </script>
 
 <style scoped>

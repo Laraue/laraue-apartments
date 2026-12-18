@@ -11,12 +11,12 @@
       v-if="state.isLoading"
       class="no-results">
       <span>⏳</span>
-      Loading…
+      {{ t('loading') }}
     </p>
     <p
       v-if="!state.isLoading && state.advertisements.length === 0"
       class="no-results">
-      No results
+      {{ t('noResults') }}
     </p>
 
     <AdvertisementCard
@@ -31,24 +31,31 @@
   </div>
 
   <nav
-    aria-label="Browse flats"
+    :aria-label="t('browse')"
     class="browse">
     <template v-if="district">
-      <NuxtLink :to="listingPath()">All Tbilisi flats</NuxtLink>
-      <NuxtLink :to="listingPath(district)">All flats in {{ districtLabel(district) }}</NuxtLink>
+      <NuxtLink :to="localizedPath(listingPath(), locale)">{{ t('allCity') }}</NuxtLink>
+      <NuxtLink :to="localizedPath(listingPath(district), locale)">
+        {{ t('allInDistrict', { district: districtLabel(district, locale) }) }}
+      </NuxtLink>
       <NuxtLink
         v-for="rooms in roomsOptions"
         :key="rooms"
-        :to="listingPath(district, rooms)">
-        {{ roomsLabel(rooms) }} in {{ districtLabel(district) }}
+        :to="localizedPath(listingPath(district, rooms), locale)">
+        {{
+          t('roomsInDistrict', {
+            district: districtLabel(district, locale),
+            rooms: roomsLinkLabel(rooms, locale),
+          })
+        }}
       </NuxtLink>
     </template>
     <template v-else>
       <NuxtLink
         v-for="item in districts"
         :key="item.name"
-        :to="listingPath(item.name)">
-        {{ districtLabel(item.name) }} ({{ item.count }})
+        :to="localizedPath(listingPath(item.name), locale)">
+        {{ districtLabel(item.name, locale) }} ({{ item.count }})
       </NuxtLink>
     </template>
   </nav>
@@ -59,15 +66,17 @@ import { useInfiniteScroll } from '@vueuse/core'
 import { onMounted, reactive, ref, watch } from 'vue'
 
 import { NuxtLink } from '#components'
+import { useI18n } from '#layers/core/app/i18n/useI18n'
 
-import { districtLabel, listingPath } from '../../../shared/urls'
+import { districtLabel, listingPath, localizedPath } from '../../../shared/urls'
 import { getCardKey } from '../../shared/advertisementFormat'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
 import FilterBar from './components/FilterBar/FilterBar.vue'
 import { groupDistricts } from './groupDistricts'
 import { listingPageSize } from './listingFilter'
 import type { ListingDeps, ListingFilter, ListingInitialData } from './ListingPage.deps'
-import { buildListingHeading } from './listingSeo'
+import { buildListingHeading, roomsLinkLabel } from './listingSeo'
+import { listingMessages } from './listingSeo.i18n'
 
 // The first page of flats comes with the route (it is rendered on the server); the rest loads as the
 // visitor scrolls or changes the filter.
@@ -82,7 +91,7 @@ const props = defineProps<{
 
 const roomsOptions = [1, 2, 3, 4]
 
-const roomsLabel = (rooms: number) => (rooms >= 4 ? '4+ room flats' : `${rooms}-room flats`)
+const { locale, t } = useI18n(listingMessages)
 
 const state = reactive({
   advertisements: [...props.initial.advertisements],
@@ -101,7 +110,7 @@ const filter = reactive<ListingFilter>({
 })
 const sentinel = ref<HTMLElement | null>(null)
 const districts = groupDistricts(props.initial.areas)
-const heading = buildListingHeading({ district: props.district, rooms: props.rooms })
+const heading = buildListingHeading({ district: props.district, rooms: props.rooms }, locale.value)
 
 async function appendNextPagesBatch() {
   try {

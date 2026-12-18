@@ -1,0 +1,43 @@
+// The texts of a listing page: its heading, title, description and the links between listings.
+export const listingMessages = {
+  en: {
+    allCity: 'All Tbilisi flats',
+    allInDistrict: 'All flats in {district}',
+    breadcrumbCity: 'Tbilisi apartments',
+    breadcrumbRooms: '{rooms}-room',
+    breadcrumbRooms4: '4+ room',
+    browse: 'Browse flats',
+    description:
+      '{heading}, ranked by the finish seen on their photos, with the price compared to similar flats. Filter by rooms, renovation rating and price.',
+    heading: '{subject} for sale in {place}Tbilisi',
+    loading: 'Loading…',
+    noResults: 'No results',
+    roomsInDistrict: '{rooms} in {district}',
+    roomsLink: '{rooms}-room flats',
+    roomsLink4: '4+ room flats',
+    subjectAll: 'Apartments',
+    subjectRooms: '{rooms}-room apartments',
+    subjectRooms4: '4+ room apartments',
+    title: '{heading}, ranked by renovation quality',
+  },
+  ru: {
+    allCity: 'Все квартиры в Тбилиси',
+    allInDistrict: 'Все квартиры в районе {district}',
+    breadcrumbCity: 'Квартиры в Тбилиси',
+    breadcrumbRooms: '{rooms}-комнатные',
+    breadcrumbRooms4: '4+ комнат',
+    browse: 'Обзор квартир',
+    description:
+      '{heading}, Грузия: квартиры отсортированы по качеству ремонта на фото, цена сравнивается с похожими квартирами. Фильтры по комнатам, ремонту и цене.',
+    heading: '{subject} на продажу в {place}Тбилиси',
+    loading: 'Загрузка…',
+    noResults: 'Ничего не найдено',
+    roomsInDistrict: '{rooms}, {district}',
+    roomsLink: '{rooms}-комнатные квартиры',
+    roomsLink4: 'Квартиры с 4+ комнатами',
+    subjectAll: 'Квартиры',
+    subjectRooms: '{rooms}-комнатные квартиры',
+    subjectRooms4: 'Квартиры с 4+ комнатами',
+    title: '{heading}, Грузия: рейтинг по качеству ремонта',
+  },
+}

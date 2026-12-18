@@ -11,6 +11,7 @@
 <script setup lang="ts">
 import { createError, useAsyncData, useRoute } from 'nuxt/app'
 
+import { useLocale } from '#layers/core/app/i18n/useI18n'
 import { usePageSeo } from '#layers/core/app/seo/usePageSeo'
 
 import { createListingDeps } from '../../sections/listing/ListingPage.deps.impl'
@@ -32,5 +33,5 @@ if (!data.value) {
   throw createError({ fatal: true, statusCode: 404, statusMessage: 'Page not found' })
 }
 
-usePageSeo(buildListingSeo(data.value, route.query))
+usePageSeo(buildListingSeo(data.value, route.query, useLocale().value))
 </script>

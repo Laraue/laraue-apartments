@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/translator'
+
 // Structured data (schema.org JSON-LD) that search engines read from the page. The builders are plain
 // functions of the site origin, so they can be tested; `usePageSeo` writes the result into the head.
 
@@ -9,7 +11,7 @@ export interface BreadcrumbItem {
 
 export type JsonLdNode = Record<string, unknown>
 
-export type JsonLdBuilder = (origin: string) => JsonLdNode[]
+export type JsonLdBuilder = (origin: string, locale: Locale) => JsonLdNode[]
 
 export function absoluteUrl(origin: string, path: string): string {
   return `${origin.replace(/\/$/, '')}${path}`
@@ -28,14 +30,19 @@ export function breadcrumbList(origin: string, items: BreadcrumbItem[]): JsonLdN
   }
 }
 
-export function webSite(origin: string, name: string, description: string): JsonLdNode {
+export function webSite(
+  origin: string,
+  name: string,
+  description: string,
+  locale: Locale,
+): JsonLdNode {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     description,
-    inLanguage: 'en',
+    inLanguage: locale,
     name,
-    url: absoluteUrl(origin, '/'),
+    url: absoluteUrl(origin, locale === 'en' ? '/' : '/ru'),
   }
 }
 
