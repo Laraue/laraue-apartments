@@ -111,8 +111,13 @@ that have disappeared from the sources; a 410 for them needs a field on the API 
   without it and is `noindex, follow`.
 - A district or rooms page with fewer than `minIndexableFlats` (10) flats on its first page is
   `noindex`. The sitemap lists the city and the districts with that many flats.
-- Each page sets its title, description, canonical address and og tags with `usePageSeo`
+- Each page sets its title, description, canonical address, og and Twitter tags with `usePageSeo`
   (`layers/core/app/seo`); the text is built by a plain function (`listingSeo.ts`, `flatSeo.ts`).
+  A page without a photo of its own shows `public/og-image.png` (1200x630, source in
+  `tools/og-image/`).
+- Structured data (JSON-LD, `seo/jsonLd.ts`) is built by the same functions and written into the
+  head: `WebSite` (city page), `BreadcrumbList` and `ItemList` on the listings, `BreadcrumbList` and
+  `Product` with an `Offer` on a flat. No ratings or reviews are written: the site has none.
 - Dates are formatted in one locale and the UTC zone, so the server and the browser write the same
   text.
 

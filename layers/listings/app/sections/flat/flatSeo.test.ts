@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest'
+
+import type { JsonLdNode } from '#layers/core/app/seo/jsonLd'
+
+import type { Advertisement } from '../../shared/advertisement'
+import { RatingConfidence } from '../../shared/advertisement'
+import { buildFlatHeading, buildFlatSeo } from './flatSeo'
+
+const origin = 'https://apartments.laraue.com'
+
+function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
+  return {
+    address: null,
+    buildingStatus: null,
+    cityName: 'Tbilisi',
+    comparedArea: null,
+    comparedFlatsCount: null,
+    condition: null,
+    district: 'Сабуртало',
+    floorNumber: 3,
+    houseNumber: null,
+    id: 48_213,
+    images: [{ url: 'https://img.test/1.jpg' }, { url: 'https://img.test/2.jpg' }],
+    isDesign: false,
+    link: 'https://source.test/1',
+    metroStations: [],
+    predictedMarketPrice: 0,
+    publishedAt: null,
+    ratingConfidence: RatingConfidence.High,
+    renovationRating: 5,
+    roomsCount: 2,
+    shortDescription: 'Bright flat',
+    sourceId: '1',
+    sourceName: 'ss.ge',
+    sourceType: 0,
+    square: 64.5,
+    squareMeterPrice: 1800,
+    subdistrict: null,
+    totalFloorsNumber: 9,
+    totalPrice: 118_000,
+    updatedAt: '2026-12-10T00:00:00Z',
+    ...overrides,
+  }
+}
+
+function writeJsonLd(flat: Advertisement): { breadcrumbs: JsonLdNode; product: JsonLdNode } {
+  const nodes = buildFlatSeo(flat).jsonLd?.(origin) ?? []
+  return { breadcrumbs: nodes[0] ?? {}, product: nodes[1] ?? {} }
+}
+
+describe('buildFlatHeading', () => {
+  it('names rooms and district like the search results do', () => {
+    expect(buildFlatHeading(createFlat())).toBe('2-room apartment for sale in Saburtalo, Tbilisi')
+  })
+
+  it('names a studio and leaves out an unknown district', () => {
+    expect(buildFlatHeading(createFlat({ district: null, roomsCount: 0 }))).toBe(
+      'Studio apartment for sale in Tbilisi',
+    )
+  })
+})
+
+describe('buildFlatSeo', () => {
+  it('puts the area and the price into the title', () => {
+    expect(buildFlatSeo(createFlat()).title).toBe(
+      '2-room apartment for sale in Saburtalo, Tbilisi, 64.5 m², $118,000',
+    )
+  })
+
+  it('shows the first photo in link previews', () => {
+    expect(buildFlatSeo(createFlat()).image).toBe('https://img.test/1.jpg')
+    expect(buildFlatSeo(createFlat({ images: [] })).image).toBeUndefined()
+  })
+
+  it('writes a product with an offer, absolute addresses and a way back', () => {
+    const { breadcrumbs, product } = writeJsonLd(createFlat())
+
+    expect(breadcrumbs).toMatchObject({ '@type': 'BreadcrumbList' })
+    expect((breadcrumbs.itemListElement as { item: string }[]).map((item) => item.item)).toEqual([
+      'https://apartments.laraue.com/tbilisi',
+      'https://apartments.laraue.com/tbilisi/saburtalo',
+      'https://apartments.laraue.com/flat/48213-2-room-apartment-saburtalo-65m2',
+    ])
+    expect(product).toMatchObject({
+      '@type': 'Product',
+      description: 'Bright flat',
+      image: ['https://img.test/1.jpg', 'https://img.test/2.jpg'],
+      name: '2-room apartment for sale in Saburtalo, Tbilisi, 64.5 m²',
+      offers: {
+        '@type': 'Offer',
+        availability: 'https://schema.org/InStock',
+        price: 118_000,
+        priceCurrency: 'USD',
+        url: 'https://apartments.laraue.com/flat/48213-2-room-apartment-saburtalo-65m2',
+      },
+      sku: '48213',
+    })
+  })
+
+  it('leaves out the images of a flat without photos and falls back to the page text', () => {
+    const { product } = writeJsonLd(createFlat({ images: [], shortDescription: '' }))
+
+    expect(product).not.toHaveProperty('image')
+    expect(product.description).toContain('for sale in Saburtalo, Tbilisi, 64.5 m²')
+  })
+
+  it('gives search engines five photos at most', () => {
+    const images = Array.from({ length: 9 }, (_, i) => ({ url: `https://img.test/${i}.jpg` }))
+    const { product } = writeJsonLd(createFlat({ images }))
+
+    expect(product.image).toHaveLength(5)
+  })
+})
