@@ -4,6 +4,8 @@ import type { Advertisement } from './advertisement'
 import { RatingConfidence } from './advertisement'
 import {
   formatDate,
+  formatMoney,
+  formatNumber,
   getAddressString,
   getConfidenceTitle,
   getPriceComparison,
@@ -50,34 +52,36 @@ function advertisement(overrides: Partial<Advertisement> = {}): Advertisement {
 }
 
 const confidenceTitle = (ratingConfidence: RatingConfidence) =>
-  getConfidenceTitle(advertisement({ ratingConfidence }))
+  getConfidenceTitle(advertisement({ ratingConfidence }), 'en')
 
 describe('price comparison', () => {
   it('says how far the price is from similar flats', () => {
     expect(getPriceDifference(advertisement({ totalPrice: 90_000 }))).toBe(-10)
-    expect(getPriceComparison(advertisement({ totalPrice: 90_000 }))).toBe(
+    expect(getPriceComparison(advertisement({ totalPrice: 90_000 }), 'en')).toBe(
       '10% below similar flats in Vake (12)',
     )
-    expect(getPriceComparison(advertisement({ totalPrice: 120_000 }))).toBe(
+    expect(getPriceComparison(advertisement({ totalPrice: 120_000 }), 'en')).toBe(
       '20% above similar flats in Vake (12)',
     )
-    expect(getPriceComparison(advertisement())).toBe('Same price as similar flats in Vake (12)')
+    expect(getPriceComparison(advertisement(), 'en')).toBe(
+      'Same price as similar flats in Vake (12)',
+    )
   })
 })
 
 describe('getTitle', () => {
   it('names the rooms, the area and the place', () => {
-    expect(getTitle(advertisement({ district: 'Vake' }))).toBe('2-room flat, 65 m², Vake')
+    expect(getTitle(advertisement({ district: 'Vake' }), 'en')).toBe('2-room flat, 65 m², Vake')
   })
 
   it('prefers the subdistrict and names a studio as a flat', () => {
-    expect(getTitle(advertisement({ district: 'Vake', roomsCount: 0, subdistrict: 'Vera' }))).toBe(
-      'Flat, 65 m², Vera',
-    )
+    expect(
+      getTitle(advertisement({ district: 'Vake', roomsCount: 0, subdistrict: 'Vera' }), 'en'),
+    ).toBe('Flat, 65 m², Vera')
   })
 
   it('leaves the place out when there is none', () => {
-    expect(getTitle(advertisement())).toBe('2-room flat, 65 m²')
+    expect(getTitle(advertisement(), 'en')).toBe('2-room flat, 65 m²')
   })
 })
 
@@ -126,6 +130,28 @@ describe('texts', () => {
 
 describe('formatDate', () => {
   it('writes the date the same way everywhere', () => {
-    expect(formatDate('2026-12-02T23:30:00Z')).toBe('12/2/2026')
+    expect(formatDate('2026-12-02T23:30:00Z', 'en')).toBe('12/2/2026')
+    expect(formatDate('2026-12-02T23:30:00Z', 'ru')).toBe('02.12.2026')
+  })
+})
+
+describe('Russian texts', () => {
+  it('writes the title, price comparison and rating confidence in Russian', () => {
+    expect(getTitle(advertisement({ district: 'Ваке' }), 'ru')).toBe(
+      '2-комнатная квартира, 65 м², Ваке',
+    )
+    expect(getTitle(advertisement({ roomsCount: 0 }), 'ru')).toBe('Студия, 65 м²')
+    expect(getPriceComparison(advertisement({ totalPrice: 90_000 }), 'ru')).toBe(
+      'На 10% дешевле похожих квартир в Vake (12)',
+    )
+    expect(
+      getConfidenceTitle(advertisement({ ratingConfidence: RatingConfidence.Low }), 'ru'),
+    ).toBe('нет фото кухни и ванной')
+  })
+
+  it('formats money and numbers by the language', () => {
+    expect(formatMoney(118_000, 'en')).toBe('$118,000')
+    expect(formatMoney(118_000, 'ru')).toMatch(/118\s000\s\$/)
+    expect(formatNumber(64.5, 'ru')).toBe('64,5')
   })
 })

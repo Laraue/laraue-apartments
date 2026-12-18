@@ -1,4 +1,6 @@
 import { defaultImageAlt, defaultImagePath, siteName } from '../constants/site'
+import type { Locale } from '../i18n/translator'
+import { locales } from '../i18n/translator'
 import type { JsonLdBuilder, JsonLdNode } from './jsonLd'
 import { absoluteUrl } from './jsonLd'
 
@@ -15,13 +17,18 @@ export interface PageSeo {
   jsonLd?: JsonLdBuilder
   // Keep the page out of search results (a filtered or nearly empty list).
   noindex?: boolean
-  // The address without the query: what search engines should keep.
-  path: string
+  // The address of the page in each language, without the query: what search engines should keep.
+  paths: Record<Locale, string>
   title: string
 }
 
+const ogLocales: Record<Locale, string> = { en: 'en_US', ru: 'ru_RU' }
+
 export interface PageHead {
+  // The page in each language, for hreflang; `x-default` is the English one.
+  alternates: { href: string; hreflang: string }[]
   canonical: string
+  htmlLang: Locale
   jsonLd: JsonLdNode[]
   meta: {
     description: string
@@ -29,6 +36,7 @@ export interface PageHead {
     ogImage: string
     ogImageAlt: string
     ogLocale: string
+    ogLocaleAlternate: string[]
     ogSiteName: string
     ogTitle: string
     ogType: 'website'
@@ -42,20 +50,26 @@ export interface PageHead {
   }
 }
 
-export function buildPageHead(origin: string, seo: PageSeo): PageHead {
-  const canonical = absoluteUrl(origin, seo.path)
+export function buildPageHead(origin: string, seo: PageSeo, locale: Locale): PageHead {
+  const canonical = absoluteUrl(origin, seo.paths[locale])
   const image = seo.image ?? absoluteUrl(origin, defaultImagePath)
-  const imageAlt = seo.image ? (seo.imageAlt ?? seo.title) : defaultImageAlt
+  const imageAlt = seo.image ? (seo.imageAlt ?? seo.title) : defaultImageAlt[locale]
 
   return {
+    alternates: [
+      ...locales.map((code) => ({ href: absoluteUrl(origin, seo.paths[code]), hreflang: code })),
+      { href: absoluteUrl(origin, seo.paths.en), hreflang: 'x-default' },
+    ],
     canonical,
-    jsonLd: seo.jsonLd?.(origin) ?? [],
+    htmlLang: locale,
+    jsonLd: seo.jsonLd?.(origin, locale) ?? [],
     meta: {
       description: seo.description,
       ogDescription: seo.description,
       ogImage: image,
       ogImageAlt: imageAlt,
-      ogLocale: 'en_US',
+      ogLocale: ogLocales[locale],
+      ogLocaleAlternate: locales.filter((code) => code !== locale).map((code) => ogLocales[code]),
       ogSiteName: siteName,
       ogTitle: seo.title,
       ogType: 'website',

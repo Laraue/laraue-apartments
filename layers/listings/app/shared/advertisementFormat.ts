@@ -1,22 +1,67 @@
+import type { Locale } from '#layers/core/app/i18n/translator'
+import { createTranslator } from '#layers/core/app/i18n/translator'
+
 import type { Advertisement } from './advertisement'
 import { RatingConfidence } from './advertisement'
 
 const newFlatDays = 7
 const dayInMilliseconds = 24 * 60 * 60 * 1000
 
-const moneyFormatter = new Intl.NumberFormat('en-US', {
-  currency: 'USD',
-  maximumFractionDigits: 0,
-  style: 'currency',
-})
+// The language of the numbers and dates, as the browser's `Intl` names it.
+const intlLocales: Record<Locale, string> = { en: 'en-US', ru: 'ru-RU' }
 
-export function formatMoney(value: number): string {
-  return moneyFormatter.format(value)
+const moneyFormatters = {
+  en: new Intl.NumberFormat(intlLocales.en, {
+    currency: 'USD',
+    maximumFractionDigits: 0,
+    style: 'currency',
+  }),
+  ru: new Intl.NumberFormat(intlLocales.ru, {
+    currency: 'USD',
+    maximumFractionDigits: 0,
+    style: 'currency',
+  }),
 }
 
-// One format and one time zone, so the server and the browser write the same text.
-export function formatDate(date: string): string {
-  return new Date(Date.parse(date)).toLocaleDateString('en-US', { timeZone: 'UTC' })
+const numberFormatters = {
+  en: new Intl.NumberFormat(intlLocales.en, { maximumFractionDigits: 1 }),
+  ru: new Intl.NumberFormat(intlLocales.ru, { maximumFractionDigits: 1 }),
+}
+
+export const advertisementMessages = {
+  en: {
+    comparedAbove: '{percent}% above similar flats in {area} ({count})',
+    comparedBelow: '{percent}% below similar flats in {area} ({count})',
+    comparedSame: 'Same price as similar flats in {area} ({count})',
+    confidenceHigh: 'kitchen and bathroom seen',
+    confidenceLow: 'no kitchen or bathroom photos',
+    confidenceMedium: 'kitchen or bathroom not seen',
+    flat: 'Flat',
+    flatRooms: '{rooms}-room flat',
+  },
+  ru: {
+    comparedAbove: 'На {percent}% дороже похожих квартир в {area} ({count})',
+    comparedBelow: 'На {percent}% дешевле похожих квартир в {area} ({count})',
+    comparedSame: 'Цена как у похожих квартир в {area} ({count})',
+    confidenceHigh: 'видны кухня и ванная',
+    confidenceLow: 'нет фото кухни и ванной',
+    confidenceMedium: 'кухня или ванная не видны',
+    flat: 'Студия',
+    flatRooms: '{rooms}-комнатная квартира',
+  },
+}
+
+export function formatMoney(value: number, locale: Locale): string {
+  return moneyFormatters[locale].format(value)
+}
+
+export function formatNumber(value: number, locale: Locale): string {
+  return numberFormatters[locale].format(value)
+}
+
+// One format and one time zone for each language, so the server and the browser write the same text.
+export function formatDate(date: string, locale: Locale): string {
+  return new Date(Date.parse(date)).toLocaleDateString(intlLocales[locale], { timeZone: 'UTC' })
 }
 
 // How far the price is from the one similar flats ask, in percent.
@@ -24,19 +69,26 @@ export function getPriceDifference(item: Advertisement): number {
   return Math.round((item.totalPrice / item.predictedMarketPrice - 1) * 100)
 }
 
-export function getPriceComparison(item: Advertisement): string {
+export function getPriceComparison(item: Advertisement, locale: Locale): string {
+  const { t } = createTranslator(advertisementMessages, locale)
   const difference = getPriceDifference(item)
-  const verdict =
-    difference === 0
-      ? 'Same price as'
-      : `${Math.abs(difference)}% ${difference < 0 ? 'below' : 'above'}`
-  return `${verdict} similar flats in ${item.comparedArea} (${item.comparedFlatsCount})`
+  const params = {
+    area: item.comparedArea ?? '',
+    count: item.comparedFlatsCount ?? 0,
+    percent: Math.abs(difference),
+  }
+  if (difference === 0) {
+    return t('comparedSame', params)
+  }
+  return t(difference < 0 ? 'comparedBelow' : 'comparedAbove', params)
 }
 
-export function getTitle(item: Advertisement): string {
-  const rooms = item.roomsCount > 0 ? `${item.roomsCount}-room flat` : 'Flat'
+export function getTitle(item: Advertisement, locale: Locale): string {
+  const { t } = createTranslator(advertisementMessages, locale)
+  const rooms = item.roomsCount > 0 ? t('flatRooms', { rooms: item.roomsCount }) : t('flat')
   const place = item.subdistrict ?? item.district
-  return `${rooms}, ${item.square} m²${place ? `, ${place}` : ''}`
+  const unit = locale === 'ru' ? 'м²' : 'm²'
+  return `${rooms}, ${formatNumber(item.square, locale)} ${unit}${place ? `, ${place}` : ''}`
 }
 
 export function isNew(item: Advertisement, now: number): boolean {
@@ -73,13 +125,14 @@ export function getCardKey(item: Advertisement): string {
   return `${item.sourceType} ${item.sourceId}`
 }
 
-export function getConfidenceTitle(item: Advertisement): string {
+export function getConfidenceTitle(item: Advertisement, locale: Locale): string {
+  const { t } = createTranslator(advertisementMessages, locale)
   switch (item.ratingConfidence) {
     case RatingConfidence.High:
-      return 'kitchen and bathroom seen'
+      return t('confidenceHigh')
     case RatingConfidence.Medium:
-      return 'kitchen or bathroom not seen'
+      return t('confidenceMedium')
     default:
-      return 'no kitchen or bathroom photos'
+      return t('confidenceLow')
   }
 }

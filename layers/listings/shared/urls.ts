@@ -3,6 +3,19 @@
 
 export const listingBasePath = '/tbilisi'
 
+// The languages of the site. English is at the address itself, Russian under /ru.
+export type SiteLocale = 'en' | 'ru'
+
+export const siteLocales: SiteLocale[] = ['en', 'ru']
+
+// The address of a page in a language: `/tbilisi` becomes `/ru/tbilisi`.
+export function localizedPath(path: string, locale: SiteLocale): string {
+  if (locale === 'en') {
+    return path
+  }
+  return path === '/' ? '/ru' : `/ru${path}`
+}
+
 // A district or rooms page with fewer flats than this is not worth a place in search results.
 export const minIndexableFlats = 10
 
@@ -64,8 +77,12 @@ export function districtSlug(district: string): string {
   return toSlug(district)
 }
 
-// The district as shown in titles: "Saburtalo", "Didi Digomi".
-export function districtLabel(district: string): string {
+// The district as shown in titles: "Saburtalo", "Didi Digomi". The data holds the Russian names,
+// which the Russian pages show as they are.
+export function districtLabel(district: string, locale: SiteLocale = 'en'): string {
+  if (locale === 'ru') {
+    return district
+  }
   return toSlug(district)
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

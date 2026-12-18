@@ -1,22 +1,24 @@
+// The choices of the filter. `key` is the message that names the choice, `value` what is sent to
+// the API.
 export const orderings = [
-  { title: 'Date', value: 0 },
-  { title: '$/m2', value: 1 },
-  { title: 'm2', value: 2 },
-  { title: 'Price', value: 3 },
-  { title: 'Renovation', value: 4 },
-  { title: 'Rooms', value: 5 },
-]
+  { key: 'sortDate', value: 0 },
+  { key: 'sortSquareMeterPrice', value: 1 },
+  { key: 'sortSquare', value: 2 },
+  { key: 'sortPrice', value: 3 },
+  { key: 'sortRenovation', value: 4 },
+  { key: 'sortRooms', value: 5 },
+] as const
 
 export const roomsOptions = [
-  { title: '1 room', value: 1 },
-  { title: '2 rooms', value: 2 },
-  { title: '3 rooms', value: 3 },
-  { title: '4+ rooms', value: 4 },
-]
+  { key: 'rooms1', value: 1 },
+  { key: 'rooms2', value: 2 },
+  { key: 'rooms3', value: 3 },
+  { key: 'rooms4', value: 4 },
+] as const
 
 export const ratingOptions = [
-  { title: 'Any', value: null },
-  { title: '3+ cosmetic', value: 3 },
-  { title: '4+ basic', value: 4 },
-  { title: '5+ good', value: 5 },
-]
+  { key: 'ratingAny', value: null },
+  { key: 'rating3', value: 3 },
+  { key: 'rating4', value: 4 },
+  { key: 'rating5', value: 5 },
+] as const

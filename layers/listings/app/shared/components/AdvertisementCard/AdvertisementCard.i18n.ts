@@ -1,0 +1,28 @@
+export const cardMessages = {
+  en: {
+    design: 'design',
+    minutes: 'min',
+    new: 'New',
+    notGraded: 'not graded',
+    published: 'Published {date}',
+    renovation: 'Renovation',
+    rooms: 'room | rooms',
+    seller: 'Seller: {state}',
+    squareUnit: 'm²',
+    studio: 'studio',
+    updated: 'Updated {date}',
+  },
+  ru: {
+    design: 'дизайнерский',
+    minutes: 'мин',
+    new: 'Новое',
+    notGraded: 'не оценён',
+    published: 'Опубликовано {date}',
+    renovation: 'Ремонт',
+    rooms: 'комната | комнаты | комнат',
+    seller: 'Продавец: {state}',
+    squareUnit: 'м²',
+    studio: 'студия',
+    updated: 'Обновлено {date}',
+  },
+}

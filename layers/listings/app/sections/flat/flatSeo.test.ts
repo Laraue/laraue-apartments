@@ -44,17 +44,19 @@ function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
 }
 
 function writeJsonLd(flat: Advertisement): { breadcrumbs: JsonLdNode; product: JsonLdNode } {
-  const nodes = buildFlatSeo(flat).jsonLd?.(origin) ?? []
+  const nodes = buildFlatSeo(flat, 'en').jsonLd?.(origin, 'en') ?? []
   return { breadcrumbs: nodes[0] ?? {}, product: nodes[1] ?? {} }
 }
 
 describe('buildFlatHeading', () => {
   it('names rooms and district like the search results do', () => {
-    expect(buildFlatHeading(createFlat())).toBe('2-room apartment for sale in Saburtalo, Tbilisi')
+    expect(buildFlatHeading(createFlat(), 'en')).toBe(
+      '2-room apartment for sale in Saburtalo, Tbilisi',
+    )
   })
 
   it('names a studio and leaves out an unknown district', () => {
-    expect(buildFlatHeading(createFlat({ district: null, roomsCount: 0 }))).toBe(
+    expect(buildFlatHeading(createFlat({ district: null, roomsCount: 0 }), 'en')).toBe(
       'Studio apartment for sale in Tbilisi',
     )
   })
@@ -62,14 +64,14 @@ describe('buildFlatHeading', () => {
 
 describe('buildFlatSeo', () => {
   it('puts the area and the price into the title', () => {
-    expect(buildFlatSeo(createFlat()).title).toBe(
+    expect(buildFlatSeo(createFlat(), 'en').title).toBe(
       '2-room apartment for sale in Saburtalo, Tbilisi, 64.5 m², $118,000',
     )
   })
 
   it('shows the first photo in link previews', () => {
-    expect(buildFlatSeo(createFlat()).image).toBe('https://img.test/1.jpg')
-    expect(buildFlatSeo(createFlat({ images: [] })).image).toBeUndefined()
+    expect(buildFlatSeo(createFlat(), 'en').image).toBe('https://img.test/1.jpg')
+    expect(buildFlatSeo(createFlat({ images: [] }), 'en').image).toBeUndefined()
   })
 
   it('writes a product with an offer, absolute addresses and a way back', () => {

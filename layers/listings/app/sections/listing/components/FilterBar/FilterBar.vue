@@ -2,26 +2,29 @@
   <div id="filter-bar">
     <div class="filter-bar-inner">
       <div class="filter-top">
-        <span class="filter-title">Tbilisi Apartments</span>
+        <span class="filter-title">{{ t('title') }}</span>
+        <LanguageSwitch />
       </div>
 
       <input
         id="search-input"
         v-model="filter.searchString"
-        placeholder="Search address or description…"
+        :placeholder="t('search')"
         type="search" />
 
       <div class="range-row select-row">
         <select
           v-model="selectedArea"
-          aria-label="District"
+          :aria-label="t('district')"
           class="range-input">
-          <option value="">All districts</option>
+          <option value="">{{ t('allDistricts') }}</option>
           <optgroup
             v-for="district in districts"
             :key="district.name"
             :label="district.name">
-            <option :value="district.name">All {{ district.name }} ({{ district.count }})</option>
+            <option :value="district.name">
+              {{ t('allOfDistrict', { count: district.count, name: district.name }) }}
+            </option>
             <option
               v-for="area in district.subdistricts"
               :key="area.subdistrict!"
@@ -32,9 +35,9 @@
         </select>
         <select
           v-model="selectedStation"
-          aria-label="Metro station"
+          :aria-label="t('metroStation')"
           class="range-input">
-          <option :value="0">Any metro</option>
+          <option :value="0">{{ t('anyMetro') }}</option>
           <option
             v-for="station in metroStations"
             :key="station.id"
@@ -44,7 +47,7 @@
         </select>
       </div>
 
-      <div class="filter-row-label">Rooms</div>
+      <div class="filter-row-label">{{ t('rooms') }}</div>
       <div class="filter-scroll">
         <span
           v-for="option in roomsOptions"
@@ -52,32 +55,32 @@
           class="pill"
           :class="{ active: filter.roomsCount.includes(option.value) }"
           @click="toggleRoomsCount(option.value)">
-          {{ option.title }}
+          {{ t(option.key) }}
         </span>
       </div>
 
-      <div class="filter-row-label filter-row-label-spaced">Renovation rating</div>
+      <div class="filter-row-label filter-row-label-spaced">{{ t('renovationRating') }}</div>
       <div
         id="reno-filter"
         class="filter-scroll">
         <span
           v-for="option in ratingOptions"
-          :key="option.title"
+          :key="option.key"
           class="pill"
           :class="{ active: filter.minRenovationRating === option.value }"
           @click="filter.minRenovationRating = option.value">
-          {{ option.title }}
+          {{ t(option.key) }}
         </span>
       </div>
 
       <div class="range-row">
-        <span class="range-label">Price&nbsp;K$</span>
+        <span class="range-label">{{ t('price') }}</span>
         <input
           id="price-min"
           v-model="filter.minPrice"
           class="range-input"
           min="0"
-          placeholder="Min"
+          :placeholder="t('min')"
           type="number" />
         <span class="range-sep">–</span>
         <input
@@ -85,7 +88,7 @@
           v-model="filter.maxPrice"
           class="range-input"
           min="0"
-          placeholder="Max"
+          :placeholder="t('max')"
           type="number" />
       </div>
 
@@ -98,7 +101,7 @@
           class="sort-pill"
           :class="{ active: filter.sortBy === ordering.value }"
           @click="toggleSortOrder(ordering.value)">
-          {{ ordering.title }}
+          {{ t(ordering.key) }}
           {{ filter.sortBy === ordering.value && filter.sortOrder === 0 ? '↑' : '↓' }}
         </span>
       </div>
@@ -109,8 +112,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import LanguageSwitch from '#layers/core/app/i18n/LanguageSwitch.vue'
+import { useI18n } from '#layers/core/app/i18n/useI18n'
+
 import { groupDistricts } from '../../groupDistricts'
 import type { Area, ListingFilter, MetroStationOption } from '../../ListingPage.deps'
+import { filterMessages } from './FilterBar.i18n'
 import { orderings, ratingOptions, roomsOptions } from './filterOptions'
 
 // `filter` belongs to the listing page, which reloads the flats when it changes; this bar edits it
@@ -120,6 +127,8 @@ const props = defineProps<{
   filter: ListingFilter
   metroStations: MetroStationOption[]
 }>()
+
+const { t } = useI18n(filterMessages)
 
 const districts = computed(() => groupDistricts(props.areas))
 

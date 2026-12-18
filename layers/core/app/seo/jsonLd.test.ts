@@ -22,10 +22,15 @@ describe('jsonLd', () => {
   })
 
   it('describes the site', () => {
-    expect(webSite('https://a.test', 'Name', 'About')).toMatchObject({
+    expect(webSite('https://a.test', 'Name', 'About', 'en')).toMatchObject({
       '@type': 'WebSite',
+      inLanguage: 'en',
       name: 'Name',
       url: 'https://a.test/',
+    })
+    expect(webSite('https://a.test', 'Name', 'О сайте', 'ru')).toMatchObject({
+      inLanguage: 'ru',
+      url: 'https://a.test/ru',
     })
   })
 

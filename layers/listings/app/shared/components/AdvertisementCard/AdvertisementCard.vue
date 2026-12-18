@@ -4,7 +4,7 @@
       <span
         v-if="isNew(advertisement, Date.now())"
         class="badge badge-new">
-        New
+        {{ t('new') }}
       </span>
       <span class="badge badge-source">{{ advertisement.sourceName }}</span>
     </ImageSlider>
@@ -13,17 +13,17 @@
       <div class="card-price">
         <NuxtLink
           v-if="linkToFlat"
-          :to="flatPath(advertisement)">
-          {{ formatMoney(advertisement.totalPrice) }}
+          :to="localizedPath(flatPath(advertisement), locale)">
+          {{ formatMoney(advertisement.totalPrice, locale) }}
         </NuxtLink>
-        <template v-else>{{ formatMoney(advertisement.totalPrice) }}</template>
+        <template v-else>{{ formatMoney(advertisement.totalPrice, locale) }}</template>
       </div>
       <a
         class="card-title"
         :href="advertisement.link"
         rel="nofollow"
         target="_blank">
-        {{ getTitle(advertisement) }} ↗
+        {{ getTitle(advertisement, locale) }} ↗
       </a>
       <div class="card-address">📍 {{ getAddressString(advertisement) }}</div>
       <div
@@ -34,18 +34,18 @@
           :style="{ background: advertisement.metroStations[0]!.color }"></div>
         <span>
           {{ advertisement.metroStations[0]!.name }} ·
-          {{ advertisement.metroStations[0]!.distanceInMinutes }} min
+          {{ advertisement.metroStations[0]!.distanceInMinutes }} {{ t('minutes') }}
           {{ advertisement.metroStations[0]!.distanceType == 0 ? '🚶' : '🚗' }}
         </span>
       </div>
       <div class="card-stats">
         <span class="stat">
           <span class="stat-icon">⬛</span>
-          {{ advertisement.square }} m²
+          {{ formatNumber(advertisement.square, locale) }} {{ t('squareUnit') }}
         </span>
         <span class="stat">
           <span class="stat-icon">🛏</span>
-          {{ advertisement.roomsCount > 0 ? advertisement.roomsCount + ' rooms' : 'studio' }}
+          {{ advertisement.roomsCount > 0 ? tp('rooms', advertisement.roomsCount) : t('studio') }}
         </span>
         <span class="stat">
           <span class="stat-icon">🏢</span>
@@ -53,26 +53,26 @@
         </span>
         <span class="stat">
           <span class="stat-icon">💲</span>
-          {{ formatMoney(advertisement.squareMeterPrice) }} / m²
+          {{ formatMoney(advertisement.squareMeterPrice, locale) }} / {{ t('squareUnit') }}
         </span>
       </div>
       <div
         v-if="advertisement.predictedMarketPrice"
         class="market-chip"
         :class="getPriceDifference(advertisement) <= 0 ? 'market-cheap' : 'market-exp'">
-        {{ getPriceComparison(advertisement) }}
+        {{ getPriceComparison(advertisement, locale) }}
       </div>
       <div
         v-if="getSellerState(advertisement)"
         class="card-condition">
-        Seller: {{ getSellerState(advertisement) }}
+        {{ t('seller', { state: getSellerState(advertisement) }) }}
       </div>
       <div
         v-if="advertisement.renovationRating === null"
         class="reno-row">
         <div class="reno-label">
-          <span>Renovation</span>
-          <span class="reno-val">not graded</span>
+          <span>{{ t('renovation') }}</span>
+          <span class="reno-val">{{ t('notGraded') }}</span>
         </div>
       </div>
       <div
@@ -80,16 +80,16 @@
         class="reno-row">
         <div class="reno-label">
           <span>
-            Renovation
+            {{ t('renovation') }}
             <span
               v-if="advertisement.isDesign"
               class="design-mark">
-              design
+              {{ t('design') }}
             </span>
             <span
               v-if="advertisement.ratingConfidence < RatingConfidence.High"
-              :title="getConfidenceTitle(advertisement)">
-              · {{ getConfidenceTitle(advertisement) }}
+              :title="getConfidenceTitle(advertisement, locale)">
+              · {{ getConfidenceTitle(advertisement, locale) }}
             </span>
           </span>
           <span
@@ -118,23 +118,25 @@
 
     <div class="card-footer">
       <span v-if="advertisement.publishedAt">
-        Published {{ formatDate(advertisement.publishedAt) }}
+        {{ t('published', { date: formatDate(advertisement.publishedAt, locale) }) }}
       </span>
-      <span>Updated {{ formatDate(advertisement.updatedAt) }}</span>
+      <span>{{ t('updated', { date: formatDate(advertisement.updatedAt, locale) }) }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { NuxtLink } from '#components'
+import { useI18n } from '#layers/core/app/i18n/useI18n'
 import ImageSlider from '#layers/core/app/ui/components/ImageSlider.vue'
 
-import { flatPath } from '../../../../shared/urls'
+import { flatPath, localizedPath } from '../../../../shared/urls'
 import type { Advertisement } from '../../advertisement'
 import { RatingConfidence } from '../../advertisement'
 import {
   formatDate,
   formatMoney,
+  formatNumber,
   getAddressString,
   getConfidenceTitle,
   getPriceComparison,
@@ -144,6 +146,7 @@ import {
   getTitle,
   isNew,
 } from '../../advertisementFormat'
+import { cardMessages } from './AdvertisementCard.i18n'
 
 withDefaults(
   defineProps<{
@@ -153,6 +156,8 @@ withDefaults(
   }>(),
   { linkToFlat: true },
 )
+
+const { locale, t, tp } = useI18n(cardMessages)
 </script>
 
 <style scoped>

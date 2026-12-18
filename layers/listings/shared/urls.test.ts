@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   districtLabel,
+  localizedPath,
   districtSlug,
   flatPath,
   listingPath,
@@ -26,6 +27,11 @@ describe('districts', () => {
 
   it('shows a district as a title', () => {
     expect(districtLabel('Диди Дигоми')).toBe('Didi Digomi')
+  })
+
+  it('shows the Russian pages the district as the data has it', () => {
+    expect(districtLabel('Диди Дигоми', 'ru')).toBe('Диди Дигоми')
+    expect(districtLabel('Диди Дигоми', 'en')).toBe('Didi Digomi')
   })
 })
 
@@ -77,5 +83,14 @@ describe('flat addresses', () => {
   it('does not read a slug without an id', () => {
     expect(parseFlatId('saburtalo')).toBeNull()
     expect(parseFlatId('12abc')).toBeNull()
+  })
+})
+
+describe('localizedPath', () => {
+  it('leaves English as it is and puts Russian under /ru', () => {
+    expect(localizedPath('/tbilisi/vake', 'en')).toBe('/tbilisi/vake')
+    expect(localizedPath('/tbilisi/vake', 'ru')).toBe('/ru/tbilisi/vake')
+    expect(localizedPath('/', 'ru')).toBe('/ru')
+    expect(localizedPath('/flat/1-studio-30m2', 'ru')).toBe('/ru/flat/1-studio-30m2')
   })
 })

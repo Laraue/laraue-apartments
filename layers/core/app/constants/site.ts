@@ -12,7 +12,15 @@ export const siteName = 'Laraue Apartments'
 
 export const defaultImagePath = '/og-image.png'
 
-export const defaultImageAlt =
-  'Laraue Apartments: Tbilisi flats for sale, ranked by the finish seen on their photos'
+export const defaultImageAlt = {
+  en: 'Laraue Apartments: Tbilisi flats for sale, ranked by the finish seen on their photos',
+  ru: 'Laraue Apartments: квартиры на продажу в Тбилиси, отсортированные по качеству ремонта на фото',
+}
+
+// The description of the site as a whole (the WebSite structured data), by language.
+export const siteDescriptions = {
+  en: siteDescription,
+  ru: 'Квартиры на продажу в Тбилиси, Грузия, отсортированные по качеству ремонта на фото. Фильтры по комнатам, ремонту и цене.',
+}
 
 export const rankingExplanationUrl = 'https://laraue.com/crawled-apartments'

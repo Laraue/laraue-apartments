@@ -97,11 +97,13 @@ describe('listing SEO', () => {
   it('names the page after the district and the rooms', async () => {
     const data = await loadListingPageData(createDeps(), ['saburtalo', '2-room'], {})
 
-    expect(buildListingHeading(data!)).toBe('2-room apartments for sale in Saburtalo, Tbilisi')
-    expect(buildListingHeading({ district: null, rooms: null })).toBe(
+    expect(buildListingHeading(data!, 'en')).toBe(
+      '2-room apartments for sale in Saburtalo, Tbilisi',
+    )
+    expect(buildListingHeading({ district: null, rooms: null }, 'en')).toBe(
       'Apartments for sale in Tbilisi',
     )
-    expect(buildListingHeading({ district: null, rooms: 4 })).toBe(
+    expect(buildListingHeading({ district: null, rooms: 4 }, 'en')).toBe(
       '4+ room apartments for sale in Tbilisi',
     )
   })
@@ -110,27 +112,30 @@ describe('listing SEO', () => {
     const city = await loadListingPageData(createDeps(), [], {})
     const district = await loadListingPageData(createDeps(), ['vake'], {})
 
-    expect(buildListingSeo(city!, {}).noindex).toBe(false)
-    expect(buildListingSeo(district!, {})).toMatchObject({ noindex: false, path: '/tbilisi/vake' })
+    expect(buildListingSeo(city!, {}, 'en').noindex).toBe(false)
+    expect(buildListingSeo(district!, {}, 'en')).toMatchObject({
+      noindex: false,
+      paths: { en: '/tbilisi/vake', ru: '/ru/tbilisi/vake' },
+    })
   })
 
   it('keeps a district with a few flats out of search results', async () => {
     const district = await loadListingPageData(createDeps(4), ['vake'], {})
 
-    expect(buildListingSeo(district!, {}).noindex).toBe(true)
+    expect(buildListingSeo(district!, {}, 'en').noindex).toBe(true)
   })
 
   it('keeps a filtered list out and points at the page without the filter', async () => {
     const data = await loadListingPageData(createDeps(), ['vake'], { minPrice: '50' })
-    const seo = buildListingSeo(data!, { minPrice: '50' })
+    const seo = buildListingSeo(data!, { minPrice: '50' }, 'en')
 
     expect(seo.noindex).toBe(true)
-    expect(seo.path).toBe('/tbilisi/vake')
+    expect(seo.paths.en).toBe('/tbilisi/vake')
   })
 
   it('writes the site, breadcrumbs and the list of flats for the city page', async () => {
     const data = await loadListingPageData(createDeps(2), [], {})
-    const nodes = buildListingSeo(data!, {}).jsonLd?.('https://a.test') ?? []
+    const nodes = buildListingSeo(data!, {}, 'en').jsonLd?.('https://a.test', 'en') ?? []
 
     expect(nodes.map((node) => node['@type'])).toEqual(['WebSite', 'BreadcrumbList', 'ItemList'])
     expect(nodes[2]?.itemListElement).toHaveLength(2)
@@ -138,7 +143,7 @@ describe('listing SEO', () => {
 
   it('leaves the site out of a district page and ends the breadcrumbs there', async () => {
     const data = await loadListingPageData(createDeps(2), ['vake', '2-room'], {})
-    const nodes = buildListingSeo(data!, {}).jsonLd?.('https://a.test') ?? []
+    const nodes = buildListingSeo(data!, {}, 'en').jsonLd?.('https://a.test', 'en') ?? []
 
     expect(nodes.map((node) => node['@type'])).toEqual(['BreadcrumbList', 'ItemList'])
     const crumbs = (nodes[0]?.itemListElement ?? []) as { item: string }[]
@@ -146,6 +151,25 @@ describe('listing SEO', () => {
       'https://a.test/tbilisi',
       'https://a.test/tbilisi/vake',
       'https://a.test/tbilisi/vake/2-room',
+    ])
+  })
+
+  it('writes the Russian page: heading, title, addresses and the ru district names', async () => {
+    const data = await loadListingPageData(createDeps(2), ['vake', '2-room'], {})
+    const seo = buildListingSeo(data!, {}, 'ru')
+
+    expect(buildListingHeading(data!, 'ru')).toBe('2-комнатные квартиры на продажу в Ваке, Тбилиси')
+    expect(seo.title).toBe(
+      '2-комнатные квартиры на продажу в Ваке, Тбилиси, Грузия: рейтинг по качеству ремонта',
+    )
+    expect(seo.paths.ru).toBe('/ru/tbilisi/vake/2-room')
+
+    const nodes = seo.jsonLd?.('https://a.test', 'ru') ?? []
+    const crumbs = (nodes[0]?.itemListElement ?? []) as { item: string }[]
+    expect(crumbs.map((item) => item.item)).toEqual([
+      'https://a.test/ru/tbilisi',
+      'https://a.test/ru/tbilisi/vake',
+      'https://a.test/ru/tbilisi/vake/2-room',
     ])
   })
 })

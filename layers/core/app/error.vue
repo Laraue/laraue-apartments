@@ -3,9 +3,9 @@
     <h1>{{ title }}</h1>
     <p>{{ message }}</p>
     <NuxtLink
-      to="/tbilisi"
+      :to="localePath('/tbilisi')"
       @click="clearError()">
-      All Tbilisi flats
+      {{ t('home') }}
     </NuxtLink>
   </main>
 </template>
@@ -14,19 +14,43 @@
 import { clearError, useSeoMeta } from 'nuxt/app'
 
 import { NuxtLink } from '#components'
+import { useLocalePath } from '#imports'
+import { useI18n } from '#layers/core/app/i18n/useI18n'
 
 const props = defineProps<{
   error: { statusCode: number; statusMessage?: string }
 }>()
 
+const localePath = useLocalePath()
+const { t } = useI18n({
+  en: {
+    goneMessage: 'This flat is not for sale any more.',
+    goneTitle: 'Flat removed',
+    home: 'All Tbilisi flats',
+    missingMessage: 'There is no such page.',
+    missingTitle: 'Page not found',
+    otherMessage: 'Try again in a minute.',
+    otherTitle: 'Something went wrong',
+  },
+  ru: {
+    goneMessage: 'Эта квартира больше не продаётся.',
+    goneTitle: 'Квартира снята с продажи',
+    home: 'Все квартиры в Тбилиси',
+    missingMessage: 'Такой страницы нет.',
+    missingTitle: 'Страница не найдена',
+    otherMessage: 'Попробуйте ещё раз через минуту.',
+    otherTitle: 'Что-то пошло не так',
+  },
+})
+
 // 410: the flat was for sale and is removed; 404: there is no such page.
-const texts: Record<number, { message: string; title: string }> = {
-  404: { message: 'There is no such page.', title: 'Page not found' },
-  410: { message: 'This flat is not for sale any more.', title: 'Flat removed' },
-}
+const texts = {
+  404: { message: t('missingMessage'), title: t('missingTitle') },
+  410: { message: t('goneMessage'), title: t('goneTitle') },
+} as Record<number, { message: string; title: string }>
 const { message, title } = texts[props.error.statusCode] ?? {
-  message: 'Try again in a minute.',
-  title: 'Something went wrong',
+  message: t('otherMessage'),
+  title: t('otherTitle'),
 }
 
 useSeoMeta({ robots: 'noindex', title })

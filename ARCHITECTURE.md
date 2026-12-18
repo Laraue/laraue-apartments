@@ -94,12 +94,29 @@ browser as the visitor scrolls. In a container the server reaches the API throug
 
 | Address                        | Page                                                              |
 | ------------------------------ | ----------------------------------------------------------------- |
-| `/`                            | 301 to `/tbilisi`                                                 |
+| `/`, `/ru`                     | 301 to `/tbilisi`, `/ru/tbilisi`                                  |
+| `/ru/...`                      | The same pages in Russian (see Languages)                         |
 | `/tbilisi`                     | All flats                                                         |
 | `/tbilisi/{district}`          | A district (slug from the district name, `urls.ts`)               |
 | `/tbilisi/{district}/{n}-room` | Rooms in a district (`1-room`, `2-room`, `3-room`, `4-plus-room`) |
 | `/flat/{id}-{description}`     | A flat; a wrong description is redirected (301)                   |
 | `/sitemap.xml`, `/robots.txt`  | Server routes (see Sitemap below)                                 |
+
+### Languages
+
+The site is in English (`/...`) and Russian (`/ru/...`), by `@nuxtjs/i18n` with
+`prefix_except_default`. The language comes from the address only: there is no redirect by the
+browser's language, so a crawler or a shared link always gets the same page; the header has an EN |
+RU switch (`layers/core/app/i18n/LanguageSwitch.vue`). Slugs are the same in both languages; Russian
+pages show the district names as the data has them (Russian), English pages a transliteration
+(`districtLabel(name, locale)`).
+
+Every text lives in a typed message object next to the code that uses it (`*.i18n.ts`, or inline in
+a small component) and is read with `useI18n(messages)` (components) or `createTranslator` (pure
+functions, which take the `locale` as an argument). Both languages and every key are required by the
+types; plurals use `Intl.PluralRules`. Numbers, money and dates go through `advertisementFormat.ts`
+with the locale. Internal links are written with `localizedPath(path, locale)` (`urls.ts`). Listing
+text from the source stays as it is.
 
 Addresses have no trailing slash. An unknown district, an unknown rooms segment or an unknown flat
 id answers 404 with `error.vue`. A flat that was shown and is removed answers 410 (the API answers
@@ -129,8 +146,10 @@ the index. A removed flat leaves the sitemap with the next refresh.
 - Structured data (JSON-LD, `seo/jsonLd.ts`) is built by the same functions and written into the
   head: `WebSite` (city page), `BreadcrumbList` and `ItemList` on the listings, `BreadcrumbList` and
   `Product` with an `Offer` on a flat. No ratings or reviews are written: the site has none.
-- Dates are formatted in one locale and the UTC zone, so the server and the browser write the same
-  text.
+- Dates are formatted in the page's language and the UTC zone, so the server and the browser write
+  the same text.
+- Every page has a canonical address in its own language and `hreflang` links for `en`, `ru` and
+  `x-default` (the English page); `og:locale` and `inLanguage` follow the language.
 
 ## Data flow
 
