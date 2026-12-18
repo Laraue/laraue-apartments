@@ -1,49 +1,76 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
-export default defineNuxtConfig({
-  compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
-  modules: ['@nuxtjs/i18n', '@vueuse/nuxt', 'nuxt-gtag'],
-  ssr: false,
-  gtag: {
-    enabled: process.env.NODE_ENV === 'production',
-    id: 'G-RGM3JHLBGL'
-  },
+import { fileURLToPath } from 'node:url'
 
-  css: [
-    '~/assets/css/main.css'
-  ],
+import { defineNuxtConfig } from 'nuxt/config'
+
+import {
+  rankingExplanationUrl,
+  siteDescription,
+  siteSummary,
+  siteTitle,
+} from './layers/core/app/constants/site'
+
+// Public origin of the site (override with NUXT_PUBLIC_SITE_URL): canonical and og:url are built from it.
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://apartments.laraue.com'
+
+// https://nuxt.com/docs/api/configuration/nuxt-config
+// Host config. The areas are Nuxt layers in `layers/` (core, listings), registered automatically.
+export default defineNuxtConfig({
+  alias: {
+    '#infrastructure': fileURLToPath(new URL('./infrastructure', import.meta.url)),
+  },
 
   app: {
     head: {
-      viewport: "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
-      // The app renders in the browser only (ssr: false), so this head and the noscript link are all a crawler
-      // gets from the generated page (BRD-390). The project's own page is laraue.com/crawled-apartments.
+      // The app renders in the browser only (ssr: false), so this head and the noscript link are all a
+      // crawler gets from the generated page (BRD-390).
       htmlAttrs: { lang: 'en' },
-      title: "AI-Ranked Tbilisi Apartments",
+      link: [{ href: `${siteUrl}/`, rel: 'canonical' }],
       meta: [
-        { name: 'description', content: 'Tbilisi flats for sale, ranked by the finish seen on their photos. Filter by rooms, renovation rating and price.' },
-        { property: 'og:type', content: 'website' },
-        { property: 'og:title', content: 'AI-Ranked Tbilisi Apartments' },
-        { property: 'og:description', content: 'Tbilisi flats for sale, ranked by the finish seen on their photos.' },
-        { property: 'og:url', content: 'https://apartments.laraue.com/' },
-      ],
-      link: [
-        { rel: 'canonical', href: 'https://apartments.laraue.com/' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Spectral:ital,wght@0,300;0,500;1,300&display=swap'
-        }
+        { content: siteDescription, name: 'description' },
+        { content: 'website', property: 'og:type' },
+        { content: siteTitle, property: 'og:title' },
+        { content: siteSummary, property: 'og:description' },
+        { content: `${siteUrl}/`, property: 'og:url' },
       ],
       noscript: [
         // In the body: a noscript in the head may hold only link, style and meta.
-        { tagPosition: 'bodyOpen', innerHTML: '<a href="https://laraue.com/crawled-apartments">How the apartments are ranked</a>' },
+        {
+          innerHTML: `<a href="${rankingExplanationUrl}">How the apartments are ranked</a>`,
+          tagPosition: 'bodyOpen',
+        },
       ],
-    }
+      title: siteTitle,
+    },
+  },
+
+  compatibilityDate: '2025-07-15',
+  // Project components use file imports; Nuxt's built-ins are explicitly imported from #components.
+  components: { dirs: [] },
+  devtools: { enabled: true },
+
+  gtag: {
+    enabled: process.env.NODE_ENV === 'production',
+    id: 'G-RGM3JHLBGL',
+  },
+
+  imports: {
+    autoImport: false,
+    scan: false,
+  },
+
+  modules: ['@nuxtjs/i18n', 'nuxt-gtag'],
+
+  nitro: {
+    imports: false,
   },
 
   runtimeConfig: {
     public: {
-      apartmentsBaseAddress: process.env.NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS || 'https://apartments.laraue.com/api/real-estate'
+      apartmentsBaseAddress:
+        process.env.NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS ||
+        'https://apartments.laraue.com/api/real-estate',
     },
   },
+
+  ssr: false,
 })

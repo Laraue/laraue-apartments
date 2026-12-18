@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  getAddressString,
+  getConfidenceTitle,
+  getPriceComparison,
+  getPriceDifference,
+  getRenovationColor,
+  getSellerState,
+  getTitle,
+  isNew,
+} from './advertisementFormat'
+import type { Advertisement } from './ListingPage.deps'
+import { RatingConfidence } from './ListingPage.deps'
+
+function advertisement(overrides: Partial<Advertisement> = {}): Advertisement {
+  return {
+    address: null,
+    buildingStatus: null,
+    cityName: null,
+    comparedArea: 'Vake',
+    comparedFlatsCount: 12,
+    condition: null,
+    district: null,
+    floorNumber: 1,
+    houseNumber: null,
+    images: [],
+    isDesign: false,
+    link: '',
+    metroStations: [],
+    predictedMarketPrice: 100_000,
+    publishedAt: null,
+    ratingConfidence: RatingConfidence.High,
+    renovationRating: null,
+    roomsCount: 2,
+    shortDescription: '',
+    sourceId: '1',
+    sourceName: 'ss.ge',
+    sourceType: 0,
+    square: 65,
+    squareMeterPrice: 1500,
+    subdistrict: null,
+    totalFloorsNumber: 9,
+    totalPrice: 100_000,
+    updatedAt: '',
+    ...overrides,
+  }
+}
+
+const confidenceTitle = (ratingConfidence: RatingConfidence) =>
+  getConfidenceTitle(advertisement({ ratingConfidence }))
+
+describe('price comparison', () => {
+  it('says how far the price is from similar flats', () => {
+    expect(getPriceDifference(advertisement({ totalPrice: 90_000 }))).toBe(-10)
+    expect(getPriceComparison(advertisement({ totalPrice: 90_000 }))).toBe(
+      '10% below similar flats in Vake (12)',
+    )
+    expect(getPriceComparison(advertisement({ totalPrice: 120_000 }))).toBe(
+      '20% above similar flats in Vake (12)',
+    )
+    expect(getPriceComparison(advertisement())).toBe('Same price as similar flats in Vake (12)')
+  })
+})
+
+describe('getTitle', () => {
+  it('names the rooms, the area and the place', () => {
+    expect(getTitle(advertisement({ district: 'Vake' }))).toBe('2-room flat, 65 m², Vake')
+  })
+
+  it('prefers the subdistrict and names a studio as a flat', () => {
+    expect(getTitle(advertisement({ district: 'Vake', roomsCount: 0, subdistrict: 'Vera' }))).toBe(
+      'Flat, 65 m², Vera',
+    )
+  })
+
+  it('leaves the place out when there is none', () => {
+    expect(getTitle(advertisement())).toBe('2-room flat, 65 m²')
+  })
+})
+
+describe('isNew', () => {
+  const now = Date.parse('2026-12-18T12:00:00Z')
+
+  it('is new within a week of publishing', () => {
+    expect(isNew(advertisement({ publishedAt: '2026-12-12T12:00:01Z' }), now)).toBe(true)
+  })
+
+  it('is not new after a week or when never published', () => {
+    expect(isNew(advertisement({ publishedAt: '2026-12-11T12:00:00Z' }), now)).toBe(false)
+    expect(isNew(advertisement({ publishedAt: null }), now)).toBe(false)
+  })
+})
+
+describe('texts', () => {
+  it('joins the address parts that exist', () => {
+    expect(
+      getAddressString(
+        advertisement({ address: 'Kostava', cityName: 'Tbilisi', district: '', houseNumber: '12' }),
+      ),
+    ).toBe('Tbilisi, Kostava, 12')
+  })
+
+  it('joins the seller condition and the building status', () => {
+    expect(getSellerState(advertisement({ buildingStatus: 'Old', condition: 'Renovated' }))).toBe(
+      'Renovated · Old',
+    )
+    expect(getSellerState(advertisement())).toBe('')
+  })
+
+  it('explains how sure the rating is', () => {
+    expect(confidenceTitle(RatingConfidence.High)).toBe('kitchen and bathroom seen')
+    expect(confidenceTitle(RatingConfidence.Medium)).toBe('kitchen or bathroom not seen')
+    expect(confidenceTitle(RatingConfidence.Low)).toBe('no kitchen or bathroom photos')
+  })
+
+  it('colours the rating from red to green', () => {
+    expect(getRenovationColor(6)).toBe('#5a9e6f')
+    expect(getRenovationColor(4)).toBe('#c9c040')
+    expect(getRenovationColor(3)).toBe('#c9a040')
+    expect(getRenovationColor(2)).toBe('#c05a5a')
+  })
+})

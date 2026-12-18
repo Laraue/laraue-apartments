@@ -1,0 +1,76 @@
+# Interface design system
+
+The site is a dark, quiet listing of flats: a sticky filter bar and a grid of cards. The tokens are
+CSS variables in `layers/core/app/assets/css/main.css`; component styles are scoped and use them. Do
+not write a colour that has a token as a literal.
+
+## Colors
+
+| Token            | Value     | Use                                               |
+| ---------------- | --------- | ------------------------------------------------- |
+| `--bg`           | `#0f0e0b` | Page background                                   |
+| `--surface`      | `#181713` | Inputs, selects, stat chips                       |
+| `--card`         | `#1e1c17` | Card background                                   |
+| `--border`       | `#2a2820` | Borders, the empty part of the rating bar         |
+| `--border-hover` | `#3d3a30` | Border of a hovered card, an active sort pill     |
+| `--text`         | `#e8e4da` | Primary text, prices                              |
+| `--text-dim`     | `#8c8679` | Secondary text, addresses, inactive pills         |
+| `--text-muted`   | `#5a5649` | Labels, placeholders, footers                     |
+| `--accent`       | `#c8a96e` | Title, links, active pill                         |
+| `--accent-dim`   | `#a08552` | Focused input border                              |
+| `--green`        | `#5a9e6f` | "New" badge                                       |
+| `--red`          | `#c05a5a` | Low renovation rating                             |
+| `--yellow`       | `#c9a040` | Middle renovation rating                          |
+| `--pill-bg`      | `#252218` | Pill and sort-pill background                     |
+| `--pill-active`  | `#c8a96e` | Background of an active pill (same as the accent) |
+
+The renovation rating colour comes from `getRenovationColor` (`advertisementFormat.ts`): 5 and more
+green, 4 yellow-green, 3 amber, below red. The market-price chip uses a translucent green
+(`rgba(90, 158, 111, 0.15)`, text `#7ecfa1`) for a price at or below similar flats and a translucent
+red (`rgba(192, 90, 90, 0.15)`, text `#e8908a`) above them. These two pairs and the badge colours
+are literals in the card for now; add tokens before a third place needs them.
+
+## Typography
+
+- Body: **Sora** (300-600), loaded from Google Fonts in `layers/core/nuxt.config.ts`. Base size is
+  11-13 px for the dense card and filter text, 14 px for messages.
+- Display: **Spectral** (serif). The site title in the filter bar is italic, 17 px, weight 300, in
+  the accent colour; the card price is 22 px, weight 500, letter-spacing -0.01em.
+- Labels above filter rows: 10 px, weight 600, uppercase, letter-spacing 0.08em, `--text-muted`.
+
+## Units
+
+`--radius` is 12 px (cards), `--radius-sm` is 8 px (inputs and selects). Pills are fully rounded (20
+px), stat chips and badges 4-5 px. Spacing is written in pixels in 2-px steps: 6 px between pills, 8
+px between rows, 12 px between cards, 14 px of card padding.
+
+## Controls
+
+- **Search and select inputs**: `--surface` background, 1 px `--border`, `--radius-sm`, focus border
+  `--accent-dim`, placeholder `--text-muted`, no outline.
+- **Pill** (rooms, renovation rating): 12 px, weight 500, `--pill-bg`, 1 px `--border`; active is
+  filled with `--accent` and dark text `#0f0e0b`. Pressing scales it to 0.96.
+- **Sort pill**: 11 px, same background; active has `--surface` background, `--border-hover` border
+  and `--text`. An arrow shows the direction.
+- Pill rows scroll horizontally and hide the scrollbar.
+
+## Surfaces
+
+- **Filter bar**: sticky at the top, translucent `rgba(15, 14, 11, 0.92)` with a 12 px blur and a
+  bottom border. On a phone (below 640 px) it is not sticky, because the filters would cover much of
+  the screen. The inner column is at most 900 px wide.
+- **Listing**: one column on a phone, two from 640 px, three from 1024 px (max 1200 px wide), with
+  12 px gaps.
+- **Card**: `--card` background, 1 px `--border`, `--radius`, `overflow: hidden`; the border becomes
+  `--border-hover` on hover. Parts, top to bottom: image slider (200 px high) with badges, body
+  (price, title link, address, metro, stats, market-price chip, seller condition, renovation rating
+  with its bar, collapsible description), footer with the dates.
+- **Image slider** (`ImageSlider.vue` in the UI kit): cross-fading images, dots, previous/next
+  buttons and a slot for badges.
+- **Empty and loading states**: centred, 14 px, `--text-muted`, with a 32 px emoji above.
+
+## Changes
+
+When you add a colour, size or component, add it here in the same change. Keep the filter bar dense;
+the page is used on a phone. Check a phone width (375 px) and a desktop width before finishing a
+visual change.

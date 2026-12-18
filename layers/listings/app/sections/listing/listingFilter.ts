@@ -1,0 +1,57 @@
+import type { ListingFilter } from './ListingPage.deps'
+
+// The last rooms option stands for that many rooms or more.
+export const maxRoomsOption = 4
+
+export type ListingQuery = Record<string, (null | string)[] | null | string | undefined>
+
+export function createListingFilter(): ListingFilter {
+  return {
+    areas: [],
+    cityId: null,
+    distanceInMinutes: null,
+    excludeFirstFloor: false,
+    excludeLastFloor: false,
+    maxDate: null,
+    maxPerSquareMeterPrice: null,
+    maxPrice: null,
+    maxRenovationRating: null,
+    maxSquare: null,
+    metroIds: [],
+    minDate: null,
+    minPerSquareMeterPrice: null,
+    minPrice: null,
+    minRenovationRating: null,
+    minSquare: null,
+    roomsCount: [],
+    searchString: null,
+    sortBy: 0,
+    sortOrder: 0,
+    source: null,
+  }
+}
+
+// The address can carry the price and the renovation limits, so a link opens the same selection.
+export function applyListingQuery(filter: ListingFilter, query: ListingQuery): ListingFilter {
+  const minPrice = readInteger(query.minPrice)
+  const maxPrice = readInteger(query.maxPrice)
+  const minRenovationRating = readInteger(query.minRenovationRating)
+  const maxRenovationRating = readInteger(query.maxRenovationRating)
+
+  return {
+    ...filter,
+    maxPrice: maxPrice ?? filter.maxPrice,
+    maxRenovationRating: maxRenovationRating ?? filter.maxRenovationRating,
+    minPrice: minPrice ?? filter.minPrice,
+    minRenovationRating: minRenovationRating ?? filter.minRenovationRating,
+  }
+}
+
+function readInteger(value: ListingQuery[string]): number | undefined {
+  const text = Array.isArray(value) ? value[0] : value
+  if (!text) {
+    return undefined
+  }
+  const parsed = Number.parseInt(text)
+  return Number.isNaN(parsed) ? undefined : parsed
+}
