@@ -332,7 +332,7 @@
       <!-- Images -->
       <LaImgSlider :images="card.images">
         <span v-if="isNew(card)" class="badge badge-new">New</span>
-        <span class="badge badge-source">ss.ge</span>
+        <span class="badge badge-source">{{ card.sourceName }}</span>
       </LaImgSlider>
 
       <div class="card-body">
