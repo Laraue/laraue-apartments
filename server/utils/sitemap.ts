@@ -3,10 +3,13 @@ import {
   districtSlug,
   flatPath,
   listingPath,
+  localizedPath,
   minIndexableFlats,
+  siteLocales,
 } from '#layers/listings/shared/urls'
 
-// A sitemap file holds 50,000 addresses at most (and 50 MB); this keeps well below both.
+// A sitemap file holds 50,000 addresses at most (and 50 MB). Each flat is listed once for every
+// language, so 10,000 flats are 20,000 addresses: well below both limits.
 export const maxUrlsPerSitemap = 10_000
 
 export interface SitemapArea {
@@ -14,7 +17,8 @@ export interface SitemapArea {
   district: string
 }
 
-// An address of the site and when it last changed (an ISO date, when known).
+// A page and when it last changed (an ISO date, when known). `path` is the English address; the
+// sitemap lists the page in every language, each with links to the others.
 export interface SitemapEntry {
   lastModified?: string
   path: string
@@ -59,16 +63,33 @@ export function flatsPageCount(entries: SitemapEntry[]): number {
 }
 
 export function renderUrlSet(origin: string, entries: SitemapEntry[]): string {
-  const urls = entries.map((entry) => {
+  const urls = entries.flatMap((entry) => {
     const lastModified = entry.lastModified
       ? `<lastmod>${escapeXml(toDate(entry.lastModified))}</lastmod>`
       : ''
-    return `  <url><loc>${escapeXml(absolute(origin, entry.path))}</loc>${lastModified}</url>`
+    // Every language lists the whole group (itself included) and the English page as x-default.
+    const alternates = [
+      ...siteLocales.map((locale) => ({
+        href: absolute(origin, localizedPath(entry.path, locale)),
+        hreflang: locale,
+      })),
+      { href: absolute(origin, entry.path), hreflang: 'x-default' },
+    ]
+      .map(
+        (alternate) =>
+          `<xhtml:link rel="alternate" hreflang="${alternate.hreflang}" href="${escapeXml(alternate.href)}"/>`,
+      )
+      .join('')
+
+    return siteLocales.map((locale) => {
+      const loc = escapeXml(absolute(origin, localizedPath(entry.path, locale)))
+      return `  <url><loc>${loc}</loc>${lastModified}${alternates}</url>`
+    })
   })
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ...urls,
     '</urlset>',
     '',
