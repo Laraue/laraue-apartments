@@ -127,4 +127,25 @@ describe('listing SEO', () => {
     expect(seo.noindex).toBe(true)
     expect(seo.path).toBe('/tbilisi/vake')
   })
+
+  it('writes the site, breadcrumbs and the list of flats for the city page', async () => {
+    const data = await loadListingPageData(createDeps(2), [], {})
+    const nodes = buildListingSeo(data!, {}).jsonLd?.('https://a.test') ?? []
+
+    expect(nodes.map((node) => node['@type'])).toEqual(['WebSite', 'BreadcrumbList', 'ItemList'])
+    expect(nodes[2]?.itemListElement).toHaveLength(2)
+  })
+
+  it('leaves the site out of a district page and ends the breadcrumbs there', async () => {
+    const data = await loadListingPageData(createDeps(2), ['vake', '2-room'], {})
+    const nodes = buildListingSeo(data!, {}).jsonLd?.('https://a.test') ?? []
+
+    expect(nodes.map((node) => node['@type'])).toEqual(['BreadcrumbList', 'ItemList'])
+    const crumbs = (nodes[0]?.itemListElement ?? []) as { item: string }[]
+    expect(crumbs.map((item) => item.item)).toEqual([
+      'https://a.test/tbilisi',
+      'https://a.test/tbilisi/vake',
+      'https://a.test/tbilisi/vake/2-room',
+    ])
+  })
 })

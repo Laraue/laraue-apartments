@@ -22,9 +22,33 @@ describe('buildPageHead', () => {
       description: 'Flats',
       ogDescription: 'Flats',
       ogImage: 'https://x/1.jpg',
+      ogImageAlt: 'Vake flats',
       ogTitle: 'Vake flats',
       title: 'Vake flats',
+      twitterCard: 'summary_large_image',
+      twitterDescription: 'Flats',
+      twitterImage: 'https://x/1.jpg',
+      twitterTitle: 'Vake flats',
     })
+  })
+
+  it('shows the picture of the site when the page has none', () => {
+    const { meta } = buildPageHead('https://apartments.laraue.com', seo)
+
+    expect(meta.ogImage).toBe('https://apartments.laraue.com/og-image.png')
+    expect(meta.twitterImage).toBe(meta.ogImage)
+    expect(meta.ogImageAlt).toContain('Tbilisi flats')
+    expect(meta.ogSiteName).toBe('Laraue Apartments')
+  })
+
+  it('builds the structured data with the origin', () => {
+    const head = buildPageHead('https://a.test', {
+      ...seo,
+      jsonLd: (origin) => [{ url: `${origin}/x` }],
+    })
+
+    expect(head.jsonLd).toEqual([{ url: 'https://a.test/x' }])
+    expect(buildPageHead('https://a.test', seo).jsonLd).toEqual([])
   })
 
   it('lets search engines index a page unless told otherwise', () => {
