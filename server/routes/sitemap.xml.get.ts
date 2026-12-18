@@ -1,21 +1,15 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 
-import { createApartmentsApi } from '#infrastructure/api/apartments'
-import { createApartmentsClient } from '#infrastructure/api/apartmentsClient'
+import { flatEntries, flatsPageCount, renderSitemapIndex } from '../utils/sitemap'
+import { loadSitemapFlats, sitemapCacheControl } from '../utils/useSitemapApi'
 
-import { renderSitemap, sitemapPaths } from '../utils/sitemap'
-
+// The index: the pages file and one file for each block of flats.
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig()
-  const client = createApartmentsClient(
-    config.apartmentsServerBaseAddress || config.public.apartmentsBaseAddress,
-  )
-  const areas = await createApartmentsApi(client).listAreas()
+  const flats = await loadSitemapFlats()
 
   setResponseHeader(event, 'Content-Type', 'application/xml; charset=utf-8')
-  // Crawlers ask rarely; an hour old is fresh enough.
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=3600')
+  setResponseHeader(event, 'Cache-Control', sitemapCacheControl)
 
-  return renderSitemap(config.public.siteUrl, sitemapPaths(areas))
+  return renderSitemapIndex(useRuntimeConfig().public.siteUrl, flatsPageCount(flatEntries(flats)))
 })

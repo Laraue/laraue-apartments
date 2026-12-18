@@ -1,6 +1,11 @@
 import type { Advertisement } from '../../shared/advertisement'
 
 export interface FlatDeps {
-  // Null when the API has no flat with this id.
-  loadAdvertisement: (id: number) => Promise<Advertisement | null>
+  loadAdvertisement: (id: number) => Promise<FlatLookup>
 }
+
+// A removed flat answers 410 (it was for sale and is not any more), an unknown one 404.
+export type FlatLookup =
+  | { advertisement: Advertisement; status: 'found' }
+  | { status: 'gone' }
+  | { status: 'missing' }
