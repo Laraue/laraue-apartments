@@ -99,11 +99,22 @@ browser as the visitor scrolls. In a container the server reaches the API throug
 | `/tbilisi/{district}`          | A district (slug from the district name, `urls.ts`)               |
 | `/tbilisi/{district}/{n}-room` | Rooms in a district (`1-room`, `2-room`, `3-room`, `4-plus-room`) |
 | `/flat/{id}-{description}`     | A flat; a wrong description is redirected (301)                   |
-| `/sitemap.xml`, `/robots.txt`  | Server routes                                                     |
+| `/sitemap.xml`, `/robots.txt`  | Server routes (see Sitemap below)                                 |
 
 Addresses have no trailing slash. An unknown district, an unknown rooms segment or an unknown flat
-id answers 404 with `error.vue`. The flat API answers 204 for an unknown id and still returns flats
-that have disappeared from the sources; a 410 for them needs a field on the API (APR-12).
+id answers 404 with `error.vue`. A flat that was shown and is removed answers 410 (the API answers
+410, the page throws it): the same page with the text "This flat is not for sale any more",
+`noindex`. The API answers 204 or 404 for an id it never showed; the client reads the status
+(`getWithStatus`), since 410 is data here and not a failure.
+
+### Sitemap
+
+`/sitemap.xml` is an index of `/sitemap-pages.xml` (the city and the districts with enough flats)
+and `/sitemap-flats.xml?page=n`, one file for each 10,000 shown flats (the limit is 50,000), with
+`lastmod` from the flat's `updatedAt`. The flats come from `GET advertisements/sitemap`, ordered by
+id, so a flat keeps its file while newer ones are added after it. Each file is built from the same
+cached list (one hour); the addresses come from `urls.ts`, as on the pages. `robots.txt` points to
+the index. A removed flat leaves the sitemap with the next refresh.
 
 ### Indexing
 

@@ -9,8 +9,10 @@ export function createFlatDeps(client: ApartmentsClient): FlatDeps {
 
   return {
     loadAdvertisement: async (id) => {
-      const dto = await api.getAdvertisement(id)
-      return dto ? toAdvertisement(dto) : null
+      const lookup = await api.getAdvertisement(id)
+      return lookup.status === 'found'
+        ? { advertisement: toAdvertisement(lookup.advertisement), status: 'found' }
+        : lookup
     },
   }
 }

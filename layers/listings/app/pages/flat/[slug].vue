@@ -1,7 +1,5 @@
 <template>
-  <FlatPage
-    v-if="data"
-    :advertisement="data" />
+  <FlatPage :advertisement="data" />
 </template>
 
 <script setup lang="ts">
@@ -25,16 +23,20 @@ if (id === null) {
 }
 
 const deps = createFlatDeps(useApartmentsClient())
-const { data } = await useAsyncData(`flat:${id}`, () => deps.loadAdvertisement(id))
+const { data: lookup } = await useAsyncData(`flat:${id}`, () => deps.loadAdvertisement(id))
 
-if (!data.value) {
+if (lookup.value?.status === 'gone') {
+  throw createError({ fatal: true, statusCode: 410, statusMessage: 'Gone' })
+}
+if (lookup.value?.status !== 'found') {
   throw createError({ fatal: true, statusCode: 404, statusMessage: 'Page not found' })
 }
 
-const canonicalSlug = flatSlug(data.value)
+const data = lookup.value.advertisement
+const canonicalSlug = flatSlug(data)
 if (slug !== canonicalSlug) {
   await navigateTo(`/flat/${canonicalSlug}`, { redirectCode: 301 })
 }
 
-usePageSeo(buildFlatSeo(data.value))
+usePageSeo(buildFlatSeo(data))
 </script>

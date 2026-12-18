@@ -93,6 +93,21 @@ export interface AreaDto {
   subdistrict: null | string
 }
 
+// One flat in the list of pages for the sitemap.
+export interface SitemapFlatDto {
+  district: null | string
+  id: number
+  roomsCount: number
+  square: number
+  updatedAt: string
+}
+
+// What the API says about one flat: shown, removed (410) or not there (204, 404).
+export type AdvertisementLookupDto =
+  | { advertisement: AdvertisementDto; status: 'found' }
+  | { status: 'gone' }
+  | { status: 'missing' }
+
 export interface MetroStationOptionDto {
   id: number
   name: string
@@ -100,14 +115,25 @@ export interface MetroStationOptionDto {
 
 export function createApartmentsApi(client: ApartmentsClient) {
   return {
-    // The API answers 204 with no body for an id it does not know.
-    getAdvertisement: async (id: number): Promise<AdvertisementDto | null> => {
-      const dto = await client.get<AdvertisementDto | undefined>(`advertisements/${id}`)
-      return dto || null
+    // 200 with the flat; 410 for a flat that was removed; 204 (no body) or 404 for an id it does
+    // not show. Any other status is a failure.
+    getAdvertisement: async (id: number): Promise<AdvertisementLookupDto> => {
+      const response = await client.getWithStatus<AdvertisementDto>(`advertisements/${id}`)
+      if (response.status === 410) {
+        return { status: 'gone' }
+      }
+      if (response.status >= 200 && response.status < 300 && response.data) {
+        return { advertisement: response.data, status: 'found' }
+      }
+      if (response.status === 204 || response.status === 404 || response.status === 200) {
+        return { status: 'missing' }
+      }
+      throw new Error(`The apartments API answered ${response.status} for flat ${id}`)
     },
     listAdvertisements: (request: ListAdvertisementsRequestDto) =>
       client.post<PaginatedDto<AdvertisementDto>>('advertisements/list', request),
     listAreas: () => client.get<AreaDto[]>('advertisements/areas'),
     listMetroStations: () => client.get<MetroStationOptionDto[]>('metro-stations'),
+    listSitemapFlats: () => client.get<SitemapFlatDto[]>('advertisements/sitemap'),
   }
 }
