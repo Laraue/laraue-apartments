@@ -11,9 +11,19 @@ export function createApartmentsClient(baseUrl: string, fetch = globalThis.fetch
 
   // The paths of the document start with `/api`, and the base address already ends with the
   // API prefix of its host (`.../api` or `.../api/real-estate`): the prefix is said once.
+  // The body is read to the end and sent as bytes: a Request built from another Request keeps
+  // the body as a stream, and a browser sends a stream only over HTTP/2.
   client.use({
-    onRequest: ({ request }) =>
-      new Request(request.url.replace(`${base}/api/`, `${base}/`), request),
+    onRequest: async ({ request }) => {
+      const url = request.url.replace(`${base}/api/`, `${base}/`)
+      const body = request.body === null ? undefined : await request.arrayBuffer()
+      return new Request(url, {
+        body,
+        headers: request.headers,
+        method: request.method,
+        signal: request.signal,
+      })
+    },
   })
 
   return client

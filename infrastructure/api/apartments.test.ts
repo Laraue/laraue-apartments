@@ -7,10 +7,12 @@ import { createApartmentsClient } from './apartmentsClient'
 // A real client over a fetch that answers with the given status and body and keeps the requests.
 function createApi(status: number, data?: unknown, baseUrl = 'https://api.test/api') {
   const urls: string[] = []
+  const bodies: (null | Promise<string>)[] = []
   // openapi-fetch always hands its fetch a Request
   const answer = (input: RequestInfo | URL) => {
     const request = input as Request
     urls.push(`${request.method} ${request.url}`)
+    bodies.push(request.body === null ? null : request.clone().text())
     return Promise.resolve(
       new Response(data === undefined ? null : JSON.stringify(data), {
         headers: { 'content-type': 'application/json' },
@@ -18,7 +20,7 @@ function createApi(status: number, data?: unknown, baseUrl = 'https://api.test/a
       }),
     )
   }
-  return { api: createApartmentsApi(createApartmentsClient(baseUrl, answer)), urls }
+  return { api: createApartmentsApi(createApartmentsClient(baseUrl, answer)), bodies, urls }
 }
 
 describe('getAdvertisement', () => {
@@ -57,6 +59,23 @@ describe('the address of a request', () => {
     await api.getAdvertisement(7)
 
     expect(urls).toEqual(['GET https://site.test/api/real-estate/advertisements/7'])
+  })
+})
+
+describe('the body of a request', () => {
+  it('reaches the API whole, as bytes and not as a stream', async () => {
+    const { api, bodies, urls } = createApi(200, { data: [] })
+
+    await api.listAdvertisements({
+      filter: { trusted: true },
+      pagination: { page: 2, perPage: 21 },
+    })
+
+    expect(urls).toEqual(['POST https://api.test/api/advertisements/list'])
+    expect(JSON.parse((await bodies[0]) as string)).toEqual({
+      filter: { trusted: true },
+      pagination: { page: 2, perPage: 21 },
+    })
   })
 })
 
