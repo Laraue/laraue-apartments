@@ -63,16 +63,22 @@ px between rows, 12 px between cards, 14 px of card padding.
   12 px gaps.
 - **Card**: `--card` background, 1 px `--border`, `--radius`, `overflow: hidden`; the border becomes
   `--border-hover` on hover. Parts, top to bottom: image slider (200 px high) with badges, body
-  (price, title link, address, metro, stats, market-price chip, seller condition, renovation rating
-  with its bar, description), footer with the dates.
-- **Value position** (`value-rank` in the card, above the market-price chip): where the flat stands
-  among the ranked flats of its area for the renovation grade and the price together, e.g. "Top 4%
-  of 25 ranked flats in Saburtalo". The count is a noun phrase, not a number in brackets: the market
-  chip counts other flats (those of a similar size), and two bare numbers looked like one count that
-  disagreed with itself. A neutral `--pill-bg` chip with `--text`, 13 px semibold like the market
-  chip. Shown only for the better half: "Top 80%" says nothing good. A flat with a risk tag, no
-  grade or too few similar flats is not ranked and shows nothing. "Best value" is the first and the
-  default sort order.
+  (price, title link, address, metro, stats, value badges, seller condition, renovation rating with
+  its bar, description), footer with the dates.
+- **Value badges** (`value-badges` in the card, under the title): two short pills, "Top 4%" (where
+  the flat stands among the ranked flats of its area for the renovation grade and the price
+  together) and "−38%" / "+12%" (the price against similar flats). Each is a `--pill-bg` pill with
+  13 px bold `--text` and an `InfoHint` whose card has the full sentence ("Top 4% of 25 ranked flats
+  in Saburtalo", "38% below 15 similar flats in Saburtalo") and what it is counted on. The count is
+  a noun phrase, not a number in brackets: the price comparison counts other flats (those of a
+  similar size), and two bare numbers looked like one count that disagreed with itself. No colour:
+  the sign and the words say it. "Top" is shown only for the better half ("Top 80%" says nothing
+  good); a flat with a risk tag, no grade or too few similar flats is not ranked and has no pill; a
+  price equal to the similar flats' has none either. "Best value" is the first and the default sort
+  order. The full sentences are still used on the flat page's search-engine text
+  (`getPriceComparison`).
+- **Header** (`SiteHeader.vue`): the 32 px logo alone, a link to the list with an accessible name
+  "Laraue Apartments"; the language switch on the right.
 - **Description** (`DescriptionText.vue`): one paragraph, 13 px `--text-dim`, clamped to 3 lines on
   a card. Below it, in `--accent` 12.5 px with no underline until hover: "Show more" / "Show less"
   (a button with `aria-expanded`, shown only when the text is longer than 3 lines, which is known in

@@ -47,19 +47,24 @@
         <NuxtLink :to="localizedPath(flatPath(advertisement), locale)">{{ title }}</NuxtLink>
       </h2>
 
-      <p
-        v-if="valuePosition"
-        class="value-rank">
-        {{ valuePosition }}
-        <InfoHint :label="t('more')">{{ t('valueHint') }}</InfoHint>
-      </p>
-
-      <p
-        v-if="verdict"
-        class="market">
-        {{ getPriceComparison(advertisement, locale) }}
-        <InfoHint :label="t('more')">{{ t('marketHint') }}</InfoHint>
-      </p>
+      <ul
+        v-if="valueBadge || priceBadge"
+        class="value-badges">
+        <li v-if="valueBadge">
+          <span class="value-badge">{{ valueBadge }}</span>
+          <InfoHint :label="t('more')">
+            <strong>{{ valuePosition }}</strong>
+            <span>{{ t('valueHint') }}</span>
+          </InfoHint>
+        </li>
+        <li v-if="priceBadge">
+          <span class="value-badge">{{ priceBadge }}</span>
+          <InfoHint :label="t('more')">
+            <strong>{{ getPriceComparison(advertisement, locale) }}</strong>
+            <span>{{ t('marketHint') }}</span>
+          </InfoHint>
+        </li>
+      </ul>
 
       <p class="card-address">
         <AppIcon name="pin" />
@@ -193,9 +198,10 @@ import {
   getConfidenceTitle,
   getGradeLevel,
   getPriceComparison,
-  getPriceVerdict,
+  getPriceBadge,
   getSellerState,
   getTitle,
+  getValueBadge,
   getValuePosition,
   isNew,
   maxRenovationRating,
@@ -234,7 +240,8 @@ const photoCaptions = computed(() =>
     : props.advertisement.images.map((image) => getPhotoCaption(image, locale.value)),
 )
 const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
-const verdict = computed(() => getPriceVerdict(props.advertisement))
+const valueBadge = computed(() => getValueBadge(props.advertisement, locale.value))
+const priceBadge = computed(() => getPriceBadge(props.advertisement))
 const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
 const gradeLevel = computed(() => getGradeLevel(props.advertisement.renovationRating ?? 0))
 // Why the grade may be off: said only when the photos did not show the kitchen and the bathroom.
@@ -359,30 +366,23 @@ const confidenceNote = computed(() =>
   text-decoration-thickness: 2px;
 }
 
-.value-rank {
-  align-items: center;
-  background: var(--pill-bg);
-  border-radius: 8px;
-  color: var(--text);
+.value-badges {
   display: flex;
-  font-size: 13px;
-  font-weight: 600;
+  flex-wrap: wrap;
   gap: 8px;
-  justify-content: space-between;
-  padding: 6px 10px;
+  list-style: none;
 }
-
-.market {
+.value-badges li {
   align-items: center;
   background: var(--pill-bg);
-  border-radius: 8px;
-  color: var(--text);
+  border-radius: 999px;
   display: flex;
+  gap: 6px;
+  padding: 5px 10px 5px 12px;
+}
+.value-badge {
   font-size: 13px;
-  font-weight: 600;
-  gap: 8px;
-  justify-content: space-between;
-  padding: 6px 10px;
+  font-weight: 700;
 }
 
 .card-address,

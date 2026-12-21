@@ -13,9 +13,11 @@ import {
   getPriceComparison,
   getPriceDifference,
   getGradeLevel,
+  getPriceBadge,
   getPriceVerdict,
   getSellerState,
   getTitle,
+  getValueBadge,
   getValuePosition,
   getValueShare,
   isNew,
@@ -153,6 +155,13 @@ describe('texts', () => {
     expect(getPriceVerdict(advertisement())).toBe('same')
     expect(getPriceVerdict(advertisement({ predictedMarketPrice: 0 }))).toBeNull()
   })
+
+  it('shows the price against similar flats as a short badge', () => {
+    expect(getPriceBadge(advertisement({ totalPrice: 90_000 }))).toBe('−10%')
+    expect(getPriceBadge(advertisement({ totalPrice: 120_000 }))).toBe('+20%')
+    expect(getPriceBadge(advertisement())).toBeNull()
+    expect(getPriceBadge(advertisement({ predictedMarketPrice: 0 }))).toBeNull()
+  })
 })
 
 describe('formatDate', () => {
@@ -232,6 +241,13 @@ describe('value position', () => {
     expect(getValueShare(advertisement())).toBeNull()
     expect(getValueShare(advertisement({ valuePercentile: 0.9 }))).toBeNull()
     expect(getValuePosition(advertisement(), 'ru')).toBeNull()
+  })
+
+  it('shows the position as a short badge', () => {
+    expect(getValueBadge(ranked(0.96), 'en')).toBe('Top 4%')
+    expect(getValueBadge(ranked(0.96), 'ru')).toBe('Топ 4%')
+    expect(getValueBadge(ranked(0.2), 'en')).toBeNull()
+    expect(getValueBadge(advertisement(), 'en')).toBeNull()
   })
 
   it('says where the flat stands in both languages', () => {
