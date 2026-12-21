@@ -40,9 +40,9 @@ const numberFormatters = {
 
 export const advertisementMessages = {
   en: {
-    comparedAbove: '{percent}% above similar flats in {area} ({count})',
-    comparedBelow: '{percent}% below similar flats in {area} ({count})',
-    comparedSame: 'Same price as similar flats in {area} ({count})',
+    comparedAbove: '{percent}% above {flats} in {area}',
+    comparedBelow: '{percent}% below {flats} in {area}',
+    comparedSame: 'Same price as {flats} in {area}',
     confidenceHigh: 'kitchen and bathroom seen',
     confidenceLow: 'no kitchen or bathroom photos',
     confidenceMedium: 'kitchen or bathroom not seen',
@@ -50,15 +50,17 @@ export const advertisementMessages = {
     flatRooms: '{rooms}-room flat',
     listedAgo: 'Listed {when}',
     publishedOn: 'Published {date}',
+    rankedFlats: 'ranked flat|ranked flats',
+    similarFlats: 'similar flat|similar flats',
     updatedAgo: 'Updated {when}',
     updatedAgoAfterListed: 'updated {when}',
     updatedOn: 'Updated {date}',
-    valueTop: 'Top {percent}% for grade and price in {area} ({count})',
+    valueTop: 'Top {percent}% of {flats} in {area}',
   },
   ru: {
-    comparedAbove: 'На {percent}% дороже похожих квартир в {area} ({count})',
-    comparedBelow: 'На {percent}% дешевле похожих квартир в {area} ({count})',
-    comparedSame: 'Цена как у похожих квартир в {area} ({count})',
+    comparedAbove: 'На {percent}% дороже {flats} в {area}',
+    comparedBelow: 'На {percent}% дешевле {flats} в {area}',
+    comparedSame: 'Цена как у {flats} в {area}',
     confidenceHigh: 'видны кухня и ванная',
     confidenceLow: 'нет фото кухни и ванной',
     confidenceMedium: 'кухня или ванная не видны',
@@ -66,10 +68,12 @@ export const advertisementMessages = {
     flatRooms: '{rooms}-комнатная квартира',
     listedAgo: 'Размещено {when}',
     publishedOn: 'Опубликовано {date}',
+    rankedFlats: 'оценённой квартиры|оценённых квартир|оценённых квартир',
+    similarFlats: 'похожей квартиры|похожих квартир|похожих квартир',
     updatedAgo: 'Обновлено {when}',
     updatedAgoAfterListed: 'обновлено {when}',
     updatedOn: 'Обновлено {date}',
-    valueTop: 'Топ {percent}% по ремонту и цене в {area} ({count})',
+    valueTop: 'Топ {percent}% из {flats} в {area}',
   },
 }
 
@@ -156,11 +160,11 @@ export function getPriceVerdict(item: Advertisement): 'above' | 'below' | 'same'
 }
 
 export function getPriceComparison(item: Advertisement, locale: Locale): string {
-  const { t } = createTranslator(advertisementMessages, locale)
+  const { t, tp } = createTranslator(advertisementMessages, locale)
   const difference = getPriceDifference(item)
   const params = {
     area: item.comparedArea ?? '',
-    count: item.comparedFlatsCount ?? 0,
+    flats: tp('similarFlats', item.comparedFlatsCount ?? 0),
     percent: Math.abs(difference),
   }
   if (difference === 0) {
@@ -189,10 +193,10 @@ export function getValuePosition(item: Advertisement, locale: Locale): null | st
   if (share === null) {
     return null
   }
-  const { t } = createTranslator(advertisementMessages, locale)
+  const { t, tp } = createTranslator(advertisementMessages, locale)
   return t('valueTop', {
     area: item.valueArea ?? '',
-    count: item.valuePoolSize ?? 0,
+    flats: tp('rankedFlats', item.valuePoolSize ?? 0),
     percent: share,
   })
 }

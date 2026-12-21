@@ -1,5 +1,7 @@
 export const filterMessages = {
   en: {
+    aiHint: 'One model looks at the photos, another one reads the description. Both can be wrong.',
+    aiTitle: 'Found by AI',
     allDistricts: 'All districts',
     allOfDistrict: 'All of {name} ({count})',
     anyMetro: 'Any metro',
@@ -12,6 +14,7 @@ export const filterMessages = {
     chipTrusted: 'No risk flags',
     clearAll: 'Clear all',
     close: 'Close',
+    descriptionLegend: 'From the description',
     district: 'District',
     filters: 'Filters',
     filtersCount: 'Filters ({count})',
@@ -26,7 +29,7 @@ export const filterMessages = {
     rating5: '5+ good',
     ratingAny: 'Any',
     removeFilter: 'Remove filter: {name}',
-    renovationRating: 'Renovation grade',
+    renovationRating: 'Renovation grade, from the photos',
     reverseOrder: 'Reverse the order',
     rooms: 'Rooms',
     rooms1: '1 room',
@@ -46,9 +49,10 @@ export const filterMessages = {
     trusted: 'No risk flags',
     trustedHint:
       'Hides flats whose description mentions an unfinished building, installments, extra costs or tenants, and flats not checked yet. The check is automatic and can miss things.',
-    trustedLegend: 'Description check',
   },
   ru: {
+    aiHint: 'Одна модель смотрит фото, другая читает описание. Обе могут ошибаться.',
+    aiTitle: 'Нашёл ИИ',
     allDistricts: 'Все районы',
     allOfDistrict: 'Весь район {name} ({count})',
     anyMetro: 'Любое метро',
@@ -61,6 +65,7 @@ export const filterMessages = {
     chipTrusted: 'Без пометок о рисках',
     clearAll: 'Сбросить всё',
     close: 'Закрыть',
+    descriptionLegend: 'По описанию',
     district: 'Район',
     filters: 'Фильтры',
     filtersCount: 'Фильтры ({count})',
@@ -75,7 +80,7 @@ export const filterMessages = {
     rating5: '5+ хороший',
     ratingAny: 'Любой',
     removeFilter: 'Убрать фильтр: {name}',
-    renovationRating: 'Оценка ремонта',
+    renovationRating: 'Оценка ремонта по фото',
     reverseOrder: 'Изменить порядок',
     rooms: 'Комнаты',
     rooms1: '1 комната',
@@ -95,6 +100,5 @@ export const filterMessages = {
     trusted: 'Без пометок о рисках',
     trustedHint:
       'Скрывает квартиры, в описании которых есть недостроенный дом, рассрочка, отдельные доплаты или арендаторы, и квартиры, которые ещё не проверены. Проверка автоматическая и может что-то пропустить.',
-    trustedLegend: 'Проверка описания',
   },
 }

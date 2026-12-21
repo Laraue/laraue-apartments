@@ -11,6 +11,7 @@ const labels: FilterLabels = {
   rooms: (count) => `${count} rooms`,
   search: (text) => `"${text}"`,
   station: (id) => `metro ${id}`,
+  tag: (name) => `tag ${name}`,
   trusted: () => 'no risk flags',
 }
 
@@ -75,6 +76,28 @@ describe('clearing', () => {
 
     expect(filter.minPrice).toBeNull()
     expect(filter.maxPrice).toBeNull()
+  })
+
+  it('has one chip for each tag, before the no-risk-flags chip', () => {
+    const filter = {
+      ...createListingFilter(),
+      tags: ['owner_direct', 'urgent_sale'],
+      trusted: true,
+    }
+
+    expect(getActiveFilters(filter, labels)).toEqual([
+      { id: 'tag:owner_direct', label: 'tag owner_direct' },
+      { id: 'tag:urgent_sale', label: 'tag urgent_sale' },
+      { id: 'trusted', label: 'no risk flags' },
+    ])
+  })
+
+  it('removes one tag with its chip and keeps the others', () => {
+    const filter = { ...createListingFilter(), tags: ['owner_direct', 'urgent_sale'] }
+
+    clearActiveFilter(filter, 'tag:owner_direct')
+
+    expect(filter.tags).toEqual(['urgent_sale'])
   })
 
   it('removes the no-risk-flags filter with its chip', () => {

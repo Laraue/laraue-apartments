@@ -87,8 +87,29 @@ describe('toAdvertisement', () => {
   it('copies the photos and the metro stations', () => {
     const advertisement = toAdvertisement(dto)
 
-    expect(advertisement.images).toEqual([{ url: 'https://example.test/1.jpg' }])
+    expect(advertisement.images).toEqual([
+      { grade: null, kind: null, url: 'https://example.test/1.jpg' },
+    ])
     expect(advertisement.metroStations[0]).toEqual(dto.metroStations[0])
     expect(advertisement.metroStations[0]).not.toBe(dto.metroStations[0])
+  })
+
+  it('reads what the model saw on a photo of the flat endpoint', () => {
+    const advertisement = toAdvertisement({
+      ...dto,
+      images: [
+        { grade: 5, type: 4, url: 'https://example.test/kitchen.jpg' },
+        { type: 1, url: 'https://example.test/plan.jpg' },
+        { grade: null, type: null, url: 'https://example.test/new.jpg' },
+        { type: 99, url: 'https://example.test/unknown.jpg' },
+      ],
+    })
+
+    expect(advertisement.images.map((image) => [image.kind, image.grade])).toEqual([
+      ['kitchen', 5],
+      ['floorPlan', null],
+      [null, null],
+      [null, null],
+    ])
   })
 })

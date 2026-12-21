@@ -2,6 +2,8 @@ export const cardMessages = {
   en: {
     design: 'designer finish',
     driveMinutes: '{minutes} min by car',
+    marketHint:
+      'The flats of the same area with a similar size (within 1.4 times) and a similar renovation grade.',
     new: 'New',
     next: 'Next photo',
     notGraded: 'Not graded',
@@ -20,6 +22,8 @@ export const cardMessages = {
   ru: {
     design: 'дизайнерский ремонт',
     driveMinutes: '{minutes} мин на машине',
+    marketHint:
+      'Квартиры того же района похожей площади (в пределах 1,4 раза) и с похожей оценкой ремонта.',
     new: 'Новое',
     next: 'Следующее фото',
     notGraded: 'Не оценён',

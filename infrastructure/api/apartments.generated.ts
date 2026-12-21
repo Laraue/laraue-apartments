@@ -84,6 +84,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/advertisements/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdvertisementStatsDto"];
+                        "application/json": components["schemas"]["AdvertisementStatsDto"];
+                        "text/json": components["schemas"]["AdvertisementStatsDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/advertisements/chart": {
         parameters: {
             query?: never;
@@ -303,6 +340,9 @@ export interface components {
         AdvertisementImageDto: {
             url: string;
             description?: null | string;
+            type?: null | components["schemas"]["PhotoType"];
+            /** Format: int32 */
+            grade?: null | number;
         };
         AdvertisementMetroStationDto: {
             name: string;
@@ -326,6 +366,14 @@ export interface components {
         };
         AdvertisementSource: number;
         AdvertisementsSort: number;
+        AdvertisementStatsDto: {
+            /** Format: int32 */
+            flats: number;
+            /** Format: int32 */
+            photosAnalyzed: number;
+            /** Format: int32 */
+            descriptionsRead: number;
+        };
         AreaDto: {
             district: string;
             subdistrict: null | string;
@@ -421,6 +469,7 @@ export interface components {
             /** Format: int32 */
             perPage?: number;
         };
+        PhotoType: number;
         RatingConfidence: number;
         SortOrder: number;
     };

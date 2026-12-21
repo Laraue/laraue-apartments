@@ -100,6 +100,10 @@
       </section>
     </div>
 
+    <AnalysisStats
+      v-if="initial.stats"
+      :stats="initial.stats" />
+
     <nav
       :aria-label="t('browse')"
       class="browse">
@@ -151,8 +155,11 @@ import AppIcon from '#layers/core/app/ui/components/AppIcon.vue'
 
 import { districtLabel, listingPath, localizedPath } from '../../../shared/urls'
 import { getCardKey } from '../../shared/advertisementFormat'
+import type { DescriptionTag } from '../../shared/advertisementTags'
+import { getTagLabel } from '../../shared/advertisementTags'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
 import { clearActiveFilter, clearAllFilters, getActiveFilters } from './activeFilters'
+import AnalysisStats from './components/AnalysisStats/AnalysisStats.vue'
 import ActiveFilters from './components/FilterBar/ActiveFilters.vue'
 import { filterMessages } from './components/FilterBar/FilterBar.i18n'
 import FilterBar from './components/FilterBar/FilterBar.vue'
@@ -211,6 +218,7 @@ const activeFilters = computed(() =>
     rooms: (count) => filterText(`rooms${count}` as 'rooms1'),
     search: (text) => filterText('chipSearch', { text }),
     station: (id) => state.metroStations.find((station) => station.id === id)?.name ?? String(id),
+    tag: (name) => getTagLabel(name as DescriptionTag, locale.value),
     trusted: () => filterText('chipTrusted'),
   }),
 )

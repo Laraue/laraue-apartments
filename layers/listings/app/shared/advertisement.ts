@@ -47,7 +47,32 @@ export interface Advertisement {
   valuePoolSize: null | number
 }
 
+// What the photo model sees on a photo. The API sends the number of the kind; the flat page gets
+// it, the list does not.
+export type PhotoKind =
+  | 'bathroom'
+  | 'floorPlan'
+  | 'hallway'
+  | 'irrelevant'
+  | 'kitchen'
+  | 'room'
+  | 'view'
+
+// In the order of the API's `PhotoType`.
+const photoKinds: readonly PhotoKind[] = [
+  'bathroom',
+  'floorPlan',
+  'hallway',
+  'irrelevant',
+  'kitchen',
+  'room',
+  'view',
+]
+
 export interface AdvertisementImage {
+  // Finish grade from 1 to 6, only for photos of rooms.
+  grade: null | number
+  kind: null | PhotoKind
   url: string
 }
 
@@ -71,7 +96,11 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     floorNumber: dto.floorNumber,
     houseNumber: dto.houseNumber,
     id: dto.id,
-    images: dto.images.map((image) => ({ url: image.url })),
+    images: dto.images.map((image) => ({
+      grade: image.grade ?? null,
+      kind: photoKinds[image.type ?? -1] ?? null,
+      url: image.url,
+    })),
     isDesign: dto.isDesign,
     isTextAnalyzed: dto.isTextAnalyzed,
     link: dto.link,

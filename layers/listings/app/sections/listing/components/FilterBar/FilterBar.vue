@@ -1,5 +1,56 @@
 <template>
   <div class="filter-panel">
+    <section
+      aria-labelledby="ai-title"
+      class="ai-group">
+      <h3
+        id="ai-title"
+        class="ai-title">
+        <AiMark />
+        {{ t('aiTitle') }}
+      </h3>
+      <p class="hint">{{ t('aiHint') }}</p>
+
+      <fieldset class="field">
+        <legend class="label">{{ t('renovationRating') }}</legend>
+        <div class="choices">
+          <button
+            v-for="option in ratingOptions"
+            :key="option.key"
+            :aria-pressed="filter.minRenovationRating === option.value"
+            class="choice"
+            type="button"
+            @click="filter.minRenovationRating = option.value">
+            {{ t(option.key) }}
+          </button>
+        </div>
+        <GradeInfo class="grade-info" />
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="label">{{ t('descriptionLegend') }}</legend>
+        <div class="choices">
+          <button
+            v-for="name in filterableTags"
+            :key="name"
+            :aria-pressed="filter.tags.includes(name)"
+            class="choice"
+            type="button"
+            @click="toggleTag(name)">
+            {{ getTagLabel(name, locale) }}
+          </button>
+          <button
+            :aria-pressed="filter.trusted"
+            class="choice"
+            type="button"
+            @click="filter.trusted = !filter.trusted">
+            {{ t('trusted') }}
+          </button>
+        </div>
+        <p class="hint">{{ t('trustedHint') }}</p>
+      </fieldset>
+    </section>
+
     <div class="field">
       <label
         class="label"
@@ -83,22 +134,6 @@
     </fieldset>
 
     <fieldset class="field">
-      <legend class="label">{{ t('renovationRating') }}</legend>
-      <div class="choices">
-        <button
-          v-for="option in ratingOptions"
-          :key="option.key"
-          :aria-pressed="filter.minRenovationRating === option.value"
-          class="choice"
-          type="button"
-          @click="filter.minRenovationRating = option.value">
-          {{ t(option.key) }}
-        </button>
-      </div>
-      <GradeInfo class="grade-info" />
-    </fieldset>
-
-    <fieldset class="field">
       <legend class="label">{{ t('price') }}</legend>
       <div class="range">
         <input
@@ -120,20 +155,6 @@
           type="number" />
       </div>
     </fieldset>
-
-    <fieldset class="field">
-      <legend class="label">{{ t('trustedLegend') }}</legend>
-      <div class="choices">
-        <button
-          :aria-pressed="filter.trusted"
-          class="choice"
-          type="button"
-          @click="filter.trusted = !filter.trusted">
-          {{ t('trusted') }}
-        </button>
-      </div>
-      <p class="hint">{{ t('trustedHint') }}</p>
-    </fieldset>
   </div>
 </template>
 
@@ -143,6 +164,8 @@ import { computed } from 'vue'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
 
 import { districtLabel } from '../../../../../shared/urls'
+import { filterableTags, getTagLabel } from '../../../../shared/advertisementTags'
+import AiMark from '../../../../shared/components/AiMark/AiMark.vue'
 import GradeInfo from '../../../../shared/components/GradeInfo/GradeInfo.vue'
 import { groupDistricts } from '../../groupDistricts'
 import type { Area, ListingFilter, MetroStationOption } from '../../ListingPage.deps'
@@ -174,6 +197,15 @@ const selectedStation = computed({
     props.filter.metroIds = value ? [value] : []
   },
 })
+
+function toggleTag(name: string) {
+  const index = props.filter.tags.indexOf(name)
+  if (index >= 0) {
+    props.filter.tags.splice(index, 1)
+  } else {
+    props.filter.tags.push(name)
+  }
+}
 
 function toggleRoomsCount(roomsCount: number) {
   const index = props.filter.roomsCount.indexOf(roomsCount)
@@ -259,6 +291,19 @@ select.control {
   grid-template-columns: 1fr auto 1fr;
 }
 
+.ai-group {
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+}
+.ai-title {
+  align-items: center;
+  display: flex;
+  font-size: 15px;
+  gap: 8px;
+}
 .grade-info {
   margin-top: 2px;
 }

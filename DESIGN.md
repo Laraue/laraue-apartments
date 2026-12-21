@@ -67,10 +67,12 @@ px between rows, 12 px between cards, 14 px of card padding.
   with its bar, description), footer with the dates.
 - **Value position** (`value-rank` in the card, above the market-price chip): where the flat stands
   among the ranked flats of its area for the renovation grade and the price together, e.g. "Top 4%
-  for grade and price in Saburtalo (25)". `--accent-soft` background and `--accent` text, 13 px
-  semibold like the market chip. Shown only for the better half: "Top 80%" says nothing good. A flat
-  with a risk tag, no grade or too few similar flats is not ranked and shows nothing. "Best value"
-  is the first and the default sort order.
+  of 25 ranked flats in Saburtalo". The count is a noun phrase, not a number in brackets: the market
+  chip counts other flats (those of a similar size), and two bare numbers looked like one count that
+  disagreed with itself. `--accent-soft` background and `--accent` text, 13 px semibold like the
+  market chip. Shown only for the better half: "Top 80%" says nothing good. A flat with a risk tag,
+  no grade or too few similar flats is not ranked and shows nothing. "Best value" is the first and
+  the default sort order.
 - **Description** (`DescriptionText.vue`): one paragraph, 13 px `--text-dim`, clamped to 3 lines on
   a card. Below it, in `--accent` 12.5 px with no underline until hover: "Show more" / "Show less"
   (a button with `aria-expanded`, shown only when the text is longer than 3 lines, which is known in
@@ -90,6 +92,40 @@ px between rows, 12 px between cards, 14 px of card padding.
   separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others
   (urgent sale, from the owner, furnished) use `--pill-bg` and `--text-dim`. Risky first. A flat
   that was not analyzed shows none, so no badge never says "no risks".
+- **AI mark** (`AiMark.vue`): a 10 px chip, "AI" ("ИИ"), `--accent-soft` background and `--accent`
+  text, 4 px radius, with the tooltip "Found by a model. It can be wrong." It marks every fact a
+  model found: the renovation grade tile, the first item of the tag badges, and the title of the
+  "Found by AI" filter group. One mark with one meaning; the seller's own data (price, area, floor)
+  has none.
+- **"Found by AI" filter group** (`ai-group` in `FilterBar.vue`, first in the filter panel): an
+  `--accent-soft` block with the AI mark, the title, one sentence saying the models can be wrong,
+  then the renovation grade choices (with the grade help) and, under "From the description", the tag
+  choices (furnished, from the owner, urgent sale: a flat must have all that are on) and "No risk
+  flags". The risky tags have no button of their own, "No risk flags" leaves all of them out. The
+  tags are read from `?tags=furniture_included,owner_direct`, unknown names are skipped, each is a
+  chip.
+- **Grade breakdown** (`GradeBreakdown.vue`, the flat page only, under the card): how the grade was
+  reached. White block with a 1 px `--border`, `--radius`, the AI mark and the title; one sentence
+  ("The model looked at 15 photos and graded 13 of them (rooms only)"); one row for each kind of
+  room that was seen (kitchen, bathroom, room, hallway): name, an 8 px bar in the grade colours
+  (`--grade-high` to `--grade-low`, filled to the mean grade out of 6), the mean grade and, under
+  the bar, the photo count and the weight ("counts double / once / half"). The kitchen and the
+  bathroom always have a row: when they are not in the photos it is grey, "not in the photos". A
+  bold sentence says how sure the grade is (both wet rooms seen, only one, none, the description
+  says "not built yet", the seller lists the flat as unfinished). The help "How is the renovation
+  grade set?" is the last line. The list does not carry what the model saw on each photo (the phone
+  cost), so only the flat endpoint feeds this block and the photo captions.
+- **Photo caption** (`img-caption` in `ImageSlider.vue`, set by the card on the flat page only): a
+  12 px semibold white text on a 62% black chip, bottom left above the dots, naming what the model
+  sees on the photo in front and its grade: "Kitchen · 5", "Floor plan".
+- **Risk note** (`risk-notes` in the card, after the tag badges): one sentence for each risky tag,
+  on a 10% mix of `--grade-mid`, 12.5 px, in plain words (what the buyer should know), because the
+  badge alone says too little. The "not built yet" note says the photos may be renderings.
+- **What the site checks** (`AnalysisStats.vue`, under the list, before "Browse by district"): an
+  `--accent-soft` block with the AI mark, three short lines (photos, descriptions, price) and three
+  numbers in Spectral 22 px: flats, photos looked at, descriptions read. The numbers come from
+  `/api/advertisements/stats`, which the API keeps for 10 minutes; when it cannot answer the block
+  is left out.
 - **Image slider** (`ImageSlider.vue` in the UI kit): cross-fading images, dots, previous/next
   buttons and a slot for badges.
 - **Empty and loading states**: centred, 14 px, `--text-muted`, with a 32 px emoji above.

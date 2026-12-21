@@ -32,9 +32,10 @@ export async function loadListingPageData(
 
   // The root page works without the lists of areas and stations; a district page needs the areas
   // to know which district the address means.
-  const [areas, metroStations] = await Promise.all([
+  const [areas, metroStations, stats] = await Promise.all([
     districtSegment === undefined ? deps.loadAreas().catch(() => []) : deps.loadAreas(),
     deps.loadMetroStations().catch(() => []),
+    deps.loadStats().catch(() => null),
   ])
 
   const district = districtSegment === undefined ? null : findDistrict(areas, districtSegment)
@@ -55,6 +56,7 @@ export async function loadListingPageData(
       advertisements,
       areas,
       metroStations: metroStations.toSorted((a, b) => a.name.localeCompare(b.name)),
+      stats,
     },
     rooms,
   }

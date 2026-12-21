@@ -35,6 +35,11 @@
     <div class="img-badges">
       <slot></slot>
     </div>
+    <span
+      v-if="captions?.[active]"
+      class="img-caption">
+      {{ captions[active] }}
+    </span>
   </div>
 </template>
 
@@ -49,6 +54,8 @@ interface Image {
 
 const props = defineProps<{
   alt: string
+  // A short text for each image, shown in the corner while the image is in front; null for none.
+  captions?: (null | string)[]
   images: Image[]
   nextLabel: string
   previousLabel: string
@@ -128,6 +135,19 @@ const previous = () => {
 }
 .img-btn.next {
   right: 8px;
+}
+
+.img-caption {
+  background: rgb(0 0 0 / 62%);
+  border-radius: 6px;
+  bottom: 24px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  left: 10px;
+  padding: 3px 8px;
+  pointer-events: none;
+  position: absolute;
 }
 
 .img-badges {

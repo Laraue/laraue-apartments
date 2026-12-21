@@ -16,6 +16,9 @@ const neutralNames = ['urgent_sale', 'owner_direct', 'furniture_included'] as co
 
 export type DescriptionTag = (typeof neutralNames)[number] | (typeof riskyNames)[number]
 
+// The tags a visitor can ask for. The risky ones are not here: "No risk flags" leaves all of them out.
+export const filterableTags = ['furniture_included', 'owner_direct', 'urgent_sale'] as const
+
 const orderedNames: readonly DescriptionTag[] = [...riskyNames, ...neutralNames]
 const riskySet = new Set<DescriptionTag>(riskyNames)
 
@@ -40,10 +43,49 @@ export const tagMessages = {
   },
 }
 
+// What a risky tag means for a buyer, in a sentence; shown as a note on the card, where the badge
+// alone says too little.
+const riskNoteMessages = {
+  en: {
+    extras_priced_separately:
+      'Extras priced separately: parking or storage cost more than the listed price.',
+    installment_plan: 'Installment plan: the price is paid in parts.',
+    not_built_yet:
+      'The description says the flat is not built yet. The photos may be renderings, so the grade is marked uncertain.',
+    rented_out: 'Rented out: the flat has tenants.',
+  },
+  ru: {
+    extras_priced_separately: 'Доплаты отдельно: парковка или кладовая стоят сверх указанной цены.',
+    installment_plan: 'Рассрочка: цену выплачивают частями.',
+    not_built_yet:
+      'В описании сказано, что квартира ещё не достроена. Фото могут быть визуализациями, поэтому оценка помечена как неточная.',
+    rented_out: 'Сдана в аренду: в квартире живут арендаторы.',
+  },
+} satisfies Record<Locale, Record<(typeof riskyNames)[number], string>>
+
 export interface TagBadge {
   label: string
   name: DescriptionTag
   risky: boolean
+}
+
+// The text of one tag, as on the badge of a card.
+export function getTagLabel(name: DescriptionTag, locale: Locale): string {
+  return createTranslator(tagMessages, locale).t(name)
+}
+
+// One sentence for each risky tag of a flat whose description was analyzed, in the order of the
+// badges; none for a flat without risky tags.
+export function getRiskNotes(
+  advertisement: Pick<Advertisement, 'isTextAnalyzed' | 'tags'>,
+  locale: Locale,
+): string[] {
+  if (!advertisement.isTextAnalyzed) {
+    return []
+  }
+  return riskyNames
+    .filter((name) => advertisement.tags.includes(name))
+    .map((name) => riskNoteMessages[locale][name])
 }
 
 // The badges of a flat, risky first. None until the description was analyzed: a flat without badges

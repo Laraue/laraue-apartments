@@ -2,6 +2,7 @@
   <article class="card">
     <ImageSlider
       :alt="title"
+      :captions="photoCaptions"
       :images="advertisement.images"
       :next-label="t('next')"
       :previous-label="t('previous')">
@@ -26,7 +27,10 @@
           class="grade"
           :class="`grade-${gradeLevel}`"
           :title="confidenceNote ?? undefined">
-          <span class="grade-label">{{ t('renovation') }}</span>
+          <span class="grade-label">
+            {{ t('renovation') }}
+            <AiMark />
+          </span>
           <span class="grade-value">
             {{ formatNumber(advertisement.renovationRating, locale) }}
             <span class="grade-max">/{{ maxRenovationRating }}</span>
@@ -56,7 +60,8 @@
       <p
         v-if="verdict"
         class="market"
-        :class="`market-${verdict}`">
+        :class="`market-${verdict}`"
+        :title="t('marketHint')">
         {{ getPriceComparison(advertisement, locale) }}
       </p>
 
@@ -97,12 +102,23 @@
         v-if="tagBadges.length"
         class="card-tags"
         :title="t('tagsHint')">
+        <li class="tag-ai"><AiMark /></li>
         <li
           v-for="badge in tagBadges"
           :key="badge.name"
           class="tag"
           :class="{ 'tag-risky': badge.risky }">
           {{ badge.label }}
+        </li>
+      </ul>
+
+      <ul
+        v-if="riskNotes.length"
+        class="risk-notes">
+        <li
+          v-for="note in riskNotes"
+          :key="note">
+          {{ note }}
         </li>
       </ul>
 
@@ -181,7 +197,9 @@ import {
   isNew,
   maxRenovationRating,
 } from '../../advertisementFormat'
-import { getTagBadges } from '../../advertisementTags'
+import { getRiskNotes, getTagBadges } from '../../advertisementTags'
+import { getPhotoCaption } from '../../photoKinds'
+import AiMark from '../AiMark/AiMark.vue'
 import DescriptionText from '../DescriptionText/DescriptionText.vue'
 import { cardMessages } from './AdvertisementCard.i18n'
 
@@ -205,6 +223,13 @@ const pageUrl = computed(() =>
   new URL(localizedPath(flatPath(props.advertisement), locale.value), siteUrl).toString(),
 )
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
+const riskNotes = computed(() => getRiskNotes(props.advertisement, locale.value))
+// What the model saw on each photo: only the flat page shows it, the list does not carry it.
+const photoCaptions = computed(() =>
+  props.linkToFlat
+    ? []
+    : props.advertisement.images.map((image) => getPhotoCaption(image, locale.value)),
+)
 const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
 const verdict = computed(() => getPriceVerdict(props.advertisement))
 const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
@@ -406,6 +431,22 @@ const confidenceNote = computed(() =>
   font-size: 12px;
   font-weight: 600;
   padding: 3px 8px;
+}
+.risk-notes {
+  background: color-mix(in srgb, var(--grade-mid) 10%, #fff);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  display: grid;
+  font-size: 12.5px;
+  gap: 4px;
+  line-height: 1.4;
+  list-style: none;
+  padding: 8px 10px;
+}
+
+.tag-ai {
+  align-items: center;
+  display: flex;
 }
 .tag-risky {
   background: color-mix(in srgb, var(--grade-mid) 12%, #fff);
