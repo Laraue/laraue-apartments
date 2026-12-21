@@ -20,6 +20,7 @@ export function createListingDeps(client: ApartmentsClient): ListingDeps {
     },
     loadAreas: () => api.listAreas(),
     loadMetroStations: () => api.listMetroStations(),
+    loadStats: () => api.getStats(),
   }
 }
 

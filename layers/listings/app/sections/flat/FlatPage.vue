@@ -12,11 +12,19 @@
     <AdvertisementCard
       :advertisement="advertisement"
       :link-to-flat="false" />
-    <GradeInfo class="flat-grade-info" />
+    <GradeBreakdown
+      v-if="breakdown"
+      :advertisement="advertisement"
+      :breakdown="breakdown" />
+    <GradeInfo
+      v-else
+      class="flat-grade-info" />
   </main>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { NuxtLink } from '#components'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
 
@@ -24,14 +32,19 @@ import { districtLabel, listingPath, localizedPath } from '../../../shared/urls'
 import type { Advertisement } from '../../shared/advertisement'
 import { getTitle } from '../../shared/advertisementFormat'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
+import GradeBreakdown from '../../shared/components/GradeBreakdown/GradeBreakdown.vue'
 import GradeInfo from '../../shared/components/GradeInfo/GradeInfo.vue'
+import { getGradeBreakdown } from '../../shared/gradeBreakdown'
 import { flatMessages } from './flatSeo.i18n'
 
-defineProps<{
+const props = defineProps<{
   advertisement: Advertisement
 }>()
 
 const { locale, t } = useI18n(flatMessages)
+
+// How the grade was reached, from the photos the model recognized; none when it recognized none.
+const breakdown = computed(() => getGradeBreakdown(props.advertisement.images))
 </script>
 
 <style scoped>
