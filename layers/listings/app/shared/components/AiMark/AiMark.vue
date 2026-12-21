@@ -25,9 +25,9 @@ const { t } = useI18n({
 
 <style scoped>
 .ai-mark {
-  background: var(--accent-soft);
+  background: var(--pill-bg);
   border-radius: 4px;
-  color: var(--accent);
+  color: var(--text-dim);
   cursor: help;
   display: inline-block;
   font-size: 10px;

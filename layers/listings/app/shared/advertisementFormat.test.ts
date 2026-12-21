@@ -172,6 +172,19 @@ describe('seller state', () => {
       'На ремонте',
     )
   })
+
+  it('translates every word of the English source, whatever its capital letters', () => {
+    const state = (condition: string, buildingStatus: string) =>
+      getSellerState(advertisement({ buildingStatus, condition }), 'ru')
+
+    expect(state('Newly renovated', 'Old built')).toBe('Новый ремонт · Старый фонд')
+    expect(state('Old renovated', 'New building')).toBe('Старый ремонт · Новостройка')
+    expect(state('Renovated', 'Under construction')).toBe('С ремонтом · Строится')
+    expect(state('Not renovated', 'Old built')).toBe('Без ремонта · Старый фонд')
+    expect(state('White Frame', 'New building')).toBe('Белый каркас · Новостройка')
+    expect(state('Black Frame', 'New building')).toBe('Черный каркас · Новостройка')
+    expect(state('Green frame', 'New building')).toBe('Зеленый каркас · Новостройка')
+  })
 })
 
 describe('Russian texts', () => {

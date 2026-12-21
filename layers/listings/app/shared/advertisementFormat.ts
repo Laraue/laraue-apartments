@@ -222,11 +222,21 @@ export function getAddressString(item: Advertisement): string {
     .join(', ')
 }
 
-// The words sellers use on the sources, in Russian; English pages show the English, Russian pages
-// the Russian. A word that is not here is shown as it came.
+// The words sellers use on the sources: tbilisi-rent.ge in English, ss.ge in Russian. Each is shown
+// in the language of the page; a word that is not here is shown as it came. Capital letters do not
+// matter ("White Frame", "White frame").
 const sellerWords: Record<string, Record<Locale, string>> = {
+  'Black frame': { en: 'Black frame', ru: 'Черный каркас' },
+  'Green frame': { en: 'Green frame', ru: 'Зеленый каркас' },
+  'New building': { en: 'New building', ru: 'Новостройка' },
+  'Newly renovated': { en: 'Newly renovated', ru: 'Новый ремонт' },
+  'Not renovated': { en: 'Not renovated', ru: 'Без ремонта' },
+  'Old built': { en: 'Old building', ru: 'Старый фонд' },
+  'Old renovated': { en: 'Old renovation', ru: 'Старый ремонт' },
+  Renovated: { en: 'Renovated', ru: 'С ремонтом' },
   'Under construction': { en: 'Under construction', ru: 'Строится' },
   'Under renovation': { en: 'Under renovation', ru: 'На ремонте' },
+  'White frame': { en: 'White frame', ru: 'Белый каркас' },
   'Белый каркас': { en: 'White frame', ru: 'Белый каркас' },
   'Зеленый каркас': { en: 'Green frame', ru: 'Зеленый каркас' },
   Новостройка: { en: 'New building', ru: 'Новостройка' },
@@ -235,10 +245,14 @@ const sellerWords: Record<string, Record<Locale, string>> = {
   'Черный каркас': { en: 'Black frame', ru: 'Черный каркас' },
 }
 
+const sellerWordsByName = new Map(
+  Object.entries(sellerWords).map(([word, translations]) => [word.toLowerCase(), translations]),
+)
+
 export function getSellerState(item: Advertisement, locale: Locale): string {
   return [item.condition, item.buildingStatus]
     .filter((part): part is string => Boolean(part))
-    .map((part) => sellerWords[part]?.[locale] ?? part)
+    .map((part) => sellerWordsByName.get(part.toLowerCase().trim())?.[locale] ?? part)
     .join(' · ')
 }
 
