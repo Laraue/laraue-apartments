@@ -6,9 +6,19 @@ import { RatingConfidence } from './advertisement'
 
 const newFlatDays = 7
 const dayInMilliseconds = 24 * 60 * 60 * 1000
+// A flat that was published this many days before its last update has been for sale for long.
+const oldListingDays = 30
+const daysInMonth = 30
+const daysInYear = 365
 
 // The language of the numbers and dates, as the browser's `Intl` names it.
 const intlLocales: Record<Locale, string> = { en: 'en-US', ru: 'ru-RU' }
+
+// "3 days ago", "yesterday", "today": the words of each language come from the browser.
+const relativeFormatters = {
+  en: new Intl.RelativeTimeFormat(intlLocales.en, { numeric: 'auto' }),
+  ru: new Intl.RelativeTimeFormat(intlLocales.ru, { numeric: 'auto' }),
+}
 
 const moneyFormatters = {
   en: new Intl.NumberFormat(intlLocales.en, {
@@ -38,6 +48,11 @@ export const advertisementMessages = {
     confidenceMedium: 'kitchen or bathroom not seen',
     flat: 'Flat',
     flatRooms: '{rooms}-room flat',
+    listedAgo: 'Listed {when}',
+    publishedOn: 'Published {date}',
+    updatedAgo: 'Updated {when}',
+    updatedAgoAfterListed: 'updated {when}',
+    updatedOn: 'Updated {date}',
     valueTop: 'Top {percent}% for grade and price in {area} ({count})',
   },
   ru: {
@@ -49,6 +64,11 @@ export const advertisementMessages = {
     confidenceMedium: 'кухня или ванная не видны',
     flat: 'Студия',
     flatRooms: '{rooms}-комнатная квартира',
+    listedAgo: 'Размещено {when}',
+    publishedOn: 'Опубликовано {date}',
+    updatedAgo: 'Обновлено {when}',
+    updatedAgoAfterListed: 'обновлено {when}',
+    updatedOn: 'Обновлено {date}',
     valueTop: 'Топ {percent}% по ремонту и цене в {area} ({count})',
   },
 }
@@ -64,6 +84,58 @@ export function formatNumber(value: number, locale: Locale): string {
 // One format and one time zone for each language, so the server and the browser write the same text.
 export function formatDate(date: string, locale: Locale): string {
   return new Date(Date.parse(date)).toLocaleDateString(intlLocales[locale], { timeZone: 'UTC' })
+}
+
+// How long ago a date was: in days up to 30, then in months, then in years. A date in the future (the
+// clock of the server is a little off) is today.
+export function formatAge(date: string, now: number, locale: Locale): string {
+  const days = Math.max(0, Math.floor((now - Date.parse(date)) / dayInMilliseconds))
+  const formatter = relativeFormatters[locale]
+  if (days < daysInMonth) {
+    return formatter.format(-days, 'day')
+  }
+  if (days < daysInYear) {
+    return formatter.format(-Math.floor(days / daysInMonth), 'month')
+  }
+  return formatter.format(-Math.floor(days / daysInYear), 'year')
+}
+
+export interface AgeLabel {
+  // "Listed 2 months ago", only for a flat that has been for sale long before its last update.
+  listed: null | string
+  // "Updated 3 days ago", or "updated 3 days ago" after the first part.
+  updated: string
+  // Both exact dates, for the tooltip.
+  title: string
+}
+
+// The dates of a card in a few words. The two dates differ in meaning only when the flat was published
+// long before its update: then it says how long the flat has been for sale.
+export function getAgeLabel(item: Advertisement, now: number, locale: Locale): AgeLabel {
+  const { t } = createTranslator(advertisementMessages, locale)
+  const updatedDate = formatDate(item.updatedAt, locale)
+  const updatedTitle = t('updatedOn', { date: updatedDate })
+
+  const isOldListing =
+    item.publishedAt !== null &&
+    Date.parse(item.updatedAt) - Date.parse(item.publishedAt) >= oldListingDays * dayInMilliseconds
+  if (item.publishedAt === null) {
+    return {
+      listed: null,
+      title: updatedTitle,
+      updated: t('updatedAgo', { when: formatAge(item.updatedAt, now, locale) }),
+    }
+  }
+
+  const title = `${t('publishedOn', { date: formatDate(item.publishedAt, locale) })} · ${updatedTitle}`
+  const when = formatAge(item.updatedAt, now, locale)
+  return isOldListing
+    ? {
+        listed: t('listedAgo', { when: formatAge(item.publishedAt, now, locale) }),
+        title,
+        updated: t('updatedAgoAfterListed', { when }),
+      }
+    : { listed: null, title, updated: t('updatedAgo', { when }) }
 }
 
 // How far the price is from the one similar flats ask, in percent.

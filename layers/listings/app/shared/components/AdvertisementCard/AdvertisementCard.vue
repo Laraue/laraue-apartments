@@ -123,20 +123,24 @@
         {{ t('seller', { state: sellerState }) }}
       </p>
 
-      <details
+      <DescriptionText
         v-if="advertisement.shortDescription"
-        class="card-description">
-        <summary>{{ advertisement.shortDescription.slice(0, 90) }}…</summary>
-        <p>{{ advertisement.shortDescription }}</p>
-      </details>
+        :full="!linkToFlat"
+        :page-url="pageUrl"
+        :text="advertisement.shortDescription" />
     </div>
 
     <div class="card-footer">
-      <span class="card-dates">
-        <span v-if="advertisement.publishedAt">
-          {{ t('published', { date: formatDate(advertisement.publishedAt, locale) }) }}
-        </span>
-        <span>{{ t('updated', { date: formatDate(advertisement.updatedAt, locale) }) }}</span>
+      <span
+        class="card-dates"
+        :title="age.title">
+        <time
+          v-if="advertisement.publishedAt && age.listed"
+          :datetime="advertisement.publishedAt">
+          {{ age.listed }}
+        </time>
+        <span v-if="age.listed">·</span>
+        <time :datetime="advertisement.updatedAt">{{ age.updated }}</time>
       </span>
       <a
         class="source-link"
@@ -151,6 +155,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRuntimeConfig } from 'nuxt/app'
 import { computed } from 'vue'
 
 import { NuxtLink } from '#components'
@@ -162,10 +167,10 @@ import { flatPath, localizedPath } from '../../../../shared/urls'
 import type { Advertisement } from '../../advertisement'
 import { RatingConfidence } from '../../advertisement'
 import {
-  formatDate,
   formatMoney,
   formatNumber,
   getAddressString,
+  getAgeLabel,
   getConfidenceTitle,
   getGradeLevel,
   getPriceComparison,
@@ -177,6 +182,7 @@ import {
   maxRenovationRating,
 } from '../../advertisementFormat'
 import { getTagBadges } from '../../advertisementTags'
+import DescriptionText from '../DescriptionText/DescriptionText.vue'
 import { cardMessages } from './AdvertisementCard.i18n'
 
 const props = withDefaults(
@@ -191,6 +197,13 @@ const props = withDefaults(
 const { locale, t, tp } = useI18n(cardMessages)
 
 const title = computed(() => getTitle(props.advertisement, locale.value))
+// The dates in a few words, relative to the time the card is shown.
+const age = computed(() => getAgeLabel(props.advertisement, Date.now(), locale.value))
+// The page of the flat in the language of the site: a translation of the description opens it.
+const siteUrl = useRuntimeConfig().public.siteUrl
+const pageUrl = computed(() =>
+  new URL(localizedPath(flatPath(props.advertisement), locale.value), siteUrl).toString(),
+)
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
 const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
 const verdict = computed(() => getPriceVerdict(props.advertisement))
@@ -413,18 +426,6 @@ const confidenceNote = computed(() =>
   padding: 2px 6px;
 }
 
-.card-description {
-  color: var(--text-dim);
-  font-size: 13px;
-}
-.card-description summary {
-  cursor: pointer;
-}
-.card-description p {
-  margin-top: 6px;
-  white-space: pre-line;
-}
-
 .card-footer {
   align-items: center;
   border-top: 1px solid var(--border);
@@ -439,7 +440,7 @@ const confidenceNote = computed(() =>
 .card-dates {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 2px 6px;
 }
 .source-link {
   align-items: center;
