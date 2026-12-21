@@ -4,7 +4,7 @@ import { buildPageHead } from './pageHead'
 
 const seo = {
   description: 'Flats',
-  paths: { en: '/tbilisi/vake', ru: '/ru/tbilisi/vake' },
+  paths: { en: '/tbilisi/vake', ka: '/ka/tbilisi/vake', ru: '/ru/tbilisi/vake' },
   title: 'Vake flats',
 }
 
@@ -78,10 +78,11 @@ describe('buildPageHead', () => {
     expect(russian.alternates).toEqual([
       { href: 'https://a.test/tbilisi/vake', hreflang: 'en' },
       { href: 'https://a.test/ru/tbilisi/vake', hreflang: 'ru' },
+      { href: 'https://a.test/ka/tbilisi/vake', hreflang: 'ka' },
       { href: 'https://a.test/tbilisi/vake', hreflang: 'x-default' },
     ])
     expect(russian.meta.ogLocale).toBe('ru_RU')
-    expect(russian.meta.ogLocaleAlternate).toEqual(['en_US'])
+    expect(russian.meta.ogLocaleAlternate).toEqual(['en_US', 'ka_GE'])
     expect(russian.meta.ogImageAlt).toContain('Тбилиси')
   })
 })

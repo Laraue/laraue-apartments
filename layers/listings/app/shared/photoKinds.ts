@@ -13,6 +13,15 @@ export const photoKindMessages = {
     room: 'Room',
     view: 'View',
   },
+  ka: {
+    bathroom: 'სააბაზანო',
+    floorPlan: 'გეგმარება',
+    hallway: 'შესასვლელი',
+    irrelevant: 'სხვა',
+    kitchen: 'სამზარეულო',
+    room: 'ოთახი',
+    view: 'ხედი ფანჯრიდან',
+  },
   ru: {
     bathroom: 'Ванная',
     floorPlan: 'Планировка',

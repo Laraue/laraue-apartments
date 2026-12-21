@@ -338,7 +338,7 @@ const confidenceNote = computed(() =>
   justify-content: space-between;
 }
 .card-price {
-  font-family: 'Spectral', serif;
+  font-family: 'Spectral', 'Noto Serif Georgian', serif;
   font-size: 28px;
   font-weight: 600;
   line-height: 1.1;

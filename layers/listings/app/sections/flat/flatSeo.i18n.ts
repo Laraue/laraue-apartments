@@ -11,6 +11,17 @@ export const flatMessages = {
     rating: 'Renovation rating {rating}/6, judged from the photos.',
     title: '{heading}, {square}, {price}',
   },
+  ka: {
+    allCity: 'თბილისის ყველა ბინა',
+    breadcrumbCity: 'ბინები თბილისში',
+    description: '{heading}, {square}, სართული {floor} {total}-დან, {price}.',
+    flatsInDistrict: 'ბინები რაიონში {district}',
+    heading: 'იყიდება {kind} {place}თბილისში',
+    kind: '{rooms}-ოთახიანი ბინა',
+    kindStudio: 'სტუდიო ტიპის ბინა',
+    rating: 'რემონტის შეფასება {rating}/6 ფოტოების მიხედვით.',
+    title: '{heading}, {square}, {price}',
+  },
   ru: {
     allCity: 'Все квартиры в Тбилиси',
     breadcrumbCity: 'Квартиры в Тбилиси',

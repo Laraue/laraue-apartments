@@ -22,7 +22,7 @@ export interface PageSeo {
   title: string
 }
 
-const ogLocales: Record<Locale, string> = { en: 'en_US', ru: 'ru_RU' }
+const ogLocales: Record<Locale, string> = { en: 'en_US', ka: 'ka_GE', ru: 'ru_RU' }
 
 export interface PageHead {
   // The page in each language, for hreflang; `x-default` is the English one.

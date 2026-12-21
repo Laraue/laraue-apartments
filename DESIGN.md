@@ -97,15 +97,16 @@ px between rows, 12 px between cards, 14 px of card padding.
   be. The low edge is the backend's `SuspiciousDiscount` (the ranking leaves such a flat out too).
   The flat page's search-engine text does not repeat "100% cheaper".
 - **Header** (`SiteHeader.vue`): the 32 px logo alone, a link to the list with an accessible name
-  "Laraue Apartments"; the language switch on the right.
+  "Laraue Apartments"; the language switch on the right (EN, RU, KA).
 - **Description** (`DescriptionText.vue`): one paragraph, 13 px `--text-dim`, clamped to 3 lines on
   a card. Below it, in `--accent` 12.5 px with no underline until hover: "Show more" / "Show less"
   (a button with `aria-expanded`, shown only when the text is longer than 3 lines, which is known in
   the browser after layout) and "Translate". "Translate" is a link, shown only when the text is in
   another language than the page, that opens Google's translation of the flat's page in a new tab.
-  The text carries `lang` (`ka`, `ru` or `en`) from the script of its letters. The page of the flat
-  shows the whole text with no clamp and no "Show more". Chrome's on-device translator is not used:
-  it cannot translate Georgian, the language of two thirds of the texts.
+  On the Georgian pages it is hidden for Georgian texts (the text is already in the page's
+  language). The text carries `lang` (`ka`, `ru` or `en`) from the script of its letters. The page
+  of the flat shows the whole text with no clamp and no "Show more". Chrome's on-device translator
+  is not used: it cannot translate Georgian, the language of two thirds of the texts.
 - **Dates** (`card-dates` in the card footer): one short text instead of two full dates, relative to
   the moment the card is shown: "Updated 3 days ago", "yesterday", "today"; days up to 30, then
   months, then years, worded by `Intl.RelativeTimeFormat`. A flat published 30 or more days before

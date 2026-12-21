@@ -12,16 +12,25 @@ const daysInMonth = 30
 const daysInYear = 365
 
 // The language of the numbers and dates, as the browser's `Intl` names it.
-const intlLocales: Record<Locale, string> = { en: 'en-US', ru: 'ru-RU' }
+const intlLocales: Record<Locale, string> = { en: 'en-US', ka: 'ka-GE', ru: 'ru-RU' }
+
+// The square metre, as each language writes it.
+export const squareUnits: Record<Locale, string> = { en: 'm²', ka: 'მ²', ru: 'м²' }
 
 // "3 days ago", "yesterday", "today": the words of each language come from the browser.
 const relativeFormatters = {
   en: new Intl.RelativeTimeFormat(intlLocales.en, { numeric: 'auto' }),
+  ka: new Intl.RelativeTimeFormat(intlLocales.ka, { numeric: 'auto' }),
   ru: new Intl.RelativeTimeFormat(intlLocales.ru, { numeric: 'auto' }),
 }
 
 const moneyFormatters = {
   en: new Intl.NumberFormat(intlLocales.en, {
+    currency: 'USD',
+    maximumFractionDigits: 0,
+    style: 'currency',
+  }),
+  ka: new Intl.NumberFormat(intlLocales.ka, {
     currency: 'USD',
     maximumFractionDigits: 0,
     style: 'currency',
@@ -35,6 +44,7 @@ const moneyFormatters = {
 
 const numberFormatters = {
   en: new Intl.NumberFormat(intlLocales.en, { maximumFractionDigits: 1 }),
+  ka: new Intl.NumberFormat(intlLocales.ka, { maximumFractionDigits: 1 }),
   ru: new Intl.NumberFormat(intlLocales.ru, { maximumFractionDigits: 1 }),
 }
 
@@ -61,6 +71,29 @@ export const advertisementMessages = {
     updatedOn: 'Updated {date}',
     valueBadge: 'Top {percent}%',
     valueTop: 'Top {percent}% of {flats} in {area}',
+  },
+  ka: {
+    comparedAbove: '{percent}%-ით ძვირია, ვიდრე {flats} რაიონში {area}',
+    comparedBelow: '{percent}%-ით იაფია, ვიდრე {flats} რაიონში {area}',
+    comparedSame: 'ფასი იგივეა, რაც {flats} რაიონში {area}',
+    confidenceHigh: 'ჩანს სამზარეულო და სააბაზანო',
+    confidenceLow: 'სამზარეულოსა და სააბაზანოს ფოტო არ არის',
+    confidenceMedium: 'სამზარეულო ან სააბაზანო არ ჩანს',
+    flat: 'ბინა',
+    flatRooms: '{rooms}-ოთახიანი ბინა',
+    listedAgo: 'განთავსდა {when}',
+    priceCheckHigh:
+      'ფასი {percent}%-ით მაღალია, ვიდრე {flats} რაიონში {area}. ეს ძალიან დიდი სხვაობაა, რომ რეალური იყოს: შესაძლოა შეცდომაა ან ფასი სხვა რამეზეა მითითებული. შეამოწმეთ განცხადება.',
+    priceCheckLow:
+      'ფასი {percent}%-ით დაბალია, ვიდრე {flats} რაიონში {area}. ეს ფასდაკლებისთვის ძალიან ბევრია: შესაძლოა ეს ქირაა, ფასი კვადრატულ მეტრზეა ან შეცდომაა. შეამოწმეთ განცხადება.',
+    publishedOn: 'გამოქვეყნდა {date}',
+    rankedFlats: 'შეფასებული ბინა|შეფასებული ბინა',
+    similarFlats: 'მსგავსი ბინა|მსგავსი ბინა',
+    updatedAgo: 'განახლდა {when}',
+    updatedAgoAfterListed: 'განახლდა {when}',
+    updatedOn: 'განახლდა {date}',
+    valueBadge: 'ტოპ {percent}%',
+    valueTop: 'ტოპ {percent}% — {flats} რაიონში {area}',
   },
   ru: {
     comparedAbove: 'На {percent}% дороже {flats} района {area}',
@@ -269,8 +302,7 @@ export function getTitle(item: Advertisement, locale: Locale): string {
   const { t } = createTranslator(advertisementMessages, locale)
   const rooms = item.roomsCount > 0 ? t('flatRooms', { rooms: item.roomsCount }) : t('flat')
   const place = item.subdistrict ?? item.district
-  const unit = locale === 'ru' ? 'м²' : 'm²'
-  return `${rooms}, ${formatNumber(item.square, locale)} ${unit}${place ? `, ${place}` : ''}`
+  return `${rooms}, ${formatNumber(item.square, locale)} ${squareUnits[locale]}${place ? `, ${place}` : ''}`
 }
 
 export function isNew(item: Advertisement, now: number): boolean {
@@ -290,23 +322,23 @@ export function getAddressString(item: Advertisement): string {
 // in the language of the page; a word that is not here is shown as it came. Capital letters do not
 // matter ("White Frame", "White frame").
 const sellerWords: Record<string, Record<Locale, string>> = {
-  'Black frame': { en: 'Black frame', ru: 'Черный каркас' },
-  'Green frame': { en: 'Green frame', ru: 'Зеленый каркас' },
-  'New building': { en: 'New building', ru: 'Новостройка' },
-  'Newly renovated': { en: 'Newly renovated', ru: 'Новый ремонт' },
-  'Not renovated': { en: 'Not renovated', ru: 'Без ремонта' },
-  'Old built': { en: 'Old building', ru: 'Старый фонд' },
-  'Old renovated': { en: 'Old renovation', ru: 'Старый ремонт' },
-  Renovated: { en: 'Renovated', ru: 'С ремонтом' },
-  'Under construction': { en: 'Under construction', ru: 'Строится' },
-  'Under renovation': { en: 'Under renovation', ru: 'На ремонте' },
-  'White frame': { en: 'White frame', ru: 'Белый каркас' },
-  'Белый каркас': { en: 'White frame', ru: 'Белый каркас' },
-  'Зеленый каркас': { en: 'Green frame', ru: 'Зеленый каркас' },
-  Новостройка: { en: 'New building', ru: 'Новостройка' },
-  'Новый ремонт': { en: 'New renovation', ru: 'Новый ремонт' },
-  'Старый фонд': { en: 'Old building', ru: 'Старый фонд' },
-  'Черный каркас': { en: 'Black frame', ru: 'Черный каркас' },
+  'Black frame': { en: 'Black frame', ka: 'შავი კარკასი', ru: 'Черный каркас' },
+  'Green frame': { en: 'Green frame', ka: 'მწვანე კარკასი', ru: 'Зеленый каркас' },
+  'New building': { en: 'New building', ka: 'ახალი აშენებული', ru: 'Новостройка' },
+  'Newly renovated': { en: 'Newly renovated', ka: 'ახალი რემონტი', ru: 'Новый ремонт' },
+  'Not renovated': { en: 'Not renovated', ka: 'რემონტის გარეშე', ru: 'Без ремонта' },
+  'Old built': { en: 'Old building', ka: 'ძველი აშენებული', ru: 'Старый фонд' },
+  'Old renovated': { en: 'Old renovation', ka: 'ძველი რემონტი', ru: 'Старый ремонт' },
+  Renovated: { en: 'Renovated', ka: 'გარემონტებული', ru: 'С ремонтом' },
+  'Under construction': { en: 'Under construction', ka: 'მშენებარე', ru: 'Строится' },
+  'Under renovation': { en: 'Under renovation', ka: 'რემონტის პროცესში', ru: 'На ремонте' },
+  'White frame': { en: 'White frame', ka: 'თეთრი კარკასი', ru: 'Белый каркас' },
+  'Белый каркас': { en: 'White frame', ka: 'თეთრი კარკასი', ru: 'Белый каркас' },
+  'Зеленый каркас': { en: 'Green frame', ka: 'მწვანე კარკასი', ru: 'Зеленый каркас' },
+  Новостройка: { en: 'New building', ka: 'ახალი აშენებული', ru: 'Новостройка' },
+  'Новый ремонт': { en: 'New renovation', ka: 'ახალი რემონტი', ru: 'Новый ремонт' },
+  'Старый фонд': { en: 'Old building', ka: 'ძველი აშენებული', ru: 'Старый фонд' },
+  'Черный каркас': { en: 'Black frame', ka: 'შავი კარკასი', ru: 'Черный каркас' },
 }
 
 const sellerWordsByName = new Map(

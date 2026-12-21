@@ -18,6 +18,7 @@ import GradeHelp from './GradeHelp.vue'
 
 const { t } = useI18n({
   en: { summary: 'How is the renovation grade set?' },
+  ka: { summary: 'როგორ დგინდება რემონტის შეფასება?' },
   ru: { summary: 'Как ставится оценка ремонта?' },
 })
 </script>

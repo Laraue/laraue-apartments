@@ -16,6 +16,12 @@ const { t } = useI18n({
       'Laraue Apartments lists flats for sale in Tbilisi and ranks them by the finish seen on their photos. The grade is set automatically by an image model, so treat it as a guide, not an inspection.',
     sources: 'Listings come from ss.ge and tbilisi-rent.ge; each card links to the original.',
   },
+  ka: {
+    about:
+      'Laraue Apartments აჩვენებს თბილისში გასაყიდ ბინებს და ალაგებს მათ ფოტოებზე ხილული რემონტის ხარისხის მიხედვით. შეფასებას ავტომატურად აყენებს გამოსახულების მოდელი, ამიტომ ის ორიენტირად მიიჩნიეთ და არა დათვალიერების შედეგად.',
+    sources:
+      'განცხადებები მოდის ss.ge-დან და tbilisi-rent.ge-დან; თითოეული ბარათი ორიგინალზე მიუთითებს.',
+  },
   ru: {
     about:
       'Laraue Apartments показывает квартиры на продажу в Тбилиси и сортирует их по качеству ремонта на фото. Оценку ставит модель распознавания изображений автоматически, поэтому это ориентир, а не осмотр.',

@@ -89,26 +89,28 @@ describe('renderUrlSet', () => {
     )
   })
 
-  it('lists each page in both languages, each with links to the whole group', () => {
+  it('lists each page in every language, each with links to the whole group', () => {
     const xml = renderUrlSet('https://a.test', [{ path: '/tbilisi/vake' }])
     const group = [
       '<xhtml:link rel="alternate" hreflang="en" href="https://a.test/tbilisi/vake"/>',
       '<xhtml:link rel="alternate" hreflang="ru" href="https://a.test/ru/tbilisi/vake"/>',
+      '<xhtml:link rel="alternate" hreflang="ka" href="https://a.test/ka/tbilisi/vake"/>',
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://a.test/tbilisi/vake"/>',
     ].join('')
 
     expect(xml).toContain(`<url><loc>https://a.test/tbilisi/vake</loc>${group}</url>`)
     expect(xml).toContain(`<url><loc>https://a.test/ru/tbilisi/vake</loc>${group}</url>`)
+    expect(xml).toContain(`<url><loc>https://a.test/ka/tbilisi/vake</loc>${group}</url>`)
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
-    expect(xml.match(/<url>/g)).toHaveLength(2)
+    expect(xml.match(/<url>/g)).toHaveLength(3)
   })
 
-  it('keeps the date of the change on both languages', () => {
+  it('keeps the date of the change on every language', () => {
     const xml = renderUrlSet('https://a.test', [
       { lastModified: '2026-12-10T08:30:00Z', path: '/flat/1-studio-30m2' },
     ])
 
-    expect(xml.match(/<lastmod>2026-12-10T08:30:00.000Z<\/lastmod>/g)).toHaveLength(2)
+    expect(xml.match(/<lastmod>2026-12-10T08:30:00.000Z<\/lastmod>/g)).toHaveLength(3)
   })
 
   it('escapes what XML does not allow', () => {

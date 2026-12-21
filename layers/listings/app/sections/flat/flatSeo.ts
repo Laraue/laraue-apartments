@@ -18,6 +18,7 @@ import {
   getPriceCheck,
   getPriceComparison,
   getTitle,
+  squareUnits,
 } from '../../shared/advertisementFormat'
 import { flatMessages } from './flatSeo.i18n'
 
@@ -36,7 +37,7 @@ export function buildFlatHeading(flat: Advertisement, locale: Locale): string {
 export function buildFlatSeo(flat: Advertisement, locale: Locale): PageSeo {
   const { t } = createTranslator(flatMessages, locale)
   const heading = buildFlatHeading(flat, locale)
-  const square = `${formatNumber(flat.square, locale)} ${locale === 'ru' ? 'м²' : 'm²'}`
+  const square = `${formatNumber(flat.square, locale)} ${squareUnits[locale]}`
   const price = formatMoney(flat.totalPrice, locale)
   const parts = [
     t('description', {
