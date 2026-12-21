@@ -63,9 +63,9 @@ export const advertisementMessages = {
     valueTop: 'Top {percent}% of {flats} in {area}',
   },
   ru: {
-    comparedAbove: 'На {percent}% дороже {flats} в {area}',
-    comparedBelow: 'На {percent}% дешевле {flats} в {area}',
-    comparedSame: 'Цена как у {flats} в {area}',
+    comparedAbove: 'На {percent}% дороже {flats} района {area}',
+    comparedBelow: 'На {percent}% дешевле {flats} района {area}',
+    comparedSame: 'Цена на уровне {flats} района {area}',
     confidenceHigh: 'видны кухня и ванная',
     confidenceLow: 'нет фото кухни и ванной',
     confidenceMedium: 'кухня или ванная не видны',
@@ -83,7 +83,7 @@ export const advertisementMessages = {
     updatedAgoAfterListed: 'обновлено {when}',
     updatedOn: 'Обновлено {date}',
     valueBadge: 'Топ {percent}%',
-    valueTop: 'Топ {percent}% из {flats} в {area}',
+    valueTop: 'Топ {percent}% среди {flats} района {area}',
   },
 }
 

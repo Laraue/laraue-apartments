@@ -20,7 +20,7 @@ export const photoKindMessages = {
     irrelevant: 'Другое',
     kitchen: 'Кухня',
     room: 'Комната',
-    view: 'Вид',
+    view: 'Вид из окна',
   },
 }
 
