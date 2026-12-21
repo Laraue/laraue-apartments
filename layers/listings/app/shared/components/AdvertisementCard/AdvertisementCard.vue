@@ -39,12 +39,6 @@
             <span class="grade-max">/{{ maxRenovationRating }}</span>
           </span>
         </div>
-        <div
-          v-else
-          class="grade grade-none">
-          <span class="grade-label">{{ t('renovation') }}</span>
-          <span class="grade-none-text">{{ t('notGraded') }}</span>
-        </div>
       </div>
 
       <h2
@@ -62,8 +56,7 @@
 
       <p
         v-if="verdict"
-        class="market"
-        :class="`market-${verdict}`">
+        class="market">
         {{ getPriceComparison(advertisement, locale) }}
         <InfoHint :label="t('more')">{{ t('marketHint') }}</InfoHint>
       </p>
@@ -330,9 +323,9 @@ const confidenceNote = computed(() =>
 .grade-low {
   --grade-colour: var(--grade-low);
 }
-.grade-none {
-  background: var(--pill-bg);
-  color: var(--text-dim);
+.grade :deep(.ai-mark) {
+  background: color-mix(in srgb, var(--grade-colour) 14%, #fff);
+  color: var(--grade-colour);
 }
 .grade-label {
   font-size: 11px;
@@ -350,10 +343,6 @@ const confidenceNote = computed(() =>
   font-weight: 500;
   opacity: 0.8;
 }
-.grade-none-text {
-  font-size: 13px;
-  font-weight: 600;
-}
 
 .card-title {
   font-size: 16px;
@@ -361,18 +350,20 @@ const confidenceNote = computed(() =>
   line-height: 1.3;
 }
 .card-title a {
-  color: var(--text);
-  text-decoration: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .card-title a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .value-rank {
   align-items: center;
-  background: var(--accent-soft);
+  background: var(--pill-bg);
   border-radius: 8px;
-  color: var(--accent);
+  color: var(--text);
   display: flex;
   font-size: 13px;
   font-weight: 600;
@@ -383,25 +374,15 @@ const confidenceNote = computed(() =>
 
 .market {
   align-items: center;
+  background: var(--pill-bg);
   border-radius: 8px;
+  color: var(--text);
   display: flex;
   font-size: 13px;
   font-weight: 600;
   gap: 8px;
   justify-content: space-between;
   padding: 6px 10px;
-}
-.market-below {
-  background: color-mix(in srgb, var(--good) 12%, #fff);
-  color: var(--good);
-}
-.market-above {
-  background: color-mix(in srgb, var(--bad) 10%, #fff);
-  color: var(--bad);
-}
-.market-same {
-  background: var(--pill-bg);
-  color: var(--text-dim);
 }
 
 .card-address,

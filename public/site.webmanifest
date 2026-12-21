@@ -1,0 +1,16 @@
+{
+  "name": "Laraue Apartments",
+  "short_name": "Apartments",
+  "icons": [
+    {
+      "src": "/apartments-android-chrome-black-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apartments-android-chrome-black-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

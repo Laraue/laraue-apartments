@@ -69,10 +69,10 @@ px between rows, 12 px between cards, 14 px of card padding.
   among the ranked flats of its area for the renovation grade and the price together, e.g. "Top 4%
   of 25 ranked flats in Saburtalo". The count is a noun phrase, not a number in brackets: the market
   chip counts other flats (those of a similar size), and two bare numbers looked like one count that
-  disagreed with itself. `--accent-soft` background and `--accent` text, 13 px semibold like the
-  market chip. Shown only for the better half: "Top 80%" says nothing good. A flat with a risk tag,
-  no grade or too few similar flats is not ranked and shows nothing. "Best value" is the first and
-  the default sort order.
+  disagreed with itself. A neutral `--pill-bg` chip with `--text`, 13 px semibold like the market
+  chip. Shown only for the better half: "Top 80%" says nothing good. A flat with a risk tag, no
+  grade or too few similar flats is not ranked and shows nothing. "Best value" is the first and the
+  default sort order.
 - **Description** (`DescriptionText.vue`): one paragraph, 13 px `--text-dim`, clamped to 3 lines on
   a card. Below it, in `--accent` 12.5 px with no underline until hover: "Show more" / "Show less"
   (a button with `aria-expanded`, shown only when the text is longer than 3 lines, which is known in
@@ -92,11 +92,11 @@ px between rows, 12 px between cards, 14 px of card padding.
   separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others
   (urgent sale, from the owner, furnished) use `--pill-bg` and `--text-dim`. Risky first. A flat
   that was not analyzed shows none, so no badge never says "no risks".
-- **AI mark** (`AiMark.vue`): a 10 px chip, "AI" ("ИИ"), `--accent-soft` background and `--accent`
-  text, 4 px radius, with the tooltip "Found by a model. It can be wrong." It marks every fact a
-  model found: the renovation grade tile, the first item of the tag badges, and the title of the
-  "Found by AI" filter group. One mark with one meaning; the seller's own data (price, area, floor)
-  has none.
+- **AI mark** (`AiMark.vue`): a 10 px chip, "AI" ("ИИ"), neutral `--pill-bg` background and
+  `--text-dim` text (on the grade tile it takes the tile's own tint), 4 px radius, with the tooltip
+  "Found by a model. It can be wrong." It marks every fact a model found: the renovation grade tile,
+  the first item of the tag badges, and the title of the "Found by AI" filter group. One mark with
+  one meaning; the seller's own data (price, area, floor) has none.
 - **"Found by AI" filter group** (`ai-group` in `FilterBar.vue`, first in the filter panel): an
   `--accent-soft` block with the AI mark, the title, one sentence saying the models can be wrong,
   then the renovation grade choices (with the grade help) and, under "From the description", the tag
