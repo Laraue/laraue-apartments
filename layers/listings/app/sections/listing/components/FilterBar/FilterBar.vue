@@ -8,11 +8,16 @@
         class="ai-title">
         <AiMark />
         {{ t('aiTitle') }}
+        <InfoHint :label="t('more')">{{ t('aiHint') }}</InfoHint>
       </h3>
-      <p class="hint">{{ t('aiHint') }}</p>
 
       <fieldset class="field">
-        <legend class="label">{{ t('renovationRating') }}</legend>
+        <legend class="label">
+          {{ t('renovationRating') }}
+          <InfoHint :label="t('more')">
+            <GradeHelp />
+          </InfoHint>
+        </legend>
         <div class="choices">
           <button
             v-for="option in ratingOptions"
@@ -24,11 +29,13 @@
             {{ t(option.key) }}
           </button>
         </div>
-        <GradeInfo class="grade-info" />
       </fieldset>
 
       <fieldset class="field">
-        <legend class="label">{{ t('descriptionLegend') }}</legend>
+        <legend class="label">
+          {{ t('descriptionLegend') }}
+          <InfoHint :label="t('more')">{{ t('trustedHint') }}</InfoHint>
+        </legend>
         <div class="choices">
           <button
             v-for="name in filterableTags"
@@ -47,7 +54,6 @@
             {{ t('trusted') }}
           </button>
         </div>
-        <p class="hint">{{ t('trustedHint') }}</p>
       </fieldset>
     </section>
 
@@ -162,11 +168,12 @@
 import { computed } from 'vue'
 
 import { useI18n } from '#layers/core/app/i18n/useI18n'
+import InfoHint from '#layers/core/app/ui/components/InfoHint.vue'
 
 import { districtLabel } from '../../../../../shared/urls'
 import { filterableTags, getTagLabel } from '../../../../shared/advertisementTags'
 import AiMark from '../../../../shared/components/AiMark/AiMark.vue'
-import GradeInfo from '../../../../shared/components/GradeInfo/GradeInfo.vue'
+import GradeHelp from '../../../../shared/components/GradeInfo/GradeHelp.vue'
 import { groupDistricts } from '../../groupDistricts'
 import type { Area, ListingFilter, MetroStationOption } from '../../ListingPage.deps'
 import { filterMessages } from './FilterBar.i18n'
@@ -231,10 +238,15 @@ function toggleRoomsCount(roomsCount: number) {
 }
 
 .label {
+  align-items: center;
   color: var(--text-dim);
+  display: flex;
   font-size: 12px;
   font-weight: 600;
+  gap: 6px;
   letter-spacing: 0.04em;
+  line-height: 16px;
+  margin-bottom: 8px;
   padding: 0;
   text-transform: uppercase;
 }
@@ -303,14 +315,6 @@ select.control {
   display: flex;
   font-size: 15px;
   gap: 8px;
-}
-.grade-info {
-  margin-top: 2px;
-}
-
-.hint {
-  color: var(--text-muted);
-  font-size: 12.5px;
-  line-height: 1.4;
+  margin-bottom: 6px;
 }
 </style>

@@ -7,21 +7,23 @@
       class="analysis-title">
       <AiMark />
       {{ t('title') }}
+      <InfoHint :label="t('more')">
+        <ul class="steps">
+          <li>
+            <strong>{{ t('photosTitle') }}</strong>
+            {{ t('photosText') }}
+          </li>
+          <li>
+            <strong>{{ t('descriptionsTitle') }}</strong>
+            {{ t('descriptionsText') }}
+          </li>
+          <li>
+            <strong>{{ t('priceTitle') }}</strong>
+            {{ t('priceText') }}
+          </li>
+        </ul>
+      </InfoHint>
     </h2>
-    <ul class="steps">
-      <li>
-        <strong>{{ t('photosTitle') }}</strong>
-        {{ t('photosText') }}
-      </li>
-      <li>
-        <strong>{{ t('descriptionsTitle') }}</strong>
-        {{ t('descriptionsText') }}
-      </li>
-      <li>
-        <strong>{{ t('priceTitle') }}</strong>
-        {{ t('priceText') }}
-      </li>
-    </ul>
     <dl class="numbers">
       <div>
         <dt>{{ t('flats') }}</dt>
@@ -41,6 +43,7 @@
 
 <script setup lang="ts">
 import { useI18n } from '#layers/core/app/i18n/useI18n'
+import InfoHint from '#layers/core/app/ui/components/InfoHint.vue'
 
 import { formatNumber } from '../../../../shared/advertisementFormat'
 import AiMark from '../../../../shared/components/AiMark/AiMark.vue'
@@ -59,6 +62,7 @@ const { locale, t } = useI18n({
       'Another model reads the text and finds installments, tenants, extra costs and more.',
     descriptionsTitle: 'Descriptions.',
     flats: 'Flats',
+    more: 'More information',
     photos: 'Photos looked at',
     photosText: 'A model looks at each photo and grades the finish of every room.',
     photosTitle: 'Photos.',
@@ -73,6 +77,7 @@ const { locale, t } = useI18n({
       'Другая модель читает текст и находит рассрочку, арендаторов, доплаты и другое.',
     descriptionsTitle: 'Описания.',
     flats: 'Квартир',
+    more: 'Подробнее',
     photos: 'Просмотрено фото',
     photosText: 'Модель смотрит каждое фото и оценивает ремонт в каждой комнате.',
     photosTitle: 'Фото.',
@@ -102,15 +107,9 @@ const { locale, t } = useI18n({
 }
 
 .steps {
-  color: var(--text-dim);
   display: grid;
-  font-size: 13.5px;
   gap: 6px;
-  line-height: 1.45;
   list-style: none;
-}
-.steps strong {
-  color: var(--text);
 }
 
 .numbers {

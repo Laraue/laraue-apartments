@@ -7,10 +7,13 @@
       class="breakdown-title">
       <AiMark />
       {{ t('title') }}
+      <InfoHint :label="t('more')">
+        <span>
+          {{ t('looked', { analyzed: tp('photo', breakdown.analyzed), graded: breakdown.graded }) }}
+        </span>
+        <GradeHelp />
+      </InfoHint>
     </h2>
-    <p class="breakdown-intro">
-      {{ t('looked', { analyzed: tp('photo', breakdown.analyzed), graded: breakdown.graded }) }}
-    </p>
 
     <ul class="rows">
       <li
@@ -30,7 +33,7 @@
           </span>
           <span class="row-grade">{{ formatNumber(row.average, locale) }}</span>
           <span class="row-note">
-            {{ tp('photo', row.photos) }}, {{ t(`weight${weightKey(row.weight)}`) }}
+            {{ tp('photo', row.photos) }} · {{ t(`weight${weightKey(row.weight)}`) }}
           </span>
         </template>
         <span
@@ -42,8 +45,6 @@
     </ul>
 
     <p class="breakdown-sure">{{ sureText }}</p>
-
-    <GradeInfo class="breakdown-help" />
   </section>
 </template>
 
@@ -51,6 +52,7 @@
 import { computed } from 'vue'
 
 import { useI18n } from '#layers/core/app/i18n/useI18n'
+import InfoHint from '#layers/core/app/ui/components/InfoHint.vue'
 
 import type { Advertisement } from '../../advertisement'
 import { RatingConfidence } from '../../advertisement'
@@ -58,7 +60,7 @@ import { formatNumber, getGradeLevel, maxRenovationRating } from '../../advertis
 import type { GradeBreakdown } from '../../gradeBreakdown'
 import { getPhotoKindLabel } from '../../photoKinds'
 import AiMark from '../AiMark/AiMark.vue'
-import GradeInfo from '../GradeInfo/GradeInfo.vue'
+import GradeHelp from '../GradeInfo/GradeHelp.vue'
 
 // How the grade of one flat was reached: what the photo model saw, the mean grade of each kind of
 // room and how much it counts, and how sure the grade is. The flat page only: the list does not
@@ -77,14 +79,15 @@ const { locale, t, tp } = useI18n({
       'The description says the flat is not built yet, so the photos may be renderings and the grade is uncertain.',
     medium: 'Only the kitchen or only the bathroom was seen, so the grade is less certain.',
     missing: 'not in the photos',
+    more: 'More information',
     none: 'No photo of a room could be graded, so the flat has no grade.',
     noneUnfinished:
       'The seller lists the flat as unfinished (a frame, under renovation or under construction). Such photos are often renderings, so the flat gets no grade.',
     photo: 'photo|photos',
     title: 'How the grade was made',
-    weightDouble: 'counts double',
-    weightHalf: 'counts half',
-    weightOnce: 'counts once',
+    weightDouble: '×2',
+    weightHalf: '×½',
+    weightOnce: '×1',
   },
   ru: {
     high: 'Видны и кухня, и ванная, поэтому оценка надёжна.',
@@ -94,14 +97,15 @@ const { locale, t, tp } = useI18n({
       'В описании сказано, что квартира ещё не достроена: фото могут быть визуализациями, оценка неточна.',
     medium: 'Видна только кухня или только ванная, поэтому оценка менее надёжна.',
     missing: 'нет на фото',
+    more: 'Подробнее',
     none: 'Ни одно фото комнаты не удалось оценить, поэтому у квартиры нет оценки.',
     noneUnfinished:
       'Продавец указал, что квартира не закончена (каркас, ремонт или стройка). Такие фото часто оказываются визуализациями, поэтому оценка не ставится.',
     photo: 'фото',
     title: 'Как получена оценка',
-    weightDouble: 'считается дважды',
-    weightHalf: 'считается вполовину',
-    weightOnce: 'считается один раз',
+    weightDouble: '×2',
+    weightHalf: '×½',
+    weightOnce: '×1',
   },
 })
 
@@ -144,15 +148,11 @@ const sureText = computed(() => {
   gap: 8px;
 }
 
-.breakdown-intro,
-.breakdown-sure {
-  color: var(--text-dim);
-  font-size: 13px;
-  line-height: 1.45;
-}
 .breakdown-sure {
   color: var(--text);
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.45;
 }
 
 .rows {
