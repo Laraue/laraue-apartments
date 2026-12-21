@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getRiskNotes, getTagBadges } from './advertisementTags'
+import { getRiskNotes, getTagBadges, getTagNote } from './advertisementTags'
 
 describe('getTagBadges', () => {
   it('shows nothing until the description was analyzed', () => {
@@ -68,7 +68,7 @@ describe('getRiskNotes', () => {
     )
 
     expect(notes).toEqual([
-      'The description says the flat is not built yet. The photos may be renderings, so the grade is marked uncertain.',
+      'Not built yet: the photos may be renderings, so the grade is marked uncertain.',
       'Rented out: the flat has tenants.',
     ])
   })
@@ -77,5 +77,16 @@ describe('getRiskNotes', () => {
     expect(getRiskNotes({ isTextAnalyzed: true, tags: ['installment_plan'] }, 'ru')).toEqual([
       'Рассрочка: цену выплачивают частями.',
     ])
+  })
+})
+
+describe('getTagNote', () => {
+  it('says something for every tag, risky or not', () => {
+    expect(getTagNote('installment_plan', 'en')).toBe(
+      'Installment plan: the price is paid in parts.',
+    )
+    expect(getTagNote('rented_out', 'ru')).toContain('арендатор')
+    expect(getTagNote('owner_direct', 'en')).toContain('no agent')
+    expect(getTagNote('furniture_included', 'ru')).toContain('мебель')
   })
 })

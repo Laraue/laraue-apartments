@@ -65,18 +65,37 @@ px between rows, 12 px between cards, 14 px of card padding.
   `--border-hover` on hover. Parts, top to bottom: image slider (200 px high) with badges, body
   (price, title link, address, metro, stats, value badges, seller condition, renovation rating with
   its bar, description), footer with the dates.
-- **Value badges** (`value-badges` in the card, under the title): two short pills, "Top 4%" (where
-  the flat stands among the ranked flats of its area for the renovation grade and the price
-  together) and "−38%" / "+12%" (the price against similar flats). Each is a `--pill-bg` pill with
-  13 px bold `--text` and an `InfoHint` whose card has the full sentence ("Top 4% of 25 ranked flats
-  in Saburtalo", "38% below 15 similar flats in Saburtalo") and what it is counted on. The count is
-  a noun phrase, not a number in brackets: the price comparison counts other flats (those of a
-  similar size), and two bare numbers looked like one count that disagreed with itself. No colour:
-  the sign and the words say it. "Top" is shown only for the better half ("Top 80%" says nothing
-  good); a flat with a risk tag, no grade or too few similar flats is not ranked and has no pill; a
-  price equal to the similar flats' has none either. "Best value" is the first and the default sort
-  order. The full sentences are still used on the flat page's search-engine text
-  (`getPriceComparison`).
+- **Grade tile** (`grade` in the card, beside the price): the renovation grade as a large number on
+  a tint of its colour. The paint-roller icon, in one row before the number, is itself the button of
+  an `InfoHint` (no words and no "i": they took room the price chip needs); the hint has the title
+  "Renovation", the AI mark with the sentence that a model sets the grade from the photos, and the
+  confidence note. The button's accessible name is "Renovation".
+- **Metro row** (`metro-row`, under the address): a subway-train icon (it replaced a plain dot; in
+  the colour of the station's line when the data has one, else the row's grey), the station and the
+  minutes on foot or by car.
+- **Price chip** (`price-chip`, the first chip of the stats row, before area, rooms and floor):
+  "−7%" / "+12%", the price against similar flats. A trend arrow (down when the flat asks less, up
+  when more) is the button of its `InfoHint` (no "i"); the sentence is in the hint. Green
+  (`--grade-high` on a 10% mix) below, red (`--grade-low`) above. A price too far from similar flats
+  gets "Check the price" in the value badges instead.
+- **Value badges** (`value-badges` in the card, under the title): the "Top 4%" chip (where the flat
+  stands among the ranked flats of its area for the renovation grade and the price together) and,
+  for a price too far from similar flats, "Check the price". It is a chip like the area, rooms and
+  floor chips (`--pill-bg`, 8 px radius, 5 px 10 px padding) with 13 px semibold `--text` and an
+  `InfoHint` whose card has the full sentence ("Top 4% of 25 ranked flats in Saburtalo", "38% below
+  15 similar flats in Saburtalo") and what it is counted on. The count is a noun phrase, not a
+  number in brackets: the price comparison counts other flats (those of a similar size), and two
+  bare numbers looked like one count that disagreed with itself. "Top" is shown only for the better
+  half ("Top 80%" says nothing good); a flat with a risk tag, no grade or too few similar flats is
+  not ranked and has no pill; a price equal to the similar flats' has none either. "Best value" is
+  the first and the default sort order. The full sentences are still used on the flat page's
+  search-engine text (`getPriceComparison`).
+- **Price check** (`value-badge-check`, replaces the "−38%" pill): a price at or below half of, or
+  at least twice, the price of similar flats is not a discount or a premium but most likely a
+  mistake (a rent, a price per m², a missing digit). The pill is amber like the risky tags, with the
+  warning icon and "Check the price"; its hint says how far it is (capped at 99%) and what it may
+  be. The low edge is the backend's `SuspiciousDiscount` (the ranking leaves such a flat out too).
+  The flat page's search-engine text does not repeat "100% cheaper".
 - **Header** (`SiteHeader.vue`): the 32 px logo alone, a link to the list with an accessible name
   "Laraue Apartments"; the language switch on the right.
 - **Description** (`DescriptionText.vue`): one paragraph, 13 px `--text-dim`, clamped to 3 lines on
@@ -93,16 +112,23 @@ px between rows, 12 px between cards, 14 px of card padding.
   its last update (it has been for sale long) says so first: "Listed 2 months ago · updated 3 days
   ago". The exact dates are in the tooltip (`title`) and in `<time datetime>`; a phone has no
   tooltip.
-- **Tag badges** (`card-tags` in the card): what the description says, found by a model, for a flat
-  whose description was analyzed. Risky tags (not built yet, installment plan, extras priced
-  separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others
-  (urgent sale, from the owner, furnished) use `--pill-bg` and `--text-dim`. Risky first. A flat
-  that was not analyzed shows none, so no badge never says "no risks".
+- **Tag badges** (`card-tags` in the card, right under the value badges, above the address): what
+  the description says, found by a model, for a flat whose description was analyzed. A pill with a 1
+  px `--border-hover` on `--surface`, 13 px semibold `--text` and a small outline icon in front
+  (sofa: furnished, key: from the owner, clock: urgent sale). Risky tags (hard hat: not built yet,
+  calendar: installment plan, coin with plus: extras priced separately, person: rented out) are
+  amber like the middle grade (`--grade-mid` on a 12% mix, 40% border). In the list a tag is only
+  its icon, a 28 px circle (amber for risky, green for the advantages: `--grade-high` on a 10% mix,
+  40% border) that is the button of an `InfoHint` (the `trigger` slot; its label is the tag text);
+  the hint holds the sentence (what a risky tag means, or what the description claims for a neutral
+  one). The flat page keeps the text pills, with the AI mark in front. In the list the AI mark is
+  not in the row (it took room as text); each hint ends with it and "found by a model". Risky first.
+  A flat that was not analyzed shows none, so no badge never says "no risks".
 - **AI mark** (`AiMark.vue`): a 10 px chip, "AI" ("ИИ"), neutral `--pill-bg` background and
-  `--text-dim` text (on the grade tile it takes the tile's own tint), 4 px radius, with the tooltip
-  "Found by a model. It can be wrong." It marks every fact a model found: the renovation grade tile,
-  the first item of the tag badges, and the title of the "Found by AI" filter group. One mark with
-  one meaning; the seller's own data (price, area, floor) has none.
+  `--text-dim` text, 4 px radius, with the tooltip "Found by a model. It can be wrong." It marks
+  every fact a model found: the hint of the renovation grade tile and of each tag in the list (a
+  line at the end of the hint), the tag pills of the flat page, and the title of the "Found by AI"
+  filter group. One mark with one meaning; the seller's own data (price, area, floor) has none.
 - **"Found by AI" filter group** (`ai-group` in `FilterBar.vue`, first in the filter panel): an
   `--accent-soft` block with the AI mark, the title, one sentence saying the models can be wrong,
   then the renovation grade choices (with the grade help) and, under "From the description", the tag
@@ -135,9 +161,10 @@ px between rows, 12 px between cards, 14 px of card padding.
 - **Photo caption** (`img-caption` in `ImageSlider.vue`, set by the card on the flat page only): a
   12 px semibold white text on a 62% black chip, bottom left above the dots, naming what the model
   sees on the photo in front and its grade: "Kitchen · 5", "Floor plan".
-- **Risk note** (`risk-notes` in the card, after the tag badges): one sentence for each risky tag,
-  on a 10% mix of `--grade-mid`, 12.5 px, in plain words (what the buyer should know), because the
-  badge alone says too little. The "not built yet" note says the photos may be renderings.
+- **Risk note** (`risk-notes`, the flat page only, after the tag badges; the list has the hint of
+  each badge instead): one sentence for each risky tag, on a 10% mix of `--grade-mid`, 12.5 px, in
+  plain words (what the buyer should know), because the badge alone says too little. The "not built
+  yet" note says the photos may be renderings.
 - **What the site checks** (`AnalysisStats.vue`, under the list, before "Browse by district"): an
   `--accent-soft` block with the AI mark, three short lines (photos, descriptions, price) and three
   numbers in Spectral 22 px: flats, photos looked at, descriptions read. The numbers come from

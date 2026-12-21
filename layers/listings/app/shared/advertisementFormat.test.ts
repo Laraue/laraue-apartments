@@ -14,6 +14,8 @@ import {
   getPriceDifference,
   getGradeLevel,
   getPriceBadge,
+  getPriceCheck,
+  getPriceCheckNote,
   getPriceVerdict,
   getSellerState,
   getTitle,
@@ -154,6 +156,23 @@ describe('texts', () => {
     expect(getPriceVerdict(advertisement({ totalPrice: 120_000 }))).toBe('above')
     expect(getPriceVerdict(advertisement())).toBe('same')
     expect(getPriceVerdict(advertisement({ predictedMarketPrice: 0 }))).toBeNull()
+  })
+
+  it('flags a price too far from similar flats, and gives it no percent badge', () => {
+    const cheap = advertisement({ totalPrice: 600 })
+    const dear = advertisement({ totalPrice: 250_000 })
+
+    expect(getPriceCheck(cheap)).toBe('low')
+    expect(getPriceCheck(advertisement({ totalPrice: 50_000 }))).toBe('low')
+    expect(getPriceCheck(advertisement({ totalPrice: 50_001 }))).toBeNull()
+    expect(getPriceCheck(dear)).toBe('high')
+    expect(getPriceCheck(advertisement({ totalPrice: 199_999 }))).toBeNull()
+    expect(getPriceCheck(advertisement({ predictedMarketPrice: 0 }))).toBeNull()
+    expect(getPriceBadge(cheap)).toBeNull()
+    expect(getPriceBadge(dear)).toBeNull()
+    expect(getPriceCheckNote(cheap, 'en')).toContain('99% below')
+    expect(getPriceCheckNote(dear, 'ru')).toContain('выше')
+    expect(getPriceCheckNote(advertisement({ totalPrice: 90_000 }), 'en')).toBeNull()
   })
 
   it('shows the price against similar flats as a short badge', () => {

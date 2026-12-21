@@ -10,7 +10,7 @@
       @click="toggle"
       @pointerenter="onPointerEnter"
       @pointerleave="onPointerLeave">
-      <AppIcon name="info" />
+      <slot name="trigger"><AppIcon name="info" /></slot>
     </button>
     <Teleport
       v-if="open"
@@ -35,7 +35,8 @@ import AppIcon from './AppIcon.vue'
 // A small "i" that shows a short explanation in a card next to it. A tap or a click opens and closes
 // it; a mouse over the icon opens it too. A tap outside, Escape, a scroll or a resize close it. The
 // card is drawn in the body at a fixed position, so a block with `overflow: hidden` (a flat card)
-// does not cut it, and its place is kept inside the screen.
+// does not cut it, and its place is kept inside the screen. The slot `trigger` replaces the "i"
+// (a page can draw the button as something else, for example a tag).
 defineProps<{
   // What a screen reader says for the button ("More information"): the page gives it in its language.
   label: string
