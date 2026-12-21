@@ -55,6 +55,7 @@ export const advertisementMessages = {
     updatedAgo: 'Updated {when}',
     updatedAgoAfterListed: 'updated {when}',
     updatedOn: 'Updated {date}',
+    valueBadge: 'Top {percent}%',
     valueTop: 'Top {percent}% of {flats} in {area}',
   },
   ru: {
@@ -73,6 +74,7 @@ export const advertisementMessages = {
     updatedAgo: 'Обновлено {when}',
     updatedAgoAfterListed: 'обновлено {when}',
     updatedOn: 'Обновлено {date}',
+    valueBadge: 'Топ {percent}%',
     valueTop: 'Топ {percent}% из {flats} в {area}',
   },
 }
@@ -159,6 +161,19 @@ export function getPriceVerdict(item: Advertisement): 'above' | 'below' | 'same'
   return difference < 0 ? 'below' : 'above'
 }
 
+// The price against similar flats as a short badge: "−38%" below, "+12%" above; `null` when there
+// is nothing to compare or the price is the same. The sentence is in `getPriceComparison`.
+export function getPriceBadge(item: Advertisement): null | string {
+  if (!item.predictedMarketPrice) {
+    return null
+  }
+  const difference = getPriceDifference(item)
+  if (difference === 0) {
+    return null
+  }
+  return `${difference < 0 ? '−' : '+'}${Math.abs(difference)}%`
+}
+
 export function getPriceComparison(item: Advertisement, locale: Locale): string {
   const { t, tp } = createTranslator(advertisementMessages, locale)
   const difference = getPriceDifference(item)
@@ -199,6 +214,15 @@ export function getValuePosition(item: Advertisement, locale: Locale): null | st
     flats: tp('rankedFlats', item.valuePoolSize ?? 0),
     percent: share,
   })
+}
+
+// The value position as a short badge: "Top 4%". The sentence is in `getValuePosition`.
+export function getValueBadge(item: Advertisement, locale: Locale): null | string {
+  const share = getValueShare(item)
+  if (share === null) {
+    return null
+  }
+  return createTranslator(advertisementMessages, locale).t('valueBadge', { percent: share })
 }
 
 export function getTitle(item: Advertisement, locale: Locale): string {
