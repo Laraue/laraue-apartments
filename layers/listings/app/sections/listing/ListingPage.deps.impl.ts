@@ -1,4 +1,4 @@
-import type { ListAdvertisementsRequestDto } from '#infrastructure/api/apartments'
+import type { AdvertisementFilterDto } from '#infrastructure/api/apartments'
 import { createApartmentsApi } from '#infrastructure/api/apartments'
 import type { ApartmentsClient } from '#infrastructure/api/apartmentsClient'
 
@@ -15,31 +15,32 @@ export function createListingDeps(client: ApartmentsClient): ListingDeps {
 
   return {
     loadAdvertisements: async (filter, page, perPage) => {
-      const result = await api.listAdvertisements(toListRequest(filter, page, perPage))
-      return result.data.map(toAdvertisement)
+      const flats = await api.listAdvertisements(toListRequest(filter, page, perPage))
+      return flats.map(toAdvertisement)
     },
     loadAreas: () => api.listAreas(),
     loadMetroStations: () => api.listMetroStations(),
   }
 }
 
-export function toListRequest(
-  filter: ListingFilter,
-  page: number,
-  perPage: number,
-): ListAdvertisementsRequestDto {
+export interface ListRequest {
+  filter: AdvertisementFilterDto
+  pagination: { page: number; perPage: number }
+}
+
+// The API reads the filter fields of its OpenAPI document; the listing filter has two more
+// (`distanceInMinutes`, `maxSquare`) that the API does not read, and no control sets them.
+export function toListRequest(filter: ListingFilter, page: number, perPage: number): ListRequest {
   return {
     filter: {
       areas: filter.areas,
       cityId: filter.cityId,
-      distanceInMinutes: filter.distanceInMinutes,
       excludeFirstFloor: filter.excludeFirstFloor,
       excludeLastFloor: filter.excludeLastFloor,
       maxDate: filter.maxDate,
       maxPerSquareMeterPrice: filter.maxPerSquareMeterPrice,
       maxPrice: toPrice(filter.maxPrice),
       maxRenovationRating: filter.maxRenovationRating,
-      maxSquare: filter.maxSquare,
       metroIds: filter.metroIds,
       minDate: filter.minDate,
       minPerSquareMeterPrice: filter.minPerSquareMeterPrice,
@@ -49,7 +50,7 @@ export function toListRequest(
       roomsCount: filter.roomsCount.flatMap(expandRooms),
       searchString: filter.searchString,
       sortBy: filter.sortBy,
-      sortOrder: filter.sortOrder,
+      sortOrder: filter.sortOrder ?? undefined,
       source: filter.source,
     },
     pagination: { page, perPage },

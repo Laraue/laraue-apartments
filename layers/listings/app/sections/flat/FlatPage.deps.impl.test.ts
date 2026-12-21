@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ApartmentsClient } from '#infrastructure/api/apartmentsClient'
+import { createApartmentsClient } from '#infrastructure/api/apartmentsClient'
 
 import { createFlatDeps } from './FlatPage.deps.impl'
 
-function createClient(status: number, data?: unknown): ApartmentsClient {
-  return {
-    get: () => Promise.reject(new Error('not used')),
-    getWithStatus: <T>() => Promise.resolve({ data: data as T, status }),
-    post: () => Promise.reject(new Error('not used')),
-  }
+// A real client over a fetch that answers with the given status and body.
+function createClient(status: number, data?: unknown) {
+  const answer = () =>
+    Promise.resolve(
+      new Response(data === undefined ? null : JSON.stringify(data), {
+        headers: { 'content-type': 'application/json' },
+        status,
+      }),
+    )
+  return createApartmentsClient('https://api.test/api', answer)
 }
 
 describe('createFlatDeps', () => {

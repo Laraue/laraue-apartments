@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": [],
+  "ignorePatterns": ["infrastructure/api/apartments.generated.ts"],
   "arrowParens": "always",
   "bracketSameLine": true,
   "bracketSpacing": true,
