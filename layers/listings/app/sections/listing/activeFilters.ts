@@ -14,6 +14,7 @@ export interface FilterLabels {
   rooms: (count: number) => string
   search: (text: string) => string
   station: (id: number) => string
+  tag: (name: string) => string
   trusted: () => string
 }
 
@@ -46,6 +47,9 @@ export function getActiveFilters(filter: ListingFilter, labels: FilterLabels): A
     })
   }
 
+  for (const name of filter.tags) {
+    active.push({ id: `tag:${name}`, label: labels.tag(name) })
+  }
   if (filter.trusted) {
     active.push({ id: 'trusted', label: labels.trusted() })
   }
@@ -68,6 +72,8 @@ export function clearActiveFilter(filter: ListingFilter, id: string): void {
   } else if (id === 'price') {
     filter.minPrice = null
     filter.maxPrice = null
+  } else if (id.startsWith('tag:')) {
+    filter.tags = filter.tags.filter((name) => name !== id.slice(4))
   } else if (id === 'trusted') {
     filter.trusted = false
   }
@@ -86,5 +92,6 @@ const emptyLabels: FilterLabels = {
   rooms: String,
   search: String,
   station: String,
+  tag: String,
   trusted: () => '',
 }

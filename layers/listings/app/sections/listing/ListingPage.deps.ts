@@ -54,6 +54,8 @@ export interface ListingFilter {
   sortBy: number
   sortOrder: null | number
   source: null | number
+  // Only flats that have all of these description tags (names of `filterableTags`).
+  tags: string[]
   // Hides flats not checked yet and the ones whose description says something risky.
   trusted: boolean
 }

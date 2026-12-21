@@ -38,6 +38,12 @@ describe('toListRequest', () => {
     )
   })
 
+  it('asks for the flats that have all the chosen tags', () => {
+    const filter = { ...createListingFilter(), tags: ['owner_direct', 'urgent_sale'] }
+
+    expect(toListRequest(filter, 0, 21).filter.tags).toEqual(['owner_direct', 'urgent_sale'])
+  })
+
   it('passes the page and its size', () => {
     expect(toListRequest(createListingFilter(), 3, 21).pagination).toEqual({ page: 3, perPage: 21 })
   })

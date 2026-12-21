@@ -16,6 +16,9 @@ const neutralNames = ['urgent_sale', 'owner_direct', 'furniture_included'] as co
 
 export type DescriptionTag = (typeof neutralNames)[number] | (typeof riskyNames)[number]
 
+// The tags a visitor can ask for. The risky ones are not here: "No risk flags" leaves all of them out.
+export const filterableTags = ['furniture_included', 'owner_direct', 'urgent_sale'] as const
+
 const orderedNames: readonly DescriptionTag[] = [...riskyNames, ...neutralNames]
 const riskySet = new Set<DescriptionTag>(riskyNames)
 
@@ -48,6 +51,11 @@ export interface TagBadge {
 
 // The badges of a flat, risky first. None until the description was analyzed: a flat without badges
 // then means "not checked", and the card does not say "no risks".
+// The text of one tag, as on the badge of a card.
+export function getTagLabel(name: DescriptionTag, locale: Locale): string {
+  return createTranslator(tagMessages, locale).t(name)
+}
+
 export function getTagBadges(
   advertisement: Pick<Advertisement, 'isTextAnalyzed' | 'tags'>,
   locale: Locale,

@@ -26,7 +26,10 @@
           class="grade"
           :class="`grade-${gradeLevel}`"
           :title="confidenceNote ?? undefined">
-          <span class="grade-label">{{ t('renovation') }}</span>
+          <span class="grade-label">
+            {{ t('renovation') }}
+            <AiMark />
+          </span>
           <span class="grade-value">
             {{ formatNumber(advertisement.renovationRating, locale) }}
             <span class="grade-max">/{{ maxRenovationRating }}</span>
@@ -56,7 +59,8 @@
       <p
         v-if="verdict"
         class="market"
-        :class="`market-${verdict}`">
+        :class="`market-${verdict}`"
+        :title="t('marketHint')">
         {{ getPriceComparison(advertisement, locale) }}
       </p>
 
@@ -97,6 +101,7 @@
         v-if="tagBadges.length"
         class="card-tags"
         :title="t('tagsHint')">
+        <li class="tag-ai"><AiMark /></li>
         <li
           v-for="badge in tagBadges"
           :key="badge.name"
@@ -182,6 +187,7 @@ import {
   maxRenovationRating,
 } from '../../advertisementFormat'
 import { getTagBadges } from '../../advertisementTags'
+import AiMark from '../AiMark/AiMark.vue'
 import DescriptionText from '../DescriptionText/DescriptionText.vue'
 import { cardMessages } from './AdvertisementCard.i18n'
 
@@ -406,6 +412,10 @@ const confidenceNote = computed(() =>
   font-size: 12px;
   font-weight: 600;
   padding: 3px 8px;
+}
+.tag-ai {
+  align-items: center;
+  display: flex;
 }
 .tag-risky {
   background: color-mix(in srgb, var(--grade-mid) 12%, #fff);

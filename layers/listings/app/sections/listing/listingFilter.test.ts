@@ -48,6 +48,15 @@ describe('applyListingQuery', () => {
     expect(readTrusted('')).toBe(false)
   })
 
+  it('reads the tags of the address, skipping names the site does not offer', () => {
+    const read = (tags: string) => applyListingQuery(createListingFilter(), { tags }).tags
+
+    expect(read('owner_direct,urgent_sale')).toEqual(['owner_direct', 'urgent_sale'])
+    expect(read('owner_direct,owner_direct')).toEqual(['owner_direct'])
+    expect(read('rented_out,nonsense,furniture_included')).toEqual(['furniture_included'])
+    expect(read('')).toEqual([])
+  })
+
   it('keeps a filter that is already on when the address does not say', () => {
     const filter = { ...createListingFilter(), trusted: true }
 

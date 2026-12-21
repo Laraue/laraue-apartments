@@ -52,6 +52,7 @@ export function toListRequest(filter: ListingFilter, page: number, perPage: numb
       sortBy: filter.sortBy,
       sortOrder: filter.sortOrder ?? undefined,
       source: filter.source,
+      tags: filter.tags,
       trusted: filter.trusted,
     },
     pagination: { page, perPage },

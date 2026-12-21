@@ -1,3 +1,4 @@
+import { filterableTags } from '../../shared/advertisementTags'
 import type { ListingFilter } from './ListingPage.deps'
 
 // The last rooms option stands for that many rooms or more.
@@ -33,12 +34,13 @@ export function createListingFilter(): ListingFilter {
     sortBy: bestValueSort,
     sortOrder: 0,
     source: null,
+    tags: [],
     trusted: false,
   }
 }
 
-// The address can carry the price, the renovation limits and `trusted=1`, so a link opens the same
-// selection.
+// The address can carry the price, the renovation limits, `trusted=1` and `tags=owner_direct,urgent_sale`,
+// so a link opens the same selection.
 export function applyListingQuery(filter: ListingFilter, query: ListingQuery): ListingFilter {
   const minPrice = readInteger(query.minPrice)
   const maxPrice = readInteger(query.maxPrice)
@@ -51,8 +53,16 @@ export function applyListingQuery(filter: ListingFilter, query: ListingQuery): L
     maxRenovationRating: maxRenovationRating ?? filter.maxRenovationRating,
     minPrice: minPrice ?? filter.minPrice,
     minRenovationRating: minRenovationRating ?? filter.minRenovationRating,
+    tags: [...new Set([...filter.tags, ...readTags(query.tags)])],
     trusted: readFlag(query.trusted) || filter.trusted,
   }
+}
+
+// Names separated by commas; a name the site does not offer is skipped, not sent to the API.
+function readTags(value: ListingQuery[string]): string[] {
+  const text = Array.isArray(value) ? value[0] : value
+  const known: readonly string[] = filterableTags
+  return (text ?? '').split(',').filter((name) => known.includes(name))
 }
 
 // `1` or `true` turns a filter on; anything else leaves it as it was.
