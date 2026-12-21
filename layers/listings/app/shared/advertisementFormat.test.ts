@@ -74,9 +74,9 @@ const compared = (count: number, locale: 'en' | 'ru') =>
 describe('price comparison', () => {
   it('counts the flats it compares with, in the right form of the word', () => {
     expect(compared(1, 'en')).toBe('10% below 1 similar flat in Vake')
-    expect(compared(1, 'ru')).toBe('На 10% дешевле 1 похожей квартиры в Vake')
-    expect(compared(3, 'ru')).toBe('На 10% дешевле 3 похожих квартир в Vake')
-    expect(compared(21, 'ru')).toBe('На 10% дешевле 21 похожей квартиры в Vake')
+    expect(compared(1, 'ru')).toBe('На 10% дешевле 1 похожей квартиры района Vake')
+    expect(compared(3, 'ru')).toBe('На 10% дешевле 3 похожих квартир района Vake')
+    expect(compared(21, 'ru')).toBe('На 10% дешевле 21 похожей квартиры района Vake')
   })
 
   it('says how far the price is from similar flats', () => {
@@ -222,7 +222,7 @@ describe('Russian texts', () => {
     )
     expect(getTitle(advertisement({ roomsCount: 0 }), 'ru')).toBe('Студия, 65 м²')
     expect(getPriceComparison(advertisement({ totalPrice: 90_000 }), 'ru')).toBe(
-      'На 10% дешевле 12 похожих квартир в Vake',
+      'На 10% дешевле 12 похожих квартир района Vake',
     )
     expect(
       getConfidenceTitle(advertisement({ ratingConfidence: RatingConfidence.Low }), 'ru'),
@@ -271,7 +271,9 @@ describe('value position', () => {
 
   it('says where the flat stands in both languages', () => {
     expect(getValuePosition(ranked(0.96), 'en')).toBe('Top 4% of 25 ranked flats in Saburtalo')
-    expect(getValuePosition(ranked(0.96), 'ru')).toBe('Топ 4% из 25 оценённых квартир в Saburtalo')
+    expect(getValuePosition(ranked(0.96), 'ru')).toBe(
+      'Топ 4% среди 25 оценённых квартир района Saburtalo',
+    )
   })
 })
 

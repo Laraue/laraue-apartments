@@ -33,12 +33,12 @@ export const tagMessages = {
     urgent_sale: 'Urgent sale',
   },
   ru: {
-    extras_priced_separately: 'Доп. расходы отдельно',
+    extras_priced_separately: 'Доплаты отдельно',
     furniture_included: 'С мебелью',
     installment_plan: 'Рассрочка',
-    not_built_yet: 'Ещё не достроен',
+    not_built_yet: 'Недострой',
     owner_direct: 'От собственника',
-    rented_out: 'Сдана в аренду',
+    rented_out: 'С арендаторами',
     urgent_sale: 'Срочная продажа',
   },
 }
@@ -57,8 +57,8 @@ const riskNoteMessages = {
     extras_priced_separately: 'Доплаты отдельно: парковка или кладовая стоят сверх указанной цены.',
     installment_plan: 'Рассрочка: цену выплачивают частями.',
     not_built_yet:
-      'Ещё не достроен: фото могут быть визуализациями, поэтому оценка помечена как неточная.',
-    rented_out: 'Сдана в аренду: в квартире живут арендаторы.',
+      'Недострой: фото могут быть визуализациями, поэтому оценка помечена как неточная.',
+    rented_out: 'С арендаторами: в квартире живут арендаторы.',
   },
 } satisfies Record<Locale, Record<(typeof riskyNames)[number], string>>
 

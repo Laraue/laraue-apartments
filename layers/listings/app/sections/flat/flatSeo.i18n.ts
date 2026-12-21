@@ -19,7 +19,7 @@ export const flatMessages = {
     heading: '{kind} на продажу в {place}Тбилиси',
     kind: '{rooms}-комнатная квартира',
     kindStudio: 'Квартира-студия',
-    rating: 'Рейтинг ремонта {rating}/6 по фото.',
+    rating: 'Оценка ремонта {rating}/6 по фото.',
     title: '{heading}, {square}, {price}',
   },
 }
