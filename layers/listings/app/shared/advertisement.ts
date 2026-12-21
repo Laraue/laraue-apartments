@@ -48,7 +48,7 @@ export interface AdvertisementImage {
 
 export interface MetroStation {
   color: string
-  distanceInMinutes: string
+  distanceInMinutes: number
   distanceType: number
   id: number
   name: string
@@ -59,8 +59,8 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     address: dto.address,
     buildingStatus: dto.buildingStatus,
     cityName: dto.cityName,
-    comparedArea: dto.comparedArea,
-    comparedFlatsCount: dto.comparedFlatsCount,
+    comparedArea: dto.comparedArea ?? null,
+    comparedFlatsCount: dto.comparedFlatsCount ?? null,
     condition: dto.condition,
     district: dto.district,
     floorNumber: dto.floorNumber,
@@ -70,12 +70,12 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     isDesign: dto.isDesign,
     link: dto.link,
     metroStations: dto.metroStations.map((station) => ({ ...station })),
-    predictedMarketPrice: dto.predictedMarketPrice,
+    predictedMarketPrice: dto.predictedMarketPrice ?? 0,
     publishedAt: dto.publishedAt,
     ratingConfidence: dto.ratingConfidence,
     renovationRating: dto.renovationRating,
     roomsCount: dto.roomsCount,
-    shortDescription: dto.shortDescription,
+    shortDescription: dto.shortDescription ?? '',
     sourceId: dto.sourceId,
     sourceName: dto.sourceName,
     sourceType: dto.sourceType,

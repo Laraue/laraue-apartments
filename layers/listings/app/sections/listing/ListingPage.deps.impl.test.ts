@@ -28,7 +28,7 @@ describe('toListRequest', () => {
     const { filter: body } = toListRequest(filter, 0, 21)
 
     expect(body.roomsCount).toEqual([1, ...Array.from({ length: 17 }, (_, index) => 4 + index)])
-    expect(body.roomsCount.at(-1)).toBe(20)
+    expect(body.roomsCount?.at(-1)).toBe(20)
   })
 
   it('passes the page and its size', () => {

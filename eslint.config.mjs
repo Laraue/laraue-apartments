@@ -6,7 +6,7 @@ import importBoundaries from './tools/eslint/import-boundaries.mjs'
 
 export default [
   {
-    ignores: ['.nuxt/', '.output/', 'dist/'],
+    ignores: ['.nuxt/', '.output/', 'dist/', 'infrastructure/api/apartments.generated.ts'],
   },
 
   ...pluginVue.configs['flat/base'],
