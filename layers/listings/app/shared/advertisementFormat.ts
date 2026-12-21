@@ -38,6 +38,7 @@ export const advertisementMessages = {
     confidenceMedium: 'kitchen or bathroom not seen',
     flat: 'Flat',
     flatRooms: '{rooms}-room flat',
+    valueTop: 'Top {percent}% for grade and price in {area} ({count})',
   },
   ru: {
     comparedAbove: 'На {percent}% дороже похожих квартир в {area} ({count})',
@@ -48,6 +49,7 @@ export const advertisementMessages = {
     confidenceMedium: 'кухня или ванная не видны',
     flat: 'Студия',
     flatRooms: '{rooms}-комнатная квартира',
+    valueTop: 'Топ {percent}% по ремонту и цене в {area} ({count})',
   },
 }
 
@@ -93,6 +95,34 @@ export function getPriceComparison(item: Advertisement, locale: Locale): string 
     return t('comparedSame', params)
   }
   return t(difference < 0 ? 'comparedBelow' : 'comparedAbove', params)
+}
+
+// Flats below the better half of their area are not marked: "Top 80%" says nothing good.
+const maxShownValueShare = 50
+
+// The share of the ranked flats of the area that are as good or better for the grade and the price,
+// in percent: 4 means only 4 of 100 are ahead. `null` when the flat is not ranked or is not in the
+// better half.
+export function getValueShare(item: Advertisement): null | number {
+  if (item.valuePercentile === null || item.valuePoolSize === null || item.valueArea === null) {
+    return null
+  }
+  // The share comes from a fraction with four digits, rounded first so 0.96 is 4 and not 5.
+  const share = Math.max(1, Math.ceil(Math.round((1 - item.valuePercentile) * 10_000) / 100))
+  return share <= maxShownValueShare ? share : null
+}
+
+export function getValuePosition(item: Advertisement, locale: Locale): null | string {
+  const share = getValueShare(item)
+  if (share === null) {
+    return null
+  }
+  const { t } = createTranslator(advertisementMessages, locale)
+  return t('valueTop', {
+    area: item.valueArea ?? '',
+    count: item.valuePoolSize ?? 0,
+    percent: share,
+  })
 }
 
 export function getTitle(item: Advertisement, locale: Locale): string {

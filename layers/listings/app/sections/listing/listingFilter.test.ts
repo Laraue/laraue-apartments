@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
-import { applyListingQuery, createListingFilter } from './listingFilter'
+import { orderings } from './components/FilterBar/filterOptions'
+import { applyListingQuery, bestValueSort, createListingFilter } from './listingFilter'
 
 const readTrusted = (trusted: string) =>
   applyListingQuery(createListingFilter(), { trusted }).trusted
+
+describe('createListingFilter', () => {
+  it('lists the best flats for their price first, and offers that order first', () => {
+    expect(createListingFilter().sortBy).toBe(bestValueSort)
+    expect(orderings[0].value).toBe(bestValueSort)
+  })
+
+  it('asks for the best flat first', () => {
+    // the API sorts descending for 0
+    expect(createListingFilter().sortOrder).toBe(0)
+  })
+})
 
 describe('applyListingQuery', () => {
   it('reads the price and renovation limits from the address', () => {

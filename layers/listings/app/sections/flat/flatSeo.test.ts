@@ -41,6 +41,9 @@ function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
     totalFloorsNumber: 9,
     totalPrice: 118_000,
     updatedAt: '2026-12-10T00:00:00Z',
+    valueArea: null,
+    valuePercentile: null,
+    valuePoolSize: null,
     ...overrides,
   }
 }

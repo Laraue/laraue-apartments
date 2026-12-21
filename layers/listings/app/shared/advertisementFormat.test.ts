@@ -14,6 +14,8 @@ import {
   getPriceVerdict,
   getSellerState,
   getTitle,
+  getValuePosition,
+  getValueShare,
   isNew,
 } from './advertisementFormat'
 
@@ -50,6 +52,9 @@ function advertisement(overrides: Partial<Advertisement> = {}): Advertisement {
     totalFloorsNumber: 9,
     totalPrice: 100_000,
     updatedAt: '',
+    valueArea: null,
+    valuePercentile: null,
+    valuePoolSize: null,
     ...overrides,
   }
 }
@@ -177,5 +182,39 @@ describe('Russian texts', () => {
     expect(formatMoney(118_000, 'en')).toBe('$118,000')
     expect(formatMoney(118_000, 'ru')).toMatch(/118\s000\s\$/)
     expect(formatNumber(64.5, 'ru')).toBe('64,5')
+  })
+})
+
+const ranked = (valuePercentile: null | number) =>
+  advertisement({ valueArea: 'Saburtalo', valuePercentile, valuePoolSize: 25 })
+
+describe('value position', () => {
+  it.each([
+    [0.96, 4],
+    [0.9, 10],
+    [0.5, 50],
+    [0.9999, 1],
+    [1, 1],
+  ])('puts a flat ahead of %s of its area in the top %s percent', (percentile, share) => {
+    expect(getValueShare(ranked(percentile))).toBe(share)
+  })
+
+  it('does not mark a flat below the better half', () => {
+    expect(getValueShare(ranked(0.49))).toBeNull()
+    expect(getValueShare(ranked(0))).toBeNull()
+    expect(getValuePosition(ranked(0.2), 'en')).toBeNull()
+  })
+
+  it('does not mark a flat that is not ranked', () => {
+    expect(getValueShare(advertisement())).toBeNull()
+    expect(getValueShare(advertisement({ valuePercentile: 0.9 }))).toBeNull()
+    expect(getValuePosition(advertisement(), 'ru')).toBeNull()
+  })
+
+  it('says where the flat stands in both languages', () => {
+    expect(getValuePosition(ranked(0.96), 'en')).toBe(
+      'Top 4% for grade and price in Saburtalo (25)',
+    )
+    expect(getValuePosition(ranked(0.96), 'ru')).toBe('Топ 4% по ремонту и цене в Saburtalo (25)')
   })
 })

@@ -5,6 +5,9 @@ export const maxRoomsOption = 4
 
 export const listingPageSize = 21
 
+// The flats the grade and the price rate best come first; the API sends the flats it has not rated last.
+export const bestValueSort = 6
+
 export type ListingQuery = Record<string, (null | string)[] | null | string | undefined>
 
 export function createListingFilter(): ListingFilter {
@@ -27,7 +30,7 @@ export function createListingFilter(): ListingFilter {
     minSquare: null,
     roomsCount: [],
     searchString: null,
-    sortBy: 0,
+    sortBy: bestValueSort,
     sortOrder: 0,
     source: null,
     trusted: false,

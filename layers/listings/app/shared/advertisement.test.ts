@@ -42,6 +42,9 @@ describe('toAdvertisement', () => {
     totalFloorsNumber: 9,
     totalPrice: 100_000,
     updatedAt: '2026-12-02T00:00:00Z',
+    valueArea: 'Vake',
+    valuePercentile: 0.9,
+    valuePoolSize: 25,
   }
 
   it('keeps what the page shows and drops what it does not', () => {
@@ -60,6 +63,25 @@ describe('toAdvertisement', () => {
     expect(toAdvertisement(dto)).toMatchObject({ isTextAnalyzed: true, tags: ['rented_out'] })
     expect(toAdvertisement({ ...dto, tags: null }).tags).toEqual([])
     expect(toAdvertisement({ ...dto, tags: undefined }).tags).toEqual([])
+  })
+
+  it('keeps the position among similar flats; a flat that is not ranked has none', () => {
+    expect(toAdvertisement(dto)).toMatchObject({
+      valueArea: 'Vake',
+      valuePercentile: 0.9,
+      valuePoolSize: 25,
+    })
+    expect(
+      toAdvertisement({ ...dto, valueArea: null, valuePercentile: null, valuePoolSize: null }),
+    ).toMatchObject({ valueArea: null, valuePercentile: null, valuePoolSize: null })
+    expect(
+      toAdvertisement({
+        ...dto,
+        valueArea: undefined,
+        valuePercentile: undefined,
+        valuePoolSize: undefined,
+      }),
+    ).toMatchObject({ valueArea: null, valuePercentile: null, valuePoolSize: null })
   })
 
   it('copies the photos and the metro stations', () => {
