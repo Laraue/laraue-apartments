@@ -23,6 +23,7 @@ export interface Advertisement {
   id: number
   images: AdvertisementImage[]
   isDesign: boolean
+  isTextAnalyzed: boolean
   link: string
   metroStations: MetroStation[]
   predictedMarketPrice: number
@@ -37,6 +38,7 @@ export interface Advertisement {
   square: number
   squareMeterPrice: number
   subdistrict: null | string
+  tags: string[]
   totalFloorsNumber: number
   totalPrice: number
   updatedAt: string
@@ -68,6 +70,7 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     id: dto.id,
     images: dto.images.map((image) => ({ url: image.url })),
     isDesign: dto.isDesign,
+    isTextAnalyzed: dto.isTextAnalyzed,
     link: dto.link,
     metroStations: dto.metroStations.map((station) => ({ ...station })),
     predictedMarketPrice: dto.predictedMarketPrice ?? 0,
@@ -82,6 +85,7 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     square: dto.square,
     squareMeterPrice: dto.squareMeterPrice,
     subdistrict: dto.subdistrict,
+    tags: dto.tags ?? [],
     totalFloorsNumber: dto.totalFloorsNumber,
     totalPrice: dto.totalPrice,
     updatedAt: dto.updatedAt,
