@@ -65,6 +65,12 @@ px between rows, 12 px between cards, 14 px of card padding.
   `--border-hover` on hover. Parts, top to bottom: image slider (200 px high) with badges, body
   (price, title link, address, metro, stats, market-price chip, seller condition, renovation rating
   with its bar, collapsible description), footer with the dates.
+- **Value position** (`value-rank` in the card, above the market-price chip): where the flat stands
+  among the ranked flats of its area for the renovation grade and the price together, e.g. "Top 4%
+  for grade and price in Saburtalo (25)". `--accent-soft` background and `--accent` text, 13 px
+  semibold like the market chip. Shown only for the better half: "Top 80%" says nothing good. A flat
+  with a risk tag, no grade or too few similar flats is not ranked and shows nothing. "Best value"
+  is the first and the default sort order.
 - **Tag badges** (`card-tags` in the card): what the description says, found by a model, for a flat
   whose description was analyzed. Risky tags (not built yet, installment plan, extras priced
   separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others

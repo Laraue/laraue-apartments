@@ -42,6 +42,9 @@ export interface Advertisement {
   totalFloorsNumber: number
   totalPrice: number
   updatedAt: string
+  valueArea: null | string
+  valuePercentile: null | number
+  valuePoolSize: null | number
 }
 
 export interface AdvertisementImage {
@@ -89,5 +92,8 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     totalFloorsNumber: dto.totalFloorsNumber,
     totalPrice: dto.totalPrice,
     updatedAt: dto.updatedAt,
+    valueArea: dto.valueArea ?? null,
+    valuePercentile: dto.valuePercentile ?? null,
+    valuePoolSize: dto.valuePoolSize ?? null,
   }
 }

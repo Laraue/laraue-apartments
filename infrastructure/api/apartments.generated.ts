@@ -292,6 +292,11 @@ export interface components {
             /** Format: int32 */
             comparedFlatsCount?: null | number;
             comparedArea?: null | string;
+            /** Format: double */
+            valuePercentile?: null | number;
+            /** Format: int32 */
+            valuePoolSize?: null | number;
+            valueArea?: null | string;
             metroStations: components["schemas"]["AdvertisementMetroStationDto"][];
             images: components["schemas"]["AdvertisementImageDto"][];
         };

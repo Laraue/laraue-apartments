@@ -1,6 +1,7 @@
 // The choices of the filter. `key` is the message that names the choice, `value` what is sent to
 // the API.
 export const orderings = [
+  { key: 'sortBestValue', value: 6 },
   { key: 'sortDate', value: 0 },
   { key: 'sortSquareMeterPrice', value: 1 },
   { key: 'sortSquare', value: 2 },

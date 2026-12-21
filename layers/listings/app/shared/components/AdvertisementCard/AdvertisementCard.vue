@@ -47,6 +47,13 @@
       </h2>
 
       <p
+        v-if="valuePosition"
+        class="value-rank"
+        :title="t('valueHint')">
+        {{ valuePosition }}
+      </p>
+
+      <p
         v-if="verdict"
         class="market"
         :class="`market-${verdict}`">
@@ -165,6 +172,7 @@ import {
   getPriceVerdict,
   getSellerState,
   getTitle,
+  getValuePosition,
   isNew,
   maxRenovationRating,
 } from '../../advertisementFormat'
@@ -184,6 +192,7 @@ const { locale, t, tp } = useI18n(cardMessages)
 
 const title = computed(() => getTitle(props.advertisement, locale.value))
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
+const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
 const verdict = computed(() => getPriceVerdict(props.advertisement))
 const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
 const gradeLevel = computed(() => getGradeLevel(props.advertisement.renovationRating ?? 0))
@@ -309,6 +318,15 @@ const confidenceNote = computed(() =>
 }
 .card-title a:hover {
   text-decoration: underline;
+}
+
+.value-rank {
+  background: var(--accent-soft);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
 }
 
 .market {

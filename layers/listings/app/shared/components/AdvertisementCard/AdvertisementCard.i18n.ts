@@ -14,6 +14,8 @@ export const cardMessages = {
     studio: 'Studio',
     tagsHint: 'Found in the description by a model: it can be wrong',
     updated: 'Updated {date}',
+    valueHint:
+      'Half the renovation grade, half the price against similar flats. Flats with risk flags are not ranked.',
     viewOnSource: 'View on {source}',
     walkMinutes: '{minutes} min on foot',
   },
@@ -32,6 +34,8 @@ export const cardMessages = {
     studio: 'Студия',
     tagsHint: 'Найдено в тексте описания моделью, возможны ошибки',
     updated: 'Обновлено {date}',
+    valueHint:
+      'Половина оценки — ремонт, половина — цена по сравнению с похожими квартирами. Квартиры с рисками не ранжируются.',
     viewOnSource: 'Открыть на {source}',
     walkMinutes: '{minutes} мин пешком',
   },
