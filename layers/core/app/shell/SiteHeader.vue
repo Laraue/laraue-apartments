@@ -4,6 +4,11 @@
       <NuxtLink
         class="brand"
         :to="homePath">
+        <img
+          alt=""
+          height="28"
+          src="/apartments-android-chrome-transparent-192x192.png"
+          width="28" />
         {{ t('brand') }}
       </NuxtLink>
       <LanguageSwitch />
@@ -44,10 +49,13 @@ const homePath = computed(() => localePath('/tbilisi'))
   padding: 0 16px;
 }
 .brand {
+  align-items: center;
   color: var(--text);
+  display: flex;
   font-family: 'Spectral', serif;
   font-size: 20px;
   font-weight: 600;
+  gap: 8px;
   text-decoration: none;
 }
 </style>

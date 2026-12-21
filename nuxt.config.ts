@@ -24,6 +24,42 @@ export default defineNuxtConfig({
       // The defaults; each page sets its own title, description, canonical address and og tags
       // (`usePageSeo`).
       htmlAttrs: { lang: 'en' },
+      link: [
+        {
+          href: '/apartments-favicon-16x16-black.png',
+          media: '(prefers-color-scheme: dark)',
+          rel: 'icon',
+          sizes: '16x16',
+          type: 'image/png',
+        },
+        {
+          href: '/apartments-favicon-32x32-black.png',
+          media: '(prefers-color-scheme: dark)',
+          rel: 'icon',
+          sizes: '32x32',
+          type: 'image/png',
+        },
+        {
+          href: '/apartments-favicon-16x16-transparent.png',
+          media: '(prefers-color-scheme: light)',
+          rel: 'icon',
+          sizes: '16x16',
+          type: 'image/png',
+        },
+        {
+          href: '/apartments-favicon-32x32-transparent.png',
+          media: '(prefers-color-scheme: light)',
+          rel: 'icon',
+          sizes: '32x32',
+          type: 'image/png',
+        },
+        {
+          href: '/apartments-apple-touch-icon-black.png',
+          rel: 'apple-touch-icon',
+          sizes: '180x180',
+        },
+        { href: '/site.webmanifest', rel: 'manifest' },
+      ],
       meta: [
         { content: siteDescription, name: 'description' },
         { content: 'website', property: 'og:type' },
