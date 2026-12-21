@@ -9,6 +9,7 @@ export const filterMessages = {
     chipPriceTo: 'Up to ${max}K',
     chipRating: 'Renovation {min}+',
     chipSearch: '“{text}”',
+    chipTrusted: 'No risk flags',
     clearAll: 'Clear all',
     close: 'Close',
     district: 'District',
@@ -41,6 +42,10 @@ export const filterMessages = {
     sortRooms: 'Rooms',
     sortSquare: 'Area',
     sortSquareMeterPrice: 'Price per m²',
+    trusted: 'No risk flags',
+    trustedHint:
+      'Hides flats whose description mentions an unfinished building, installments, extra costs or tenants, and flats not checked yet. The check is automatic and can miss things.',
+    trustedLegend: 'Description check',
   },
   ru: {
     allDistricts: 'Все районы',
@@ -52,6 +57,7 @@ export const filterMessages = {
     chipPriceTo: 'До ${max} тыс.',
     chipRating: 'Ремонт {min}+',
     chipSearch: '«{text}»',
+    chipTrusted: 'Без пометок о рисках',
     clearAll: 'Сбросить всё',
     close: 'Закрыть',
     district: 'Район',
@@ -84,5 +90,9 @@ export const filterMessages = {
     sortRooms: 'Комнаты',
     sortSquare: 'Площадь',
     sortSquareMeterPrice: 'Цена за м²',
+    trusted: 'Без пометок о рисках',
+    trustedHint:
+      'Скрывает квартиры, в описании которых есть недостроенный дом, рассрочка, отдельные доплаты или арендаторы, и квартиры, которые ещё не проверены. Проверка автоматическая и может что-то пропустить.',
+    trustedLegend: 'Проверка описания',
   },
 }

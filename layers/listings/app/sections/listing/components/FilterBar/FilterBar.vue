@@ -120,6 +120,20 @@
           type="number" />
       </div>
     </fieldset>
+
+    <fieldset class="field">
+      <legend class="label">{{ t('trustedLegend') }}</legend>
+      <div class="choices">
+        <button
+          :aria-pressed="filter.trusted"
+          class="choice"
+          type="button"
+          @click="filter.trusted = !filter.trusted">
+          {{ t('trusted') }}
+        </button>
+      </div>
+      <p class="hint">{{ t('trustedHint') }}</p>
+    </fieldset>
   </div>
 </template>
 
@@ -247,5 +261,11 @@ select.control {
 
 .grade-info {
   margin-top: 2px;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 </style>

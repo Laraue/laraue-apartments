@@ -14,6 +14,7 @@ export interface FilterLabels {
   rooms: (count: number) => string
   search: (text: string) => string
   station: (id: number) => string
+  trusted: () => string
 }
 
 const isSet = (value: null | number | string | undefined): value is number | string =>
@@ -45,6 +46,10 @@ export function getActiveFilters(filter: ListingFilter, labels: FilterLabels): A
     })
   }
 
+  if (filter.trusted) {
+    active.push({ id: 'trusted', label: labels.trusted() })
+  }
+
   return active
 }
 
@@ -63,6 +68,8 @@ export function clearActiveFilter(filter: ListingFilter, id: string): void {
   } else if (id === 'price') {
     filter.minPrice = null
     filter.maxPrice = null
+  } else if (id === 'trusted') {
+    filter.trusted = false
   }
 }
 
@@ -79,4 +86,5 @@ const emptyLabels: FilterLabels = {
   rooms: String,
   search: String,
   station: String,
+  trusted: () => '',
 }

@@ -211,6 +211,7 @@ const activeFilters = computed(() =>
     rooms: (count) => filterText(`rooms${count}` as 'rooms1'),
     search: (text) => filterText('chipSearch', { text }),
     station: (id) => state.metroStations.find((station) => station.id === id)?.name ?? String(id),
+    trusted: () => filterText('chipTrusted'),
   }),
 )
 

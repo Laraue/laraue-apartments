@@ -11,6 +11,7 @@ const labels: FilterLabels = {
   rooms: (count) => `${count} rooms`,
   search: (text) => `"${text}"`,
   station: (id) => `metro ${id}`,
+  trusted: () => 'no risk flags',
 }
 
 describe('getActiveFilters', () => {
@@ -28,6 +29,7 @@ describe('getActiveFilters', () => {
       minRenovationRating: 4,
       roomsCount: [3, 1],
       searchString: ' park ',
+      trusted: true,
     }
 
     expect(getActiveFilters(filter, labels).map((chip) => chip.label)).toEqual([
@@ -38,6 +40,7 @@ describe('getActiveFilters', () => {
       '3 rooms',
       'grade 4+',
       'price -200',
+      'no risk flags',
     ])
   })
 
@@ -74,6 +77,14 @@ describe('clearing', () => {
     expect(filter.maxPrice).toBeNull()
   })
 
+  it('removes the no-risk-flags filter with its chip', () => {
+    const filter = { ...createListingFilter(), trusted: true }
+
+    clearActiveFilter(filter, 'trusted')
+
+    expect(filter.trusted).toBe(false)
+  })
+
   it('clears every filter but keeps the order', () => {
     const filter = {
       ...createListingFilter(),
@@ -85,6 +96,7 @@ describe('clearing', () => {
       searchString: 'x',
       sortBy: 4,
       sortOrder: 1,
+      trusted: true,
     }
 
     clearAllFilters(filter)
