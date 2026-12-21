@@ -51,15 +51,8 @@
       </h2>
 
       <ul
-        v-if="valueBadge || priceCheckNote"
+        v-if="priceCheckNote"
         class="value-badges">
-        <li v-if="valueBadge">
-          <span class="value-badge">{{ valueBadge }}</span>
-          <InfoHint :label="t('more')">
-            <strong>{{ valuePosition }}</strong>
-            <span>{{ t('valueHint') }}</span>
-          </InfoHint>
-        </li>
         <li
           v-if="priceCheckNote"
           class="value-badge-check">
@@ -125,6 +118,16 @@
       </p>
 
       <ul class="card-stats">
+        <li
+          v-if="valueBadge"
+          class="top-chip">
+          <InfoHint :label="t('more')">
+            <template #trigger><AppIcon name="price-tag" /></template>
+            <strong>{{ valuePosition }}</strong>
+            <span>{{ t('valueHint') }}</span>
+          </InfoHint>
+          <span class="value-badge">{{ valueBadge }}</span>
+        </li>
         <li
           v-if="priceBadge"
           class="price-chip"
@@ -348,6 +351,11 @@ const confidenceNote = computed(() =>
   font-size: 13px;
   margin-top: 4px;
 }
+/* The place among the ranked flats: the only gold chip, so it stands out from the plain ones. */
+.card-stats li.top-chip {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 /* The price against similar flats, the first chip of the stats: green below, red above. */
 .card-stats li.price-chip-below {
   background: color-mix(in srgb, var(--grade-high) 10%, #fff);
@@ -358,7 +366,9 @@ const confidenceNote = computed(() =>
   color: var(--grade-low);
 }
 .price-chip :deep(.hint-button),
-.price-chip :deep(.hint-button:hover) {
+.price-chip :deep(.hint-button:hover),
+.top-chip :deep(.hint-button),
+.top-chip :deep(.hint-button:hover) {
   color: inherit;
 }
 

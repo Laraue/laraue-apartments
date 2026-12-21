@@ -39,6 +39,7 @@ export type IconName =
   | 'paint-roller'
   | 'pin'
   | 'price'
+  | 'price-tag'
   | 'sofa'
   | 'sort-down'
   | 'sort-up'
@@ -76,6 +77,7 @@ const paths: Record<IconName, string[]> = {
     'M12 3v18',
     'M16 7.5c-.6-1.2-2-2-4-2-2.4 0-4 1.2-4 3s1.6 2.6 4 3 4 1.2 4 3-1.6 3-4 3c-2 0-3.4-.8-4-2',
   ],
+  'price-tag': ['M3 4h8l10 10-7 7L4 11z', 'M7.5 8h.01'],
   sofa: [
     'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3',
     'M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z',

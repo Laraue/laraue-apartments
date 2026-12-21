@@ -78,18 +78,21 @@ px between rows, 12 px between cards, 14 px of card padding.
   when more) is the button of its `InfoHint` (no "i"); the sentence is in the hint. Green
   (`--grade-high` on a 10% mix) below, red (`--grade-low`) above. A price too far from similar flats
   gets "Check the price" in the value badges instead.
-- **Value badges** (`value-badges` in the card, under the title): the "Top 4%" chip (where the flat
-  stands among the ranked flats of its area for the renovation grade and the price together) and,
-  for a price too far from similar flats, "Check the price". It is a chip like the area, rooms and
-  floor chips (`--pill-bg`, 8 px radius, 5 px 10 px padding) with 13 px semibold `--text` and an
-  `InfoHint` whose card has the full sentence ("Top 4% of 25 ranked flats in Saburtalo", "38% below
-  15 similar flats in Saburtalo") and what it is counted on. The count is a noun phrase, not a
-  number in brackets: the price comparison counts other flats (those of a similar size), and two
-  bare numbers looked like one count that disagreed with itself. "Top" is shown only for the better
-  half ("Top 80%" says nothing good); a flat with a risk tag, no grade or too few similar flats is
-  not ranked and has no pill; a price equal to the similar flats' has none either. "Best value" is
-  the first and the default sort order. The full sentences are still used on the flat page's
-  search-engine text (`getPriceComparison`).
+- **Top chip** (`top-chip`, first in the stats row, before the price chip): the "Top 4%" chip (where
+  the flat stands among the ranked flats of its area for the renovation grade and the price
+  together), with a price-tag icon as the hint trigger. It has the stats chip's shape but is the
+  only gold one (`--accent-soft` with `--accent` text), so the best flats stand out from the plain
+  chips.
+- **Value badges** (`value-badges` in the card, under the title): for a price too far from similar
+  flats, "Check the price". It is a chip like the area, rooms and floor chips (`--pill-bg`, 8 px
+  radius, 5 px 10 px padding) with 13 px semibold `--text` and an `InfoHint` whose card has the full
+  sentence ("Top 4% of 25 ranked flats in Saburtalo", "38% below 15 similar flats in Saburtalo") and
+  what it is counted on. The count is a noun phrase, not a number in brackets: the price comparison
+  counts other flats (those of a similar size), and two bare numbers looked like one count that
+  disagreed with itself. "Top" is shown only for the better half ("Top 80%" says nothing good); a
+  flat with a risk tag, no grade or too few similar flats is not ranked and has no pill; a price
+  equal to the similar flats' has none either. "Best value" is the first and the default sort order.
+  The full sentences are still used on the flat page's search-engine text (`getPriceComparison`).
 - **Price check** (`value-badge-check`, replaces the "−38%" pill): a price at or below half of, or
   at least twice, the price of similar flats is not a discount or a premium but most likely a
   mistake (a rent, a price per m², a missing digit). The pill is amber like the risky tags, with the
