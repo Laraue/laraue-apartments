@@ -31,6 +31,13 @@ describe('toListRequest', () => {
     expect(body.roomsCount?.at(-1)).toBe(20)
   })
 
+  it('asks only for flats without risk flags when the filter is on', () => {
+    expect(toListRequest(createListingFilter(), 0, 21).filter.trusted).toBe(false)
+    expect(toListRequest({ ...createListingFilter(), trusted: true }, 0, 21).filter.trusted).toBe(
+      true,
+    )
+  })
+
   it('passes the page and its size', () => {
     expect(toListRequest(createListingFilter(), 3, 21).pagination).toEqual({ page: 3, perPage: 21 })
   })

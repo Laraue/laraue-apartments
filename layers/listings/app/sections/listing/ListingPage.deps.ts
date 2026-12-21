@@ -54,4 +54,6 @@ export interface ListingFilter {
   sortBy: number
   sortOrder: null | number
   source: null | number
+  // Hides flats not checked yet and the ones whose description says something risky.
+  trusted: boolean
 }

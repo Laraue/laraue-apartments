@@ -30,10 +30,12 @@ export function createListingFilter(): ListingFilter {
     sortBy: 0,
     sortOrder: 0,
     source: null,
+    trusted: false,
   }
 }
 
-// The address can carry the price and the renovation limits, so a link opens the same selection.
+// The address can carry the price, the renovation limits and `trusted=1`, so a link opens the same
+// selection.
 export function applyListingQuery(filter: ListingFilter, query: ListingQuery): ListingFilter {
   const minPrice = readInteger(query.minPrice)
   const maxPrice = readInteger(query.maxPrice)
@@ -46,7 +48,14 @@ export function applyListingQuery(filter: ListingFilter, query: ListingQuery): L
     maxRenovationRating: maxRenovationRating ?? filter.maxRenovationRating,
     minPrice: minPrice ?? filter.minPrice,
     minRenovationRating: minRenovationRating ?? filter.minRenovationRating,
+    trusted: readFlag(query.trusted) || filter.trusted,
   }
+}
+
+// `1` or `true` turns a filter on; anything else leaves it as it was.
+function readFlag(value: ListingQuery[string]): boolean {
+  const text = Array.isArray(value) ? value[0] : value
+  return text === '1' || text === 'true'
 }
 
 function readInteger(value: ListingQuery[string]): number | undefined {
