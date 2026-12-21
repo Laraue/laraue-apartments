@@ -64,13 +64,21 @@ px between rows, 12 px between cards, 14 px of card padding.
 - **Card**: `--card` background, 1 px `--border`, `--radius`, `overflow: hidden`; the border becomes
   `--border-hover` on hover. Parts, top to bottom: image slider (200 px high) with badges, body
   (price, title link, address, metro, stats, market-price chip, seller condition, renovation rating
-  with its bar, collapsible description), footer with the dates.
+  with its bar, description), footer with the dates.
 - **Value position** (`value-rank` in the card, above the market-price chip): where the flat stands
   among the ranked flats of its area for the renovation grade and the price together, e.g. "Top 4%
   for grade and price in Saburtalo (25)". `--accent-soft` background and `--accent` text, 13 px
   semibold like the market chip. Shown only for the better half: "Top 80%" says nothing good. A flat
   with a risk tag, no grade or too few similar flats is not ranked and shows nothing. "Best value"
   is the first and the default sort order.
+- **Description** (`DescriptionText.vue`): one paragraph, 13 px `--text-dim`, clamped to 3 lines on
+  a card. Below it, in `--accent` 12.5 px with no underline until hover: "Show more" / "Show less"
+  (a button with `aria-expanded`, shown only when the text is longer than 3 lines, which is known in
+  the browser after layout) and "Translate". "Translate" is a link, shown only when the text is in
+  another language than the page, that opens Google's translation of the flat's page in a new tab.
+  The text carries `lang` (`ka`, `ru` or `en`) from the script of its letters. The page of the flat
+  shows the whole text with no clamp and no "Show more". Chrome's on-device translator is not used:
+  it cannot translate Georgian, the language of two thirds of the texts.
 - **Tag badges** (`card-tags` in the card): what the description says, found by a model, for a flat
   whose description was analyzed. Risky tags (not built yet, installment plan, extras priced
   separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others

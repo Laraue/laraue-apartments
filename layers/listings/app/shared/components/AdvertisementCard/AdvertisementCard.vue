@@ -123,12 +123,11 @@
         {{ t('seller', { state: sellerState }) }}
       </p>
 
-      <details
+      <DescriptionText
         v-if="advertisement.shortDescription"
-        class="card-description">
-        <summary>{{ advertisement.shortDescription.slice(0, 90) }}…</summary>
-        <p>{{ advertisement.shortDescription }}</p>
-      </details>
+        :full="!linkToFlat"
+        :page-url="pageUrl"
+        :text="advertisement.shortDescription" />
     </div>
 
     <div class="card-footer">
@@ -151,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRuntimeConfig } from 'nuxt/app'
 import { computed } from 'vue'
 
 import { NuxtLink } from '#components'
@@ -177,6 +177,7 @@ import {
   maxRenovationRating,
 } from '../../advertisementFormat'
 import { getTagBadges } from '../../advertisementTags'
+import DescriptionText from '../DescriptionText/DescriptionText.vue'
 import { cardMessages } from './AdvertisementCard.i18n'
 
 const props = withDefaults(
@@ -191,6 +192,11 @@ const props = withDefaults(
 const { locale, t, tp } = useI18n(cardMessages)
 
 const title = computed(() => getTitle(props.advertisement, locale.value))
+// The page of the flat in the language of the site: a translation of the description opens it.
+const siteUrl = useRuntimeConfig().public.siteUrl
+const pageUrl = computed(() =>
+  new URL(localizedPath(flatPath(props.advertisement), locale.value), siteUrl).toString(),
+)
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
 const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
 const verdict = computed(() => getPriceVerdict(props.advertisement))
@@ -411,18 +417,6 @@ const confidenceNote = computed(() =>
   font-weight: 600;
   margin-right: 6px;
   padding: 2px 6px;
-}
-
-.card-description {
-  color: var(--text-dim);
-  font-size: 13px;
-}
-.card-description summary {
-  cursor: pointer;
-}
-.card-description p {
-  margin-top: 6px;
-  white-space: pre-line;
 }
 
 .card-footer {
