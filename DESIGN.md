@@ -104,17 +104,28 @@ px between rows, 12 px between cards, 14 px of card padding.
   flags". The risky tags have no button of their own, "No risk flags" leaves all of them out. The
   tags are read from `?tags=furniture_included,owner_direct`, unknown names are skipped, each is a
   chip.
+- **Info hint** (`InfoHint.vue` in the UI kit): a 20 px "i" icon in `--text-muted` (accent when
+  open) with a 44 px touch area. A tap or a click opens a card with the text (`--surface`, 1 px
+  `--border-hover`, `--radius-sm`, soft shadow, 13 px, up to 300 px wide); a second tap, a tap
+  outside, Escape, a scroll or a resize close it; a mouse also opens it by hovering. The card is
+  drawn in the body at a fixed position (a flat card has `overflow: hidden`), centred under the
+  icon, kept 8 px from the screen edge, above the icon when there is no room below
+  (`hintPosition.ts`). The rule: a card shows one visible sentence at most; explanations (how the
+  value is found, what the grade means, what a risky tag means) sit behind a hint. Used in the
+  filter panel, on the card (grade, value, price, risk notes), in the "What the site checks" block
+  and in the breakdown. The flat page keeps its risk notes visible: the reader came to read about
+  one flat.
 - **Grade breakdown** (`GradeBreakdown.vue`, the flat page only, under the card): how the grade was
   reached. White block with a 1 px `--border`, `--radius`, the AI mark and the title; one sentence
   ("The model looked at 15 photos and graded 13 of them (rooms only)"); one row for each kind of
   room that was seen (kitchen, bathroom, room, hallway): name, an 8 px bar in the grade colours
   (`--grade-high` to `--grade-low`, filled to the mean grade out of 6), the mean grade and, under
-  the bar, the photo count and the weight ("counts double / once / half"). The kitchen and the
-  bathroom always have a row: when they are not in the photos it is grey, "not in the photos". A
-  bold sentence says how sure the grade is (both wet rooms seen, only one, none, the description
-  says "not built yet", the seller lists the flat as unfinished). The help "How is the renovation
-  grade set?" is the last line. The list does not carry what the model saw on each photo (the phone
-  cost), so only the flat endpoint feeds this block and the photo captions.
+  the bar, the photo count and the weight ("3 photos · ×2", ×1, ×½). The kitchen and the bathroom
+  always have a row: when they are not in the photos it is grey, "not in the photos". A bold
+  sentence says how sure the grade is (both wet rooms seen, only one, none, the description says
+  "not built yet", the seller lists the flat as unfinished). The help "How is the renovation grade
+  set?" is the last line. The list does not carry what the model saw on each photo (the phone cost),
+  so only the flat endpoint feeds this block and the photo captions.
 - **Photo caption** (`img-caption` in `ImageSlider.vue`, set by the card on the flat page only): a
   12 px semibold white text on a 62% black chip, bottom left above the dots, naming what the model
   sees on the photo in front and its grade: "Kitchen · 5", "Floor plan".

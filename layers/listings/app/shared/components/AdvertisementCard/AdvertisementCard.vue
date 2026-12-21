@@ -25,11 +25,14 @@
         <div
           v-if="advertisement.renovationRating !== null"
           class="grade"
-          :class="`grade-${gradeLevel}`"
-          :title="confidenceNote ?? undefined">
+          :class="`grade-${gradeLevel}`">
           <span class="grade-label">
             {{ t('renovation') }}
             <AiMark />
+            <InfoHint :label="t('more')">
+              <span>{{ t('gradeHint') }}</span>
+              <span v-if="confidenceNote">{{ t('renovation') }}: {{ confidenceNote }}</span>
+            </InfoHint>
           </span>
           <span class="grade-value">
             {{ formatNumber(advertisement.renovationRating, locale) }}
@@ -52,17 +55,17 @@
 
       <p
         v-if="valuePosition"
-        class="value-rank"
-        :title="t('valueHint')">
+        class="value-rank">
         {{ valuePosition }}
+        <InfoHint :label="t('more')">{{ t('valueHint') }}</InfoHint>
       </p>
 
       <p
         v-if="verdict"
         class="market"
-        :class="`market-${verdict}`"
-        :title="t('marketHint')">
+        :class="`market-${verdict}`">
         {{ getPriceComparison(advertisement, locale) }}
+        <InfoHint :label="t('more')">{{ t('marketHint') }}</InfoHint>
       </p>
 
       <p class="card-address">
@@ -110,10 +113,21 @@
           :class="{ 'tag-risky': badge.risky }">
           {{ badge.label }}
         </li>
+        <li
+          v-if="riskNotes.length && linkToFlat"
+          class="tag-ai">
+          <InfoHint :label="t('more')">
+            <span
+              v-for="note in riskNotes"
+              :key="note">
+              {{ note }}
+            </span>
+          </InfoHint>
+        </li>
       </ul>
 
       <ul
-        v-if="riskNotes.length"
+        v-if="riskNotes.length && !linkToFlat"
         class="risk-notes">
         <li
           v-for="note in riskNotes"
@@ -123,14 +137,9 @@
       </ul>
 
       <p
-        v-if="advertisement.isDesign || confidenceNote"
+        v-if="advertisement.isDesign"
         class="card-note">
-        <span
-          v-if="advertisement.isDesign"
-          class="design-mark">
-          {{ t('design') }}
-        </span>
-        <span v-if="confidenceNote">{{ t('renovation') }}: {{ confidenceNote }}</span>
+        <span class="design-mark">{{ t('design') }}</span>
       </p>
 
       <p
@@ -178,6 +187,7 @@ import { NuxtLink } from '#components'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
 import AppIcon from '#layers/core/app/ui/components/AppIcon.vue'
 import ImageSlider from '#layers/core/app/ui/components/ImageSlider.vue'
+import InfoHint from '#layers/core/app/ui/components/InfoHint.vue'
 
 import { flatPath, localizedPath } from '../../../../shared/urls'
 import type { Advertisement } from '../../advertisement'
@@ -359,18 +369,26 @@ const confidenceNote = computed(() =>
 }
 
 .value-rank {
+  align-items: center;
   background: var(--accent-soft);
   border-radius: 8px;
   color: var(--accent);
+  display: flex;
   font-size: 13px;
   font-weight: 600;
+  gap: 8px;
+  justify-content: space-between;
   padding: 6px 10px;
 }
 
 .market {
+  align-items: center;
   border-radius: 8px;
+  display: flex;
   font-size: 13px;
   font-weight: 600;
+  gap: 8px;
+  justify-content: space-between;
   padding: 6px 10px;
 }
 .market-below {

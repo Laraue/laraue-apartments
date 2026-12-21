@@ -2,8 +2,10 @@ export const cardMessages = {
   en: {
     design: 'designer finish',
     driveMinutes: '{minutes} min by car',
+    gradeHint: 'The grade is set by a model that looks at the photos. It can be wrong.',
     marketHint:
       'The flats of the same area with a similar size (within 1.4 times) and a similar renovation grade.',
+    more: 'More information',
     new: 'New',
     next: 'Next photo',
     notGraded: 'Not graded',
@@ -22,8 +24,10 @@ export const cardMessages = {
   ru: {
     design: 'дизайнерский ремонт',
     driveMinutes: '{minutes} мин на машине',
+    gradeHint: 'Оценку ставит модель по фото. Она может ошибаться.',
     marketHint:
       'Квартиры того же района похожей площади (в пределах 1,4 раза) и с похожей оценкой ремонта.',
+    more: 'Подробнее',
     new: 'Новое',
     next: 'Следующее фото',
     notGraded: 'Не оценён',
