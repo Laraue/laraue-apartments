@@ -10,6 +10,14 @@ export interface ListingDeps {
   ) => Promise<Advertisement[]>
   loadAreas: () => Promise<Area[]>
   loadMetroStations: () => Promise<MetroStationOption[]>
+  loadStats: () => Promise<AnalysisStats>
+}
+
+// How much the models have looked at, for the numbers under the list.
+export interface AnalysisStats {
+  descriptionsRead: number
+  flats: number
+  photosAnalyzed: number
 }
 
 // What the route loaded before the page is shown, on the server for the first visit.
@@ -17,6 +25,8 @@ export interface ListingInitialData {
   advertisements: Advertisement[]
   areas: Area[]
   metroStations: MetroStationOption[]
+  // null when the API could not say: the numbers are left out, the list still works.
+  stats: AnalysisStats | null
 }
 
 export interface Area {

@@ -23,6 +23,9 @@ function createDeps(flats = 21): ListingDeps {
         { id: 1, name: 'Station A' },
       ]),
     ),
+    loadStats: vi.fn<ListingDeps['loadStats']>(() =>
+      Promise.resolve({ descriptionsRead: 2100, flats: 2268, photosAnalyzed: 24_800 }),
+    ),
   }
 }
 
@@ -34,6 +37,26 @@ describe('loadListingPageData', () => {
     expect(data?.district).toBeNull()
     expect(data?.filter.areas).toEqual([])
     expect(deps.loadAdvertisements).toHaveBeenCalledWith(data?.filter, 0, 21)
+  })
+
+  it('hands the numbers of the analysis to the page', async () => {
+    const data = await loadListingPageData(createDeps(), [], {})
+
+    expect(data?.initial.stats).toEqual({
+      descriptionsRead: 2100,
+      flats: 2268,
+      photosAnalyzed: 24_800,
+    })
+  })
+
+  it('shows the page without the numbers when the API cannot give them', async () => {
+    const deps = createDeps()
+    deps.loadStats = () => Promise.reject(new Error('down'))
+
+    const data = await loadListingPageData(deps, [], {})
+
+    expect(data?.initial.stats).toBeNull()
+    expect(data?.initial.advertisements).toHaveLength(21)
   })
 
   it('sorts the metro stations by name', async () => {

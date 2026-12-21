@@ -2,6 +2,7 @@
   <article class="card">
     <ImageSlider
       :alt="title"
+      :captions="photoCaptions"
       :images="advertisement.images"
       :next-label="t('next')"
       :previous-label="t('previous')">
@@ -111,6 +112,16 @@
         </li>
       </ul>
 
+      <ul
+        v-if="riskNotes.length"
+        class="risk-notes">
+        <li
+          v-for="note in riskNotes"
+          :key="note">
+          {{ note }}
+        </li>
+      </ul>
+
       <p
         v-if="advertisement.isDesign || confidenceNote"
         class="card-note">
@@ -186,7 +197,8 @@ import {
   isNew,
   maxRenovationRating,
 } from '../../advertisementFormat'
-import { getTagBadges } from '../../advertisementTags'
+import { getRiskNotes, getTagBadges } from '../../advertisementTags'
+import { getPhotoCaption } from '../../photoKinds'
 import AiMark from '../AiMark/AiMark.vue'
 import DescriptionText from '../DescriptionText/DescriptionText.vue'
 import { cardMessages } from './AdvertisementCard.i18n'
@@ -211,6 +223,13 @@ const pageUrl = computed(() =>
   new URL(localizedPath(flatPath(props.advertisement), locale.value), siteUrl).toString(),
 )
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
+const riskNotes = computed(() => getRiskNotes(props.advertisement, locale.value))
+// What the model saw on each photo: only the flat page shows it, the list does not carry it.
+const photoCaptions = computed(() =>
+  props.linkToFlat
+    ? []
+    : props.advertisement.images.map((image) => getPhotoCaption(image, locale.value)),
+)
 const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
 const verdict = computed(() => getPriceVerdict(props.advertisement))
 const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
@@ -413,6 +432,18 @@ const confidenceNote = computed(() =>
   font-weight: 600;
   padding: 3px 8px;
 }
+.risk-notes {
+  background: color-mix(in srgb, var(--grade-mid) 10%, #fff);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  display: grid;
+  font-size: 12.5px;
+  gap: 4px;
+  line-height: 1.4;
+  list-style: none;
+  padding: 8px 10px;
+}
+
 .tag-ai {
   align-items: center;
   display: flex;

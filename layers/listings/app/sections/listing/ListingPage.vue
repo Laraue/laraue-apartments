@@ -100,6 +100,10 @@
       </section>
     </div>
 
+    <AnalysisStats
+      v-if="initial.stats"
+      :stats="initial.stats" />
+
     <nav
       :aria-label="t('browse')"
       class="browse">
@@ -155,6 +159,7 @@ import type { DescriptionTag } from '../../shared/advertisementTags'
 import { getTagLabel } from '../../shared/advertisementTags'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
 import { clearActiveFilter, clearAllFilters, getActiveFilters } from './activeFilters'
+import AnalysisStats from './components/AnalysisStats/AnalysisStats.vue'
 import ActiveFilters from './components/FilterBar/ActiveFilters.vue'
 import { filterMessages } from './components/FilterBar/FilterBar.i18n'
 import FilterBar from './components/FilterBar/FilterBar.vue'

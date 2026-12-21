@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getTagBadges } from './advertisementTags'
+import { getRiskNotes, getTagBadges } from './advertisementTags'
 
 describe('getTagBadges', () => {
   it('shows nothing until the description was analyzed', () => {
@@ -47,5 +47,35 @@ describe('getTagBadges', () => {
     const [badge] = getTagBadges({ isTextAnalyzed: true, tags: ['installment_plan'] }, 'ru')
 
     expect(badge?.label).toBe('Рассрочка')
+  })
+})
+
+describe('getRiskNotes', () => {
+  it('says nothing until the description was analyzed', () => {
+    expect(getRiskNotes({ isTextAnalyzed: false, tags: ['rented_out'] }, 'en')).toEqual([])
+  })
+
+  it('says nothing for neutral tags', () => {
+    expect(
+      getRiskNotes({ isTextAnalyzed: true, tags: ['urgent_sale', 'furniture_included'] }, 'en'),
+    ).toEqual([])
+  })
+
+  it('has a sentence for each risky tag, in the order of the badges', () => {
+    const notes = getRiskNotes(
+      { isTextAnalyzed: true, tags: ['rented_out', 'urgent_sale', 'not_built_yet'] },
+      'en',
+    )
+
+    expect(notes).toEqual([
+      'The description says the flat is not built yet. The photos may be renderings, so the grade is marked uncertain.',
+      'Rented out: the flat has tenants.',
+    ])
+  })
+
+  it('has the same sentences in Russian', () => {
+    expect(getRiskNotes({ isTextAnalyzed: true, tags: ['installment_plan'] }, 'ru')).toEqual([
+      'Рассрочка: цену выплачивают частями.',
+    ])
   })
 })

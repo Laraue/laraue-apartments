@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { orderings } from './components/FilterBar/filterOptions'
 import { applyListingQuery, bestValueSort, createListingFilter } from './listingFilter'
 
+const readTags = (tags: string) => applyListingQuery(createListingFilter(), { tags }).tags
+
 const readTrusted = (trusted: string) =>
   applyListingQuery(createListingFilter(), { trusted }).trusted
 
@@ -49,12 +51,10 @@ describe('applyListingQuery', () => {
   })
 
   it('reads the tags of the address, skipping names the site does not offer', () => {
-    const read = (tags: string) => applyListingQuery(createListingFilter(), { tags }).tags
-
-    expect(read('owner_direct,urgent_sale')).toEqual(['owner_direct', 'urgent_sale'])
-    expect(read('owner_direct,owner_direct')).toEqual(['owner_direct'])
-    expect(read('rented_out,nonsense,furniture_included')).toEqual(['furniture_included'])
-    expect(read('')).toEqual([])
+    expect(readTags('owner_direct,urgent_sale')).toEqual(['owner_direct', 'urgent_sale'])
+    expect(readTags('owner_direct,owner_direct')).toEqual(['owner_direct'])
+    expect(readTags('rented_out,nonsense,furniture_included')).toEqual(['furniture_included'])
+    expect(readTags('')).toEqual([])
   })
 
   it('keeps a filter that is already on when the address does not say', () => {

@@ -8,6 +8,8 @@ import { buildFlatHeading, buildFlatSeo } from './flatSeo'
 
 const origin = 'https://apartments.laraue.com'
 
+const photo = (url: string) => ({ grade: null, kind: null, url })
+
 function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
   return {
     address: null,
@@ -20,7 +22,7 @@ function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
     floorNumber: 3,
     houseNumber: null,
     id: 48_213,
-    images: [{ url: 'https://img.test/1.jpg' }, { url: 'https://img.test/2.jpg' }],
+    images: [photo('https://img.test/1.jpg'), photo('https://img.test/2.jpg')],
     isDesign: false,
     isTextAnalyzed: false,
     link: 'https://source.test/1',
@@ -112,7 +114,7 @@ describe('buildFlatSeo', () => {
   })
 
   it('gives search engines five photos at most', () => {
-    const images = Array.from({ length: 9 }, (_, i) => ({ url: `https://img.test/${i}.jpg` }))
+    const images = Array.from({ length: 9 }, (_, i) => photo(`https://img.test/${i}.jpg`))
     const { product } = writeJsonLd(createFlat({ images }))
 
     expect(product.image).toHaveLength(5)

@@ -6,6 +6,7 @@ import type { ApartmentsClient } from './apartmentsClient'
 
 export type AdvertisementDto = components['schemas']['AdvertisementDto']
 export type AdvertisementFilterDto = components['schemas']['Filter']
+export type AdvertisementStatsDto = components['schemas']['AdvertisementStatsDto']
 export type AreaDto = components['schemas']['AreaDto']
 export type ListAdvertisementsRequestDto = components['schemas']['GetAdvertisementsRequest']
 export type MetroStationOptionDto = components['schemas']['MetroStationData']
@@ -50,6 +51,9 @@ export function createApartmentsApi(client: ApartmentsClient) {
       }
       throw new Error(`The apartments API answered ${response.status} for flat ${id}`)
     },
+    // How much the site has analyzed, for the numbers under the list.
+    getStats: async () =>
+      readData('advertisements/stats', await client.GET('/api/advertisements/stats')),
     listAdvertisements: async (request: ListAdvertisementsRequestDto) => {
       const answer = await client.POST('/api/advertisements/list', { body: request })
       return readData('advertisements/list', answer).data ?? []
