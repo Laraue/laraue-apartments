@@ -65,6 +65,11 @@ px between rows, 12 px between cards, 14 px of card padding.
   `--border-hover` on hover. Parts, top to bottom: image slider (200 px high) with badges, body
   (price, title link, address, metro, stats, market-price chip, seller condition, renovation rating
   with its bar, collapsible description), footer with the dates.
+- **Tag badges** (`card-tags` in the card): what the description says, found by a model, for a flat
+  whose description was analyzed. Risky tags (not built yet, installment plan, extras priced
+  separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others
+  (urgent sale, from the owner, furnished) use `--pill-bg` and `--text-dim`. Risky first. A flat
+  that was not analyzed shows none, so no badge never says "no risks".
 - **Image slider** (`ImageSlider.vue` in the UI kit): cross-fading images, dots, previous/next
   buttons and a slot for badges.
 - **Empty and loading states**: centred, 14 px, `--text-muted`, with a 32 px emoji above.

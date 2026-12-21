@@ -21,7 +21,7 @@ describe('toAdvertisement', () => {
     id: 42,
     images: [{ url: 'https://example.test/1.jpg' }],
     isDesign: false,
-    isTextAnalyzed: false,
+    isTextAnalyzed: true,
     link: 'https://example.test/flat/1',
     metroStations: [
       { color: '#ff0000', distanceInMinutes: 5, distanceType: 0, id: 1, name: 'Vake' },
@@ -38,6 +38,7 @@ describe('toAdvertisement', () => {
     square: 65,
     squareMeterPrice: 1538,
     subdistrict: null,
+    tags: ['rented_out'],
     totalFloorsNumber: 9,
     totalPrice: 100_000,
     updatedAt: '2026-12-02T00:00:00Z',
@@ -53,6 +54,12 @@ describe('toAdvertisement', () => {
     })
     expect(advertisement).not.toHaveProperty('crawledAt')
     expect(advertisement).not.toHaveProperty('realSquareMeterPrice')
+  })
+
+  it('keeps the tags and whether the description was analyzed; no tags become an empty list', () => {
+    expect(toAdvertisement(dto)).toMatchObject({ isTextAnalyzed: true, tags: ['rented_out'] })
+    expect(toAdvertisement({ ...dto, tags: null }).tags).toEqual([])
+    expect(toAdvertisement({ ...dto, tags: undefined }).tags).toEqual([])
   })
 
   it('copies the photos and the metro stations', () => {

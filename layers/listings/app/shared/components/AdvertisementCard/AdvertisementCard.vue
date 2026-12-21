@@ -86,6 +86,19 @@
         </li>
       </ul>
 
+      <ul
+        v-if="tagBadges.length"
+        class="card-tags"
+        :title="t('tagsHint')">
+        <li
+          v-for="badge in tagBadges"
+          :key="badge.name"
+          class="tag"
+          :class="{ 'tag-risky': badge.risky }">
+          {{ badge.label }}
+        </li>
+      </ul>
+
       <p
         v-if="advertisement.isDesign || confidenceNote"
         class="card-note">
@@ -155,6 +168,7 @@ import {
   isNew,
   maxRenovationRating,
 } from '../../advertisementFormat'
+import { getTagBadges } from '../../advertisementTags'
 import { cardMessages } from './AdvertisementCard.i18n'
 
 const props = withDefaults(
@@ -169,6 +183,7 @@ const props = withDefaults(
 const { locale, t, tp } = useI18n(cardMessages)
 
 const title = computed(() => getTitle(props.advertisement, locale.value))
+const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
 const verdict = computed(() => getPriceVerdict(props.advertisement))
 const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
 const gradeLevel = computed(() => getGradeLevel(props.advertisement.renovationRating ?? 0))
@@ -344,6 +359,26 @@ const confidenceNote = computed(() =>
   font-size: 13px;
   gap: 6px;
   padding: 5px 10px;
+}
+
+/* What the description says: risky tags are amber like the middle grade, the others are quiet. */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+.tag {
+  background: var(--pill-bg);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+}
+.tag-risky {
+  background: color-mix(in srgb, var(--grade-mid) 12%, #fff);
+  color: var(--grade-mid);
 }
 
 .card-note,
