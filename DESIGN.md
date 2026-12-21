@@ -79,6 +79,12 @@ px between rows, 12 px between cards, 14 px of card padding.
   The text carries `lang` (`ka`, `ru` or `en`) from the script of its letters. The page of the flat
   shows the whole text with no clamp and no "Show more". Chrome's on-device translator is not used:
   it cannot translate Georgian, the language of two thirds of the texts.
+- **Dates** (`card-dates` in the card footer): one short text instead of two full dates, relative to
+  the moment the card is shown: "Updated 3 days ago", "yesterday", "today"; days up to 30, then
+  months, then years, worded by `Intl.RelativeTimeFormat`. A flat published 30 or more days before
+  its last update (it has been for sale long) says so first: "Listed 2 months ago · updated 3 days
+  ago". The exact dates are in the tooltip (`title`) and in `<time datetime>`; a phone has no
+  tooltip.
 - **Tag badges** (`card-tags` in the card): what the description says, found by a model, for a flat
   whose description was analyzed. Risky tags (not built yet, installment plan, extras priced
   separately, rented out) are amber like the middle grade (`--grade-mid` on a 12% mix); the others

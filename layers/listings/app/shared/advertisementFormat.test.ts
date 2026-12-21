@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import type { Advertisement } from './advertisement'
 import { RatingConfidence } from './advertisement'
 import {
+  formatAge,
   formatDate,
   formatMoney,
   formatNumber,
   getAddressString,
+  getAgeLabel,
   getConfidenceTitle,
   getPriceComparison,
   getPriceDifference,
@@ -216,5 +218,107 @@ describe('value position', () => {
       'Top 4% for grade and price in Saburtalo (25)',
     )
     expect(getValuePosition(ranked(0.96), 'ru')).toBe('Топ 4% по ремонту и цене в Saburtalo (25)')
+  })
+})
+
+describe('formatAge', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z')
+  const daysAgo = (days: number) => new Date(now - days * 24 * 60 * 60 * 1000).toISOString()
+
+  it('says today, yesterday and the number of days', () => {
+    expect(formatAge(daysAgo(0.2), now, 'en')).toBe('today')
+    expect(formatAge(daysAgo(1), now, 'en')).toBe('yesterday')
+    expect(formatAge(daysAgo(3), now, 'en')).toBe('3 days ago')
+    expect(formatAge(daysAgo(29), now, 'en')).toBe('29 days ago')
+  })
+
+  it('counts months from 30 days and years from 365', () => {
+    expect(formatAge(daysAgo(30), now, 'en')).toBe('last month')
+    expect(formatAge(daysAgo(65), now, 'en')).toBe('2 months ago')
+    expect(formatAge(daysAgo(364), now, 'en')).toBe('12 months ago')
+    expect(formatAge(daysAgo(365), now, 'en')).toBe('last year')
+    expect(formatAge(daysAgo(800), now, 'en')).toBe('2 years ago')
+  })
+
+  it('writes Russian with the right forms', () => {
+    expect(formatAge(daysAgo(0.2), now, 'ru')).toBe('сегодня')
+    expect(formatAge(daysAgo(1), now, 'ru')).toBe('вчера')
+    expect(formatAge(daysAgo(3), now, 'ru')).toBe('3 дня назад')
+    expect(formatAge(daysAgo(5), now, 'ru')).toBe('5 дней назад')
+    expect(formatAge(daysAgo(65), now, 'ru')).toBe('2 месяца назад')
+  })
+
+  it('calls a date in the future today', () => {
+    expect(formatAge(daysAgo(-2), now, 'en')).toBe('today')
+  })
+})
+
+describe('getAgeLabel', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z')
+
+  it('says only when the flat was updated, when it was published the same day', () => {
+    const label = getAgeLabel(
+      advertisement({ publishedAt: '2026-12-18T09:00:00Z', updatedAt: '2026-12-18T10:00:00Z' }),
+      now,
+      'en',
+    )
+
+    expect(label).toEqual({
+      listed: null,
+      title: 'Published 12/18/2026 · Updated 12/18/2026',
+      updated: 'Updated 3 days ago',
+    })
+  })
+
+  it('does not call a listing old when the update came 29 days after the publication', () => {
+    const label = getAgeLabel(
+      advertisement({ publishedAt: '2026-11-19T12:00:00Z', updatedAt: '2026-12-18T12:00:00Z' }),
+      now,
+      'en',
+    )
+
+    expect(label.listed).toBeNull()
+  })
+
+  it('says how long the flat has been for sale when the update came 30 days after the publication', () => {
+    const label = getAgeLabel(
+      advertisement({ publishedAt: '2026-10-19T12:00:00Z', updatedAt: '2026-12-18T12:00:00Z' }),
+      now,
+      'en',
+    )
+
+    expect(label).toEqual({
+      listed: 'Listed 2 months ago',
+      title: 'Published 10/19/2026 · Updated 12/18/2026',
+      updated: 'updated 3 days ago',
+    })
+  })
+
+  it('says the same in Russian', () => {
+    const label = getAgeLabel(
+      advertisement({ publishedAt: '2026-10-19T12:00:00Z', updatedAt: '2026-12-18T12:00:00Z' }),
+      now,
+      'ru',
+    )
+
+    expect(label).toEqual({
+      listed: 'Размещено 2 месяца назад',
+      title: 'Опубликовано 19.10.2026 · Обновлено 18.12.2026',
+      updated: 'обновлено 3 дня назад',
+    })
+  })
+
+  it('has only the update when the publication date is not known', () => {
+    const label = getAgeLabel(
+      advertisement({ publishedAt: null, updatedAt: '2026-12-20T12:00:00Z' }),
+      now,
+      'en',
+    )
+
+    expect(label).toEqual({
+      listed: null,
+      title: 'Updated 12/20/2026',
+      updated: 'Updated yesterday',
+    })
   })
 })

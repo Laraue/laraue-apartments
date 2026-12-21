@@ -131,11 +131,16 @@
     </div>
 
     <div class="card-footer">
-      <span class="card-dates">
-        <span v-if="advertisement.publishedAt">
-          {{ t('published', { date: formatDate(advertisement.publishedAt, locale) }) }}
-        </span>
-        <span>{{ t('updated', { date: formatDate(advertisement.updatedAt, locale) }) }}</span>
+      <span
+        class="card-dates"
+        :title="age.title">
+        <time
+          v-if="advertisement.publishedAt && age.listed"
+          :datetime="advertisement.publishedAt">
+          {{ age.listed }}
+        </time>
+        <span v-if="age.listed">·</span>
+        <time :datetime="advertisement.updatedAt">{{ age.updated }}</time>
       </span>
       <a
         class="source-link"
@@ -162,10 +167,10 @@ import { flatPath, localizedPath } from '../../../../shared/urls'
 import type { Advertisement } from '../../advertisement'
 import { RatingConfidence } from '../../advertisement'
 import {
-  formatDate,
   formatMoney,
   formatNumber,
   getAddressString,
+  getAgeLabel,
   getConfidenceTitle,
   getGradeLevel,
   getPriceComparison,
@@ -192,6 +197,8 @@ const props = withDefaults(
 const { locale, t, tp } = useI18n(cardMessages)
 
 const title = computed(() => getTitle(props.advertisement, locale.value))
+// The dates in a few words, relative to the time the card is shown.
+const age = computed(() => getAgeLabel(props.advertisement, Date.now(), locale.value))
 // The page of the flat in the language of the site: a translation of the description opens it.
 const siteUrl = useRuntimeConfig().public.siteUrl
 const pageUrl = computed(() =>
@@ -433,7 +440,7 @@ const confidenceNote = computed(() =>
 .card-dates {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 2px 6px;
 }
 .source-link {
   align-items: center;
