@@ -50,18 +50,31 @@ const riskNoteMessages = {
     extras_priced_separately:
       'Extras priced separately: parking or storage cost more than the listed price.',
     installment_plan: 'Installment plan: the price is paid in parts.',
-    not_built_yet:
-      'The description says the flat is not built yet. The photos may be renderings, so the grade is marked uncertain.',
+    not_built_yet: 'Not built yet: the photos may be renderings, so the grade is marked uncertain.',
     rented_out: 'Rented out: the flat has tenants.',
   },
   ru: {
     extras_priced_separately: 'Доплаты отдельно: парковка или кладовая стоят сверх указанной цены.',
     installment_plan: 'Рассрочка: цену выплачивают частями.',
     not_built_yet:
-      'В описании сказано, что квартира ещё не достроена. Фото могут быть визуализациями, поэтому оценка помечена как неточная.',
+      'Ещё не достроен: фото могут быть визуализациями, поэтому оценка помечена как неточная.',
     rented_out: 'Сдана в аренду: в квартире живут арендаторы.',
   },
 } satisfies Record<Locale, Record<(typeof riskyNames)[number], string>>
+
+// What a neutral tag says, in a sentence, for the hint of its badge.
+const neutralNoteMessages = {
+  en: {
+    furniture_included: 'Furnished: the description says the furniture stays with the flat.',
+    owner_direct: 'From the owner: the description says there is no agent.',
+    urgent_sale: 'Urgent sale: the owner is in a hurry, so the price may be open to discussion.',
+  },
+  ru: {
+    furniture_included: 'С мебелью: в описании сказано, что мебель остаётся в квартире.',
+    owner_direct: 'От собственника: в описании сказано, что без посредников.',
+    urgent_sale: 'Срочная продажа: хозяин спешит, поэтому о цене можно договориться.',
+  },
+} satisfies Record<Locale, Record<(typeof neutralNames)[number], string>>
 
 export interface TagBadge {
   label: string
@@ -72,6 +85,14 @@ export interface TagBadge {
 // The text of one tag, as on the badge of a card.
 export function getTagLabel(name: DescriptionTag, locale: Locale): string {
   return createTranslator(tagMessages, locale).t(name)
+}
+
+// What a tag says, in a sentence: for a risky tag what it means for a buyer, for a neutral one what
+// the description claims. The hint of the badge shows it.
+export function getTagNote(name: DescriptionTag, locale: Locale): string {
+  return riskySet.has(name)
+    ? riskNoteMessages[locale][name as (typeof riskyNames)[number]]
+    : neutralNoteMessages[locale][name as (typeof neutralNames)[number]]
 }
 
 // One sentence for each risky tag of a flat whose description was analyzed, in the order of the

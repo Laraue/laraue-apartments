@@ -49,6 +49,10 @@ export const advertisementMessages = {
     flat: 'Flat',
     flatRooms: '{rooms}-room flat',
     listedAgo: 'Listed {when}',
+    priceCheckHigh:
+      'The price is {percent}% above {flats} in {area}. That is too far to be real: it may be a mistake, a missing area or a price for something else. Check the listing.',
+    priceCheckLow:
+      'The price is {percent}% below {flats} in {area}. That is too far to be a discount: it may be a rent, a price per square metre or a mistake. Check the listing.',
     publishedOn: 'Published {date}',
     rankedFlats: 'ranked flat|ranked flats',
     similarFlats: 'similar flat|similar flats',
@@ -68,6 +72,10 @@ export const advertisementMessages = {
     flat: 'Студия',
     flatRooms: '{rooms}-комнатная квартира',
     listedAgo: 'Размещено {when}',
+    priceCheckHigh:
+      'Цена на {percent}% выше, чем у {flats} района {area}. Это слишком много, чтобы быть правдой: возможна ошибка или цена указана за другое. Проверьте объявление.',
+    priceCheckLow:
+      'Цена на {percent}% ниже, чем у {flats} района {area}. Это слишком много для скидки: возможно, это аренда, цена за м² или ошибка. Проверьте объявление.',
     publishedOn: 'Опубликовано {date}',
     rankedFlats: 'оценённой квартиры|оценённых квартир|оценённых квартир',
     similarFlats: 'похожей квартиры|похожих квартир|похожих квартир',
@@ -161,10 +169,27 @@ export function getPriceVerdict(item: Advertisement): 'above' | 'below' | 'same'
   return difference < 0 ? 'below' : 'above'
 }
 
-// The price against similar flats as a short badge: "−38%" below, "+12%" above; `null` when there
-// is nothing to compare or the price is the same. The sentence is in `getPriceComparison`.
-export function getPriceBadge(item: Advertisement): null | string {
+// A price this far from similar flats is not a discount or a premium but most likely a mistake: a
+// rent, a price per square metre, a missing digit. The low edge is the one the ranking uses
+// (`ValueScoreCalculator.SuspiciousDiscount`), so a flat the ranking left out is flagged here too.
+const suspiciousPriceRatio = { high: 2, low: 0.5 }
+
+export function getPriceCheck(item: Advertisement): 'high' | 'low' | null {
   if (!item.predictedMarketPrice) {
+    return null
+  }
+  const ratio = item.totalPrice / item.predictedMarketPrice
+  if (ratio <= suspiciousPriceRatio.low) {
+    return 'low'
+  }
+  return ratio >= suspiciousPriceRatio.high ? 'high' : null
+}
+
+// The price against similar flats as a short badge: "−38%" below, "+12%" above; `null` when there
+// is nothing to compare, the price is the same, or it is too far to believe (`getPriceCheck`). The
+// sentence is in `getPriceComparison`.
+export function getPriceBadge(item: Advertisement): null | string {
+  if (!item.predictedMarketPrice || getPriceCheck(item) !== null) {
     return null
   }
   const difference = getPriceDifference(item)
@@ -172,6 +197,21 @@ export function getPriceBadge(item: Advertisement): null | string {
     return null
   }
   return `${difference < 0 ? '−' : '+'}${Math.abs(difference)}%`
+}
+
+// Why a price that is too far from similar flats is flagged; `null` when it is not.
+export function getPriceCheckNote(item: Advertisement, locale: Locale): null | string {
+  const check = getPriceCheck(item)
+  if (check === null) {
+    return null
+  }
+  const { t, tp } = createTranslator(advertisementMessages, locale)
+  return t(check === 'low' ? 'priceCheckLow' : 'priceCheckHigh', {
+    area: item.comparedArea ?? '',
+    flats: tp('similarFlats', item.comparedFlatsCount ?? 0),
+    // a price of 600 against 112,000 is 99.5% below: "100% below" would read as free
+    percent: Math.min(99, Math.abs(getPriceDifference(item))),
+  })
 }
 
 export function getPriceComparison(item: Advertisement, locale: Locale): string {

@@ -15,6 +15,7 @@ import type { Advertisement } from '../../shared/advertisement'
 import {
   formatMoney,
   formatNumber,
+  getPriceCheck,
   getPriceComparison,
   getTitle,
 } from '../../shared/advertisementFormat'
@@ -46,7 +47,9 @@ export function buildFlatSeo(flat: Advertisement, locale: Locale): PageSeo {
       total: flat.totalFloorsNumber,
     }),
     flat.renovationRating === null ? null : t('rating', { rating: flat.renovationRating }),
-    flat.predictedMarketPrice ? `${getPriceComparison(flat, locale)}.` : null,
+    flat.predictedMarketPrice && !getPriceCheck(flat)
+      ? `${getPriceComparison(flat, locale)}.`
+      : null,
   ]
 
   const description = parts.filter(Boolean).join(' ')

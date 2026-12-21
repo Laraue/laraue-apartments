@@ -27,11 +27,14 @@
           class="grade"
           :class="`grade-${gradeLevel}`">
           <span class="grade-label">
-            {{ t('renovation') }}
-            <AiMark />
-            <InfoHint :label="t('more')">
-              <span>{{ t('gradeHint') }}</span>
-              <span v-if="confidenceNote">{{ t('renovation') }}: {{ confidenceNote }}</span>
+            <InfoHint :label="t('renovation')">
+              <template #trigger><AppIcon name="paint-roller" /></template>
+              <strong>{{ t('renovation') }}</strong>
+              <span class="hint-ai">
+                <AiMark />
+                {{ t('gradeHint') }}
+              </span>
+              <span v-if="confidenceNote">{{ confidenceNote }}</span>
             </InfoHint>
           </span>
           <span class="grade-value">
@@ -48,7 +51,7 @@
       </h2>
 
       <ul
-        v-if="valueBadge || priceBadge"
+        v-if="valueBadge || priceCheckNote"
         class="value-badges">
         <li v-if="valueBadge">
           <span class="value-badge">{{ valueBadge }}</span>
@@ -57,12 +60,45 @@
             <span>{{ t('valueHint') }}</span>
           </InfoHint>
         </li>
-        <li v-if="priceBadge">
-          <span class="value-badge">{{ priceBadge }}</span>
+        <li
+          v-if="priceCheckNote"
+          class="value-badge-check">
+          <AppIcon name="warning" />
+          <span class="value-badge">{{ t('priceCheck') }}</span>
           <InfoHint :label="t('more')">
-            <strong>{{ getPriceComparison(advertisement, locale) }}</strong>
-            <span>{{ t('marketHint') }}</span>
+            <strong>{{ priceCheckNote }}</strong>
           </InfoHint>
+        </li>
+      </ul>
+
+      <ul
+        v-if="tagBadges.length"
+        class="card-tags"
+        :title="t('tagsHint')">
+        <li
+          v-if="!linkToFlat"
+          class="tag-ai">
+          <AiMark />
+        </li>
+        <li
+          v-for="badge in tagBadges"
+          :key="badge.name"
+          class="tag"
+          :class="{ 'tag-risky': badge.risky, 'tag-icon': linkToFlat }">
+          <InfoHint
+            v-if="linkToFlat"
+            :label="badge.label">
+            <template #trigger><AppIcon :name="tagIcons[badge.name]" /></template>
+            <span>{{ getTagNote(badge.name, locale) }}</span>
+            <span class="hint-ai">
+              <AiMark />
+              {{ t('tagsHint') }}
+            </span>
+          </InfoHint>
+          <template v-else>
+            <AppIcon :name="tagIcons[badge.name]" />
+            {{ badge.label }}
+          </template>
         </li>
       </ul>
 
@@ -73,9 +109,13 @@
       <p
         v-if="advertisement.metroStations[0]"
         class="metro-row">
-        <span
-          class="metro-dot"
-          :style="{ background: advertisement.metroStations[0].color }"></span>
+        <AppIcon
+          name="subway"
+          :style="
+            advertisement.metroStations[0].color
+              ? { color: advertisement.metroStations[0].color }
+              : undefined
+          " />
         {{ advertisement.metroStations[0].name }} ·
         {{
           t(advertisement.metroStations[0].distanceType == 0 ? 'walkMinutes' : 'driveMinutes', {
@@ -85,6 +125,19 @@
       </p>
 
       <ul class="card-stats">
+        <li
+          v-if="priceBadge"
+          class="price-chip"
+          :class="`price-chip-${priceVerdict}`">
+          <InfoHint :label="t('more')">
+            <template #trigger>
+              <AppIcon :name="priceVerdict === 'below' ? 'trend-down' : 'trend-up'" />
+            </template>
+            <strong>{{ getPriceComparison(advertisement, locale) }}</strong>
+            <span>{{ t('marketHint') }}</span>
+          </InfoHint>
+          <span class="value-badge">{{ priceBadge }}</span>
+        </li>
         <li>
           <AppIcon name="area" />
           {{ formatNumber(advertisement.square, locale) }} {{ t('squareUnit') }}
@@ -96,31 +149,6 @@
         <li>
           <AppIcon name="building" />
           {{ advertisement.floorNumber }}/{{ advertisement.totalFloorsNumber }}
-        </li>
-      </ul>
-
-      <ul
-        v-if="tagBadges.length"
-        class="card-tags"
-        :title="t('tagsHint')">
-        <li class="tag-ai"><AiMark /></li>
-        <li
-          v-for="badge in tagBadges"
-          :key="badge.name"
-          class="tag"
-          :class="{ 'tag-risky': badge.risky }">
-          {{ badge.label }}
-        </li>
-        <li
-          v-if="riskNotes.length && linkToFlat"
-          class="tag-ai">
-          <InfoHint :label="t('more')">
-            <span
-              v-for="note in riskNotes"
-              :key="note">
-              {{ note }}
-            </span>
-          </InfoHint>
         </li>
       </ul>
 
@@ -183,6 +211,7 @@ import { computed } from 'vue'
 
 import { NuxtLink } from '#components'
 import { useI18n } from '#layers/core/app/i18n/useI18n'
+import type { IconName } from '#layers/core/app/ui/components/AppIcon.vue'
 import AppIcon from '#layers/core/app/ui/components/AppIcon.vue'
 import ImageSlider from '#layers/core/app/ui/components/ImageSlider.vue'
 import InfoHint from '#layers/core/app/ui/components/InfoHint.vue'
@@ -199,6 +228,8 @@ import {
   getGradeLevel,
   getPriceComparison,
   getPriceBadge,
+  getPriceCheckNote,
+  getPriceVerdict,
   getSellerState,
   getTitle,
   getValueBadge,
@@ -206,7 +237,8 @@ import {
   isNew,
   maxRenovationRating,
 } from '../../advertisementFormat'
-import { getRiskNotes, getTagBadges } from '../../advertisementTags'
+import type { DescriptionTag } from '../../advertisementTags'
+import { getRiskNotes, getTagBadges, getTagNote } from '../../advertisementTags'
 import { getPhotoCaption } from '../../photoKinds'
 import AiMark from '../AiMark/AiMark.vue'
 import DescriptionText from '../DescriptionText/DescriptionText.vue'
@@ -231,6 +263,16 @@ const siteUrl = useRuntimeConfig().public.siteUrl
 const pageUrl = computed(() =>
   new URL(localizedPath(flatPath(props.advertisement), locale.value), siteUrl).toString(),
 )
+// The icon of a tag. In the list it is all the tag shows, so each one has its own.
+const tagIcons: Record<DescriptionTag, IconName> = {
+  extras_priced_separately: 'coin-plus',
+  furniture_included: 'sofa',
+  installment_plan: 'calendar',
+  not_built_yet: 'hard-hat',
+  owner_direct: 'key',
+  rented_out: 'user',
+  urgent_sale: 'clock',
+}
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
 const riskNotes = computed(() => getRiskNotes(props.advertisement, locale.value))
 // What the model saw on each photo: only the flat page shows it, the list does not carry it.
@@ -242,6 +284,8 @@ const photoCaptions = computed(() =>
 const valuePosition = computed(() => getValuePosition(props.advertisement, locale.value))
 const valueBadge = computed(() => getValueBadge(props.advertisement, locale.value))
 const priceBadge = computed(() => getPriceBadge(props.advertisement))
+const priceVerdict = computed(() => getPriceVerdict(props.advertisement))
+const priceCheckNote = computed(() => getPriceCheckNote(props.advertisement, locale.value))
 const sellerState = computed(() => getSellerState(props.advertisement, locale.value))
 const gradeLevel = computed(() => getGradeLevel(props.advertisement.renovationRating ?? 0))
 // Why the grade may be off: said only when the photos did not show the kitchen and the bathroom.
@@ -304,19 +348,30 @@ const confidenceNote = computed(() =>
   font-size: 13px;
   margin-top: 4px;
 }
+/* The price against similar flats, the first chip of the stats: green below, red above. */
+.card-stats li.price-chip-below {
+  background: color-mix(in srgb, var(--grade-high) 10%, #fff);
+  color: var(--grade-high);
+}
+.card-stats li.price-chip-above {
+  background: color-mix(in srgb, var(--grade-low) 10%, #fff);
+  color: var(--grade-low);
+}
+.price-chip :deep(.hint-button),
+.price-chip :deep(.hint-button:hover) {
+  color: inherit;
+}
 
 /* The grade is the point of the site: a large coloured badge beside the price. */
 .grade {
+  align-items: center;
   background: color-mix(in srgb, var(--grade-colour) 12%, #fff);
   border-radius: var(--radius-sm);
   color: var(--grade-colour);
   display: flex;
   flex: none;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 84px;
-  padding: 6px 10px 8px;
-  text-align: right;
+  gap: 8px;
+  padding: 8px 12px;
 }
 .grade-high {
   --grade-colour: var(--grade-high);
@@ -335,10 +390,10 @@ const confidenceNote = computed(() =>
   color: var(--grade-colour);
 }
 .grade-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  display: flex;
+}
+.grade :deep(.hint-button) {
+  color: var(--grade-colour);
 }
 .grade-value {
   font-size: 24px;
@@ -375,14 +430,18 @@ const confidenceNote = computed(() =>
 .value-badges li {
   align-items: center;
   background: var(--pill-bg);
-  border-radius: 999px;
+  border-radius: 8px;
   display: flex;
   gap: 6px;
-  padding: 5px 10px 5px 12px;
+  padding: 5px 10px;
+}
+.value-badges li.value-badge-check {
+  background: color-mix(in srgb, var(--grade-mid) 12%, #fff);
+  color: var(--grade-mid);
 }
 .value-badge {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .card-address,
@@ -392,12 +451,6 @@ const confidenceNote = computed(() =>
   display: flex;
   font-size: 13px;
   gap: 6px;
-}
-.metro-dot {
-  border-radius: 50%;
-  flex: none;
-  height: 10px;
-  width: 10px;
 }
 
 .card-stats {
@@ -424,12 +477,47 @@ const confidenceNote = computed(() =>
   list-style: none;
 }
 .tag {
-  background: var(--pill-bg);
-  border-radius: 6px;
-  color: var(--text-dim);
-  font-size: 12px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border-hover);
+  border-radius: 999px;
+  color: var(--text);
+  display: flex;
+  font-size: 13px;
   font-weight: 600;
-  padding: 3px 8px;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+}
+/* In the list a tag is only its icon; the tap opens the hint with the sentence. Risky tags are amber
+   circles, the advantages (the other tags) green ones. */
+.tag.tag-icon {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.tag-icon :deep(.hint) {
+  height: 28px;
+}
+.tag-icon :deep(.hint-button) {
+  background: color-mix(in srgb, var(--grade-high) 10%, #fff);
+  border: 1px solid color-mix(in srgb, var(--grade-high) 40%, #fff);
+  border-radius: 50%;
+  color: var(--grade-high);
+  font-size: 16px;
+  height: 28px;
+  width: 28px;
+}
+.tag-icon.tag-risky :deep(.hint-button) {
+  background: color-mix(in srgb, var(--grade-mid) 12%, #fff);
+  border-color: color-mix(in srgb, var(--grade-mid) 40%, #fff);
+  color: var(--grade-mid);
+}
+.tag-icon :deep(.hint-button)::after {
+  inset: -8px;
+}
+.tag-icon :deep(.hint-button:hover),
+.tag-icon :deep(.hint-button[aria-expanded='true']) {
+  border-color: var(--accent);
 }
 .risk-notes {
   background: color-mix(in srgb, var(--grade-mid) 10%, #fff);
@@ -443,12 +531,20 @@ const confidenceNote = computed(() =>
   padding: 8px 10px;
 }
 
+.hint-ai {
+  align-items: center;
+  color: var(--text-dim);
+  display: flex;
+  font-size: 12px;
+  gap: 6px;
+}
 .tag-ai {
   align-items: center;
   display: flex;
 }
 .tag-risky {
   background: color-mix(in srgb, var(--grade-mid) 12%, #fff);
+  border-color: color-mix(in srgb, var(--grade-mid) 40%, #fff);
   color: var(--grade-mid);
 }
 
