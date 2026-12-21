@@ -87,7 +87,7 @@ export default defineNuxtConfig({
     id: 'G-RGM3JHLBGL',
   },
 
-  // English at /..., Russian at /ru/... The language comes from the address only: no redirect by
+  // English at /..., Russian at /ru/..., Georgian at /ka/... The language comes from the address only: no redirect by
   // the browser's language, so crawlers and shared links always get the same page.
   i18n: {
     baseUrl: siteUrl,
@@ -96,6 +96,7 @@ export default defineNuxtConfig({
     locales: [
       { code: 'en', language: 'en-US', name: 'English' },
       { code: 'ru', language: 'ru-RU', name: 'Русский' },
+      { code: 'ka', language: 'ka-GE', name: 'ქართული' },
     ],
     strategy: 'prefix_except_default',
     vueI18n: fileURLToPath(new URL('./i18n.config.ts', import.meta.url)),
@@ -115,6 +116,7 @@ export default defineNuxtConfig({
   routeRules: {
     // The old address of the listing.
     '/': { redirect: { statusCode: 301, to: '/tbilisi' } },
+    '/ka': { redirect: { statusCode: 301, to: '/ka/tbilisi' } },
     '/ru': { redirect: { statusCode: 301, to: '/ru/tbilisi' } },
   },
 

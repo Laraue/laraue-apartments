@@ -14,12 +14,14 @@ export const defaultImagePath = '/og-image.png'
 
 export const defaultImageAlt = {
   en: 'Laraue Apartments: Tbilisi flats for sale, ranked by the finish seen on their photos',
+  ka: 'Laraue Apartments: გასაყიდი ბინები თბილისში, დალაგებული ფოტოებზე ხილული რემონტის ხარისხით',
   ru: 'Laraue Apartments: квартиры на продажу в Тбилиси, отсортированные по качеству ремонта на фото',
 }
 
 // The description of the site as a whole (the WebSite structured data), by language.
 export const siteDescriptions = {
   en: siteDescription,
+  ka: 'გასაყიდი ბინები თბილისში, საქართველო, დალაგებული ფოტოებზე ხილული რემონტის ხარისხით. ფილტრები ოთახების, რემონტისა და ფასის მიხედვით.',
   ru: 'Квартиры на продажу в Тбилиси, Грузия, отсортированные по качеству ремонта на фото. Фильтры по комнатам, ремонту и цене.',
 }
 

@@ -16,6 +16,10 @@ const { t } = useI18n({
     hint: 'Found by a model. It can be wrong.',
     text: 'AI',
   },
+  ka: {
+    hint: 'ნაპოვნია მოდელის მიერ. მას შეუძლია შეცდომა.',
+    text: 'AI',
+  },
   ru: {
     hint: 'Найдено моделью. Она может ошибаться.',
     text: 'ИИ',

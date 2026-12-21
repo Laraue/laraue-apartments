@@ -21,6 +21,28 @@ export const cardMessages = {
     viewOnSource: 'View on {source}',
     walkMinutes: '{minutes} min on foot',
   },
+  ka: {
+    design: 'დიზაინერული რემონტი',
+    driveMinutes: '{minutes} წთ მანქანით',
+    gradeHint: 'შეფასებას აყენებს მოდელი ფოტოების მიხედვით. მას შეუძლია შეცდომა.',
+    marketHint:
+      'შედარება იმავე რაიონის ბინებთან, რომლებიც ფართობით ახლოსაა (სხვაობა არაუმეტეს 1,4-ჯერ) და მსგავსი რემონტით.',
+    more: 'დეტალურად',
+    new: 'ახალი',
+    next: 'შემდეგი ფოტო',
+    previous: 'წინა ფოტო',
+    priceCheck: 'შეამოწმეთ ფასი',
+    renovation: 'რემონტი',
+    rooms: 'ოთახი | ოთახი',
+    seller: 'გამყიდველი მიუთითებს: {state}',
+    squareUnit: 'მ²',
+    studio: 'სტუდიო',
+    tagsHint: 'ნაპოვნია აღწერაში მოდელის მიერ, შეიძლება შეცდომა იყოს',
+    valueHint:
+      'ადგილს განსაზღვრავს რემონტი და ფასი თანაბრად. რისკიანი ბინები რეიტინგში არ მონაწილეობს.',
+    viewOnSource: 'გახსნა: {source}',
+    walkMinutes: '{minutes} წთ ფეხით',
+  },
   ru: {
     design: 'дизайнерский ремонт',
     driveMinutes: '{minutes} мин на машине',

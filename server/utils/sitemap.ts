@@ -9,7 +9,7 @@ import {
 } from '#layers/listings/shared/urls'
 
 // A sitemap file holds 50,000 addresses at most (and 50 MB). Each flat is listed once for every
-// language, so 10,000 flats are 20,000 addresses: well below both limits.
+// language, so 10,000 flats are 30,000 addresses: well below both limits.
 export const maxUrlsPerSitemap = 10_000
 
 export interface SitemapArea {

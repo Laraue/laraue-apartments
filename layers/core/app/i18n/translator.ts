@@ -6,17 +6,20 @@ export type TranslationMessages<Schema extends TranslationSchema> = Record<'en',
   [Language in Exclude<Locale, 'en'>]: { [Key in keyof NoInfer<Schema>]: string }
 }
 
-export const locales = ['en', 'ru'] as const
+export const locales = ['en', 'ru', 'ka'] as const
 export type Locale = (typeof locales)[number]
 
 const pluralRules: Record<Locale, Intl.PluralRules> = {
   en: new Intl.PluralRules('en'),
+  ka: new Intl.PluralRules('ka'),
   ru: new Intl.PluralRules('ru'),
 }
 
 const PLURAL_INDEX = {
   en: { few: 1, many: 1, one: 0, other: 1, two: 1, zero: 1 },
   ru: { few: 1, many: 2, one: 0, other: 2, two: 2, zero: 2 },
+  // Georgian has no plural after a number, so the forms are two, as in English.
+  ka: { few: 1, many: 1, one: 0, other: 1, two: 1, zero: 1 },
 } as const satisfies Record<Locale, Record<Intl.LDMLPluralRule, number>>
 
 export const isLocale = (value: unknown): value is Locale =>

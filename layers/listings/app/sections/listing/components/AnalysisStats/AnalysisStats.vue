@@ -71,6 +71,21 @@ const { locale, t } = useI18n({
     priceTitle: 'Price.',
     title: 'What the site checks',
   },
+  ka: {
+    descriptions: 'წაკითხული აღწერა',
+    descriptionsText:
+      'სხვა მოდელი კითხულობს ტექსტს და პოულობს განვადებას, მდგმურებს, დამატებით ხარჯებს და სხვა.',
+    descriptionsTitle: 'აღწერები.',
+    flats: 'ბინა',
+    more: 'დეტალურად',
+    photos: 'დათვალიერებული ფოტო',
+    photosText: 'მოდელი თითოეულ ფოტოს უყურებს და აფასებს ყველა ოთახის რემონტს.',
+    photosTitle: 'ფოტოები.',
+    priceText:
+      'თითოეული ბინა შედარებულია იმავე რაიონის, მსგავსი ფართობისა და მსგავსი რემონტის ბინებთან.',
+    priceTitle: 'ფასი.',
+    title: 'რას ამოწმებს საიტი',
+  },
   ru: {
     descriptions: 'Прочитано описаний',
     descriptionsText:
@@ -122,7 +137,7 @@ const { locale, t } = useI18n({
   font-size: 12px;
 }
 .numbers dd {
-  font-family: 'Spectral', serif;
+  font-family: 'Spectral', 'Noto Serif Georgian', serif;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.2;

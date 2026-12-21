@@ -94,8 +94,8 @@ browser as the visitor scrolls. In a container the server reaches the API throug
 
 | Address                        | Page                                                              |
 | ------------------------------ | ----------------------------------------------------------------- |
-| `/`, `/ru`                     | 301 to `/tbilisi`, `/ru/tbilisi`                                  |
-| `/ru/...`                      | The same pages in Russian (see Languages)                         |
+| `/`, `/ru`, `/ka`              | 301 to `/tbilisi`, `/ru/tbilisi`, `/ka/tbilisi`                   |
+| `/ru/...`, `/ka/...`           | The same pages in Russian and Georgian (see Languages)            |
 | `/tbilisi`                     | All flats                                                         |
 | `/tbilisi/{district}`          | A district (slug from the district name, `urls.ts`)               |
 | `/tbilisi/{district}/{n}-room` | Rooms in a district (`1-room`, `2-room`, `3-room`, `4-plus-room`) |
@@ -120,12 +120,14 @@ filtered, and "N+" otherwise. Controls are real `button`s and labelled fields; i
 
 ### Languages
 
-The site is in English (`/...`) and Russian (`/ru/...`), by `@nuxtjs/i18n` with
-`prefix_except_default`. The language comes from the address only: there is no redirect by the
+The site is in English (`/...`), Russian (`/ru/...`) and Georgian (`/ka/...`), by `@nuxtjs/i18n`
+with `prefix_except_default`. The language comes from the address only: there is no redirect by the
 browser's language, so a crawler or a shared link always gets the same page; the header has an EN |
-RU switch (`layers/core/app/i18n/LanguageSwitch.vue`). Slugs are the same in both languages; Russian
-pages show the district names as the data has them (Russian), English pages a transliteration
-(`districtLabel(name, locale)`).
+RU | KA switch (`layers/core/app/i18n/LanguageSwitch.vue`). Slugs are the same in all languages;
+Russian pages show the district names as the data has them (Russian), English and Georgian pages a
+transliteration (`districtLabel(name, locale)`), since the data has no Georgian names yet. Georgian
+has two plural forms, as English, and its numbers and dates use `ka-GE`; the Georgian pages load
+Noto Sans and Serif Georgian next to the site fonts.
 
 Every text lives in a typed message object next to the code that uses it (`*.i18n.ts`, or inline in
 a small component) and is read with `useI18n(messages)` (components) or `createTranslator` (pure
@@ -147,9 +149,9 @@ and `/sitemap-flats.xml?page=n`, one file for each 10,000 shown flats, with `las
 flat's `updatedAt`. The flats come from `GET advertisements/sitemap`, ordered by id, so a flat keeps
 its file while newer ones are added after it. Each file is built from the same cached list (one
 hour); the addresses come from `urls.ts`, as on the pages. `robots.txt` points to the index. Every
-page is listed in English and in Russian (`/ru/...`), each `<url>` with `xhtml:link` alternates for
-`en`, `ru` and `x-default`, so a flat file holds 20,000 addresses (the limit is 50,000). A removed
-flat leaves the sitemap with the next refresh.
+page is listed in English, Russian (`/ru/...`) and Georgian (`/ka/...`), each `<url>` with
+`xhtml:link` alternates for `en`, `ru`, `ka` and `x-default`, so a flat file holds 30,000 addresses
+(the limit is 50,000). A removed flat leaves the sitemap with the next refresh.
 
 ### Indexing
 
@@ -166,8 +168,8 @@ flat leaves the sitemap with the next refresh.
   `Product` with an `Offer` on a flat. No ratings or reviews are written: the site has none.
 - Dates are formatted in the page's language and the UTC zone, so the server and the browser write
   the same text.
-- Every page has a canonical address in its own language and `hreflang` links for `en`, `ru` and
-  `x-default` (the English page); `og:locale` and `inLanguage` follow the language.
+- Every page has a canonical address in its own language and `hreflang` links for `en`, `ru`, `ka`
+  and `x-default` (the English page); `og:locale` and `inLanguage` follow the language.
 
 ## Data flow
 

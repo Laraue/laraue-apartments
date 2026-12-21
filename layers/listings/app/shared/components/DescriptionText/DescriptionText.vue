@@ -56,6 +56,12 @@ const { locale, t } = useI18n({
     translate: 'Translate',
     translateHint: 'Opens the page translated by Google in a new tab',
   },
+  ka: {
+    less: 'ნაკლების ჩვენება',
+    more: 'მეტის ჩვენება',
+    translate: 'თარგმნა',
+    translateHint: 'გახსნის Google-ის მიერ თარგმნილ გვერდს ახალ ჩანართში',
+  },
   ru: {
     less: 'Свернуть',
     more: 'Показать полностью',

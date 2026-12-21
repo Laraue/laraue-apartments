@@ -28,6 +28,7 @@ import { useI18n } from '../i18n/useI18n'
 const localePath = useLocalePath()
 const { t } = useI18n({
   en: { brand: 'Laraue Apartments' },
+  ka: { brand: 'Laraue Apartments' },
   ru: { brand: 'Laraue Apartments' },
 })
 

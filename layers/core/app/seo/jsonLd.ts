@@ -42,7 +42,7 @@ export function webSite(
     description,
     inLanguage: locale,
     name,
-    url: absoluteUrl(origin, locale === 'en' ? '/' : '/ru'),
+    url: absoluteUrl(origin, locale === 'en' ? '/' : `/${locale}`),
   }
 }
 

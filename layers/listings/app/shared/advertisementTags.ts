@@ -32,6 +32,15 @@ export const tagMessages = {
     rented_out: 'Rented out',
     urgent_sale: 'Urgent sale',
   },
+  ka: {
+    extras_priced_separately: 'დამატებითი ხარჯები ცალკე',
+    furniture_included: 'ავეჯით',
+    installment_plan: 'განვადება',
+    not_built_yet: 'აშენების პროცესშია',
+    owner_direct: 'მესაკუთრისგან',
+    rented_out: 'დაქირავებულია',
+    urgent_sale: 'სასწრაფოდ იყიდება',
+  },
   ru: {
     extras_priced_separately: 'Доплаты отдельно',
     furniture_included: 'С мебелью',
@@ -53,6 +62,14 @@ const riskNoteMessages = {
     not_built_yet: 'Not built yet: the photos may be renderings, so the grade is marked uncertain.',
     rented_out: 'Rented out: the flat has tenants.',
   },
+  ka: {
+    extras_priced_separately:
+      'დამატებითი ხარჯები ცალკე: პარკინგი ან სათავსო მითითებულ ფასზე ცალკე ფასდება.',
+    installment_plan: 'განვადება: ფასი ნაწილ-ნაწილ იხდება.',
+    not_built_yet:
+      'აშენების პროცესშია: ფოტოები შეიძლება ვიზუალიზაცია იყოს, ამიტომ შეფასება არაზუსტია.',
+    rented_out: 'დაქირავებულია: ბინაში მდგმურები ცხოვრობენ.',
+  },
   ru: {
     extras_priced_separately: 'Доплаты отдельно: парковка или кладовая стоят сверх указанной цены.',
     installment_plan: 'Рассрочка: цену выплачивают частями.',
@@ -68,6 +85,11 @@ const neutralNoteMessages = {
     furniture_included: 'Furnished: the description says the furniture stays with the flat.',
     owner_direct: 'From the owner: the description says there is no agent.',
     urgent_sale: 'Urgent sale: the owner is in a hurry, so the price may be open to discussion.',
+  },
+  ka: {
+    furniture_included: 'ავეჯით: აღწერაში წერია, რომ ავეჯი ბინაში რჩება.',
+    owner_direct: 'მესაკუთრისგან: აღწერაში წერია, რომ შუამავლის გარეშეა.',
+    urgent_sale: 'სასწრაფოდ იყიდება: მეპატრონეს ეჩქარება, ამიტომ ფასზე შეიძლება შეთანხმება.',
   },
   ru: {
     furniture_included: 'С мебелью: в описании сказано, что мебель остаётся в квартире.',

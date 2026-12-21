@@ -71,7 +71,7 @@ const breakdown = computed(() => getGradeBreakdown(props.advertisement.images))
 }
 
 h1 {
-  font-family: 'Spectral', serif;
+  font-family: 'Spectral', 'Noto Serif Georgian', serif;
   font-size: 26px;
   font-weight: 600;
   line-height: 1.2;

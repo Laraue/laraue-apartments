@@ -3,17 +3,17 @@
 
 export const listingBasePath = '/tbilisi'
 
-// The languages of the site. English is at the address itself, Russian under /ru.
-export type SiteLocale = 'en' | 'ru'
+// The languages of the site. English is at the address itself, Russian under /ru, Georgian under /ka.
+export type SiteLocale = 'en' | 'ka' | 'ru'
 
-export const siteLocales: SiteLocale[] = ['en', 'ru']
+export const siteLocales: SiteLocale[] = ['en', 'ru', 'ka']
 
 // The address of a page in a language: `/tbilisi` becomes `/ru/tbilisi`.
 export function localizedPath(path: string, locale: SiteLocale): string {
   if (locale === 'en') {
     return path
   }
-  return path === '/' ? '/ru' : `/ru${path}`
+  return path === '/' ? `/${locale}` : `/${locale}${path}`
 }
 
 // A district or rooms page with fewer flats than this is not worth a place in search results.

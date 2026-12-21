@@ -34,6 +34,15 @@ const { t } = useI18n({
     otherMessage: 'Try again in a minute.',
     otherTitle: 'Something went wrong',
   },
+  ka: {
+    goneMessage: 'ეს ბინა აღარ იყიდება.',
+    goneTitle: 'ბინა ამოღებულია',
+    home: 'თბილისის ყველა ბინა',
+    missingMessage: 'ასეთი გვერდი არ არსებობს.',
+    missingTitle: 'გვერდი ვერ მოიძებნა',
+    otherMessage: 'სცადეთ ერთ წუთში.',
+    otherTitle: 'რაღაც არასწორად წავიდა',
+  },
   ru: {
     goneMessage: 'Эта квартира больше не продаётся.',
     goneTitle: 'Квартира снята с продажи',
@@ -66,7 +75,7 @@ useSeoMeta({ robots: 'noindex', title })
 }
 .error h1 {
   color: var(--text);
-  font-family: 'Spectral', serif;
+  font-family: 'Spectral', 'Noto Serif Georgian', serif;
   font-size: 24px;
   font-weight: 500;
   margin-bottom: 12px;
