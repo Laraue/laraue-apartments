@@ -120,16 +120,16 @@ px between rows, 12 px between cards, 14 px of card padding.
   the description says, found by a model, for a flat whose description was analyzed. A pill with a 1
   px `--border-hover` on `--surface`, 13 px semibold `--text` and a small outline icon in front
   (sofa: furnished, key: from the owner, clock: urgent sale, blank page: no flat details). Risky
-  tags (shop: not a flat, square: not all living area, hard hat: not built yet, calendar:
-  installment plan, coin with plus: extras priced separately, person: rented out) are amber like the
-  middle grade (`--grade-mid` on a 12% mix, 40% border). In the list a tag is only its icon, a 28 px
-  circle (amber for risky, green for the advantages: `--grade-high` on a 10% mix, 40% border, grey
-  for "no flat details", which is neither) that is the button of an `InfoHint` (the `trigger` slot;
-  its label is the tag text); the hint holds the sentence (what a risky tag means, or what the
-  description claims for a neutral one). The flat page keeps the text pills, with the AI mark in
-  front. In the list the AI mark is not in the row (it took room as text); each hint ends with it
-  and "found by a model". Risky first. A flat that was not analyzed shows none, so no badge never
-  says "no risks".
+  tags (shop: not a flat, square: not all living area, building: developer listing, hard hat: not
+  built yet, calendar: installment plan, coin with plus: extras priced separately, person: rented
+  out) are amber like the middle grade (`--grade-mid` on a 12% mix, 40% border). In the list a tag
+  is only its icon, a 28 px circle (amber for risky, green for the advantages: `--grade-high` on a
+  10% mix, 40% border, grey for "no flat details", which is neither) that is the button of an
+  `InfoHint` (the `trigger` slot; its label is the tag text); the hint holds the sentence (what a
+  risky tag means, or what the description claims for a neutral one). The flat page keeps the text
+  pills, with the AI mark in front. In the list the AI mark is not in the row (it took room as
+  text); each hint ends with it and "found by a model", except "Developer listing", which a rule
+  sets. Risky first. A flat that was not analyzed shows none, so no badge never says "no risks".
 - **AI mark** (`AiMark.vue`): a 10 px chip, "AI" ("ИИ"), neutral `--pill-bg` background and
   `--text-dim` text, 4 px radius, with the tooltip "Found by a model. It can be wrong." It marks
   every fact a model found: the hint of the renovation grade tile and of each tag in the list (a
@@ -138,10 +138,16 @@ px between rows, 12 px between cards, 14 px of card padding.
 - **"Found by AI" filter group** (`ai-group` in `FilterBar.vue`, first in the filter panel): an
   `--accent-soft` block with the AI mark, the title, one sentence saying the models can be wrong,
   then the renovation grade choices (with the grade help) and, under "From the description", the tag
-  choices (furnished, from the owner, urgent sale: a flat must have all that are on) and "No risk
-  flags". The risky tags have no button of their own, "No risk flags" leaves all of them out. The
-  tags are read from `?tags=furniture_included,owner_direct`, unknown names are skipped, each is a
-  chip.
+  choices (furnished, from the owner, urgent sale: a flat must have all that are on). Last, under
+  "Risk flags" with a hint that names them, is one button, "Show flats with risk flags", off by
+  default: the list hides every flat with a risky tag or not checked yet. `?risky=1` turns it on.
+  The tags are read from `?tags=furniture_included,owner_direct`, unknown names are skipped, each is
+  a chip.
+- **Hidden flats note** (`hidden-note` in `ListingPage.vue`, under the count): 13 px `--text-dim`,
+  "650 flats with risk flags are hidden." and a text button "Show them" in `--accent`. The number is
+  known only for the whole city; with another filter on, the note says it without a number. The
+  count above it leaves the hidden flats out. The page of a hidden flat still opens and shows its
+  risk notes.
 - **Info hint** (`InfoHint.vue` in the UI kit): a 20 px "i" icon in `--text-muted` (accent when
   open) with a 44 px touch area. A tap or a click opens a card with the text (`--surface`, 1 px
   `--border-hover`, `--radius-sm`, soft shadow, 13 px, up to 300 px wide); a second tap, a tap

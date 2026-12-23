@@ -7,6 +7,16 @@
         class="count">
         {{ countText }}
       </p>
+      <p
+        v-if="hiddenText"
+        class="hidden-note">
+        {{ hiddenText }}
+        <button
+          type="button"
+          @click="filter.showRisky = true">
+          {{ t('showRisky') }}
+        </button>
+      </p>
     </div>
 
     <div
@@ -165,6 +175,7 @@ import { filterMessages } from './components/FilterBar/FilterBar.i18n'
 import FilterBar from './components/FilterBar/FilterBar.vue'
 import SortControl from './components/FilterBar/SortControl.vue'
 import { groupDistricts } from './groupDistricts'
+import { getListingCounts } from './listingCounts'
 import { listingPageSize } from './listingFilter'
 import type { ListingDeps, ListingFilter, ListingInitialData } from './ListingPage.deps'
 import { buildListingHeading, roomsLinkLabel } from './listingSeo'
@@ -215,17 +226,25 @@ const activeFilters = computed(() =>
           ? filterText('chipPriceFrom', { min })
           : filterText('chipPriceTo', { max }),
     rating: (min) => filterText('chipRating', { min }),
+    risky: () => filterText('chipRisky'),
     rooms: (count) => filterText(`rooms${count}` as 'rooms1'),
     search: (text) => filterText('chipSearch', { text }),
     station: (id) => state.metroStations.find((station) => station.id === id)?.name ?? String(id),
     tag: (name) => getTagLabel(name as DescriptionTag, locale.value),
-    trusted: () => filterText('chipTrusted'),
   }),
 )
 
-// The API gives no total, so: the exact count once every page is loaded, the whole city's count
-// while nothing is filtered, otherwise "N+".
-const totalFlats = computed(() => state.areas.reduce((sum, area) => sum + area.count, 0))
+const counts = computed(() =>
+  getListingCounts({
+    areas: state.areas,
+    isNarrowed: activeFilters.value.some((item) => item.id !== 'risky'),
+    showRisky: filter.showRisky,
+    stats: props.initial.stats,
+  }),
+)
+
+// The exact count once every page is loaded, the whole city's count while nothing narrows the
+// list, otherwise "N+".
 const countText = computed(() => {
   if (state.isLoading) {
     return t('loading')
@@ -233,9 +252,17 @@ const countText = computed(() => {
   if (state.lastPageLoaded) {
     return tp('flats', state.advertisements.length)
   }
-  return activeFilters.value.length === 0
-    ? tp('flats', totalFlats.value)
-    : t('countMore', { count: state.advertisements.length })
+  return counts.value.total === null
+    ? t('countMore', { count: state.advertisements.length })
+    : tp('flats', counts.value.total)
+})
+
+// Says that flats are left out, with their number when it is known.
+const hiddenText = computed(() => {
+  if (filter.showRisky || counts.value.hidden === 0) {
+    return ''
+  }
+  return counts.value.hidden === null ? t('hiddenSome') : tp('hiddenFlats', counts.value.hidden)
 })
 
 async function appendNextPagesBatch() {
@@ -310,6 +337,22 @@ h1 {
   color: var(--text-dim);
   font-size: 14px;
   margin-top: 4px;
+}
+.hidden-note {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.hidden-note button {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  padding: 4px;
+}
+.hidden-note button:hover {
+  text-decoration: underline;
 }
 
 .layout {

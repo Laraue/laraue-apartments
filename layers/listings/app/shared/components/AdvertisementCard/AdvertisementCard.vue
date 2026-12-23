@@ -67,9 +67,9 @@
       <ul
         v-if="tagBadges.length"
         class="card-tags"
-        :title="t('tagsHint')">
+        :title="hasModelTags ? t('tagsHint') : undefined">
         <li
-          v-if="!linkToFlat"
+          v-if="!linkToFlat && hasModelTags"
           class="tag-ai">
           <AiMark />
         </li>
@@ -83,7 +83,9 @@
             :label="badge.label">
             <template #trigger><AppIcon :name="tagIcons[badge.name]" /></template>
             <span>{{ getTagNote(badge.name, locale) }}</span>
-            <span class="hint-ai">
+            <span
+              v-if="isFoundByModel(badge.name)"
+              class="hint-ai">
               <AiMark />
               {{ t('tagsHint') }}
             </span>
@@ -241,7 +243,7 @@ import {
   maxRenovationRating,
 } from '../../advertisementFormat'
 import type { DescriptionTag } from '../../advertisementTags'
-import { getRiskNotes, getTagBadges, getTagNote } from '../../advertisementTags'
+import { getRiskNotes, getTagBadges, getTagNote, isFoundByModel } from '../../advertisementTags'
 import { getPhotoCaption } from '../../photoKinds'
 import AiMark from '../AiMark/AiMark.vue'
 import DescriptionText from '../DescriptionText/DescriptionText.vue'
@@ -269,6 +271,7 @@ const pageUrl = computed(() =>
 // The icon of a tag. In the list it is all the tag shows, so each one has its own.
 const tagIcons: Record<DescriptionTag, IconName> = {
   area_not_all_living: 'area',
+  developer_listing: 'building',
   extras_priced_separately: 'coin-plus',
   furniture_included: 'sofa',
   installment_plan: 'calendar',
@@ -280,6 +283,7 @@ const tagIcons: Record<DescriptionTag, IconName> = {
   urgent_sale: 'clock',
 }
 const tagBadges = computed(() => getTagBadges(props.advertisement, locale.value))
+const hasModelTags = computed(() => tagBadges.value.some((badge) => isFoundByModel(badge.name)))
 const riskNotes = computed(() => getRiskNotes(props.advertisement, locale.value))
 // What the model saw on each photo: only the flat page shows it, the list does not carry it.
 const photoCaptions = computed(() =>

@@ -3,12 +3,14 @@ import { createTranslator } from '#layers/core/app/i18n/translator'
 
 import type { Advertisement } from './advertisement'
 
-// What the description of a flat says, found by a model (the API sends the names in snake case).
+// What the description of a flat says, found by a model (the API sends the names in snake case). Only
+// `developer_listing` comes from a rule: the seller gave no floor, condition or building status.
 // A risky tag is something a buyer should know before the first call, an advantage is a good sign, and
 // the rest only informs. Risky ones come first. A name the site does not know yet is skipped, not shown raw.
 const riskyNames = [
   'not_a_flat',
   'area_not_all_living',
+  'developer_listing',
   'not_built_yet',
   'installment_plan',
   'extras_priced_separately',
@@ -21,7 +23,8 @@ const neutralNames = [...advantageNames, ...infoNames] as const
 export type DescriptionTag = (typeof neutralNames)[number] | (typeof riskyNames)[number]
 export type TagKind = 'advantage' | 'info' | 'risky'
 
-// The tags a visitor can ask for. The risky ones are not here: "No risk flags" leaves all of them out.
+// The tags a visitor can ask for. The risky ones are not here: the list hides
+// those flats until the visitor asks to show them.
 export const filterableTags = ['furniture_included', 'owner_direct', 'urgent_sale'] as const
 
 const orderedNames: readonly DescriptionTag[] = [...riskyNames, ...neutralNames]
@@ -31,6 +34,7 @@ const infoSet = new Set<DescriptionTag>(infoNames)
 export const tagMessages = {
   en: {
     area_not_all_living: 'Not all living area',
+    developer_listing: 'Developer listing',
     extras_priced_separately: 'Extras priced separately',
     furniture_included: 'Furnished',
     installment_plan: 'Installment plan',
@@ -43,6 +47,7 @@ export const tagMessages = {
   },
   ka: {
     area_not_all_living: 'ფართობის ნაწილი არასაცხოვრებელია',
+    developer_listing: 'დეველოპერის განცხადება',
     extras_priced_separately: 'დამატებითი ხარჯები ცალკე',
     furniture_included: 'ავეჯით',
     installment_plan: 'განვადება',
@@ -55,6 +60,7 @@ export const tagMessages = {
   },
   ru: {
     area_not_all_living: 'Не вся площадь жилая',
+    developer_listing: 'Объявление застройщика',
     extras_priced_separately: 'Доплаты отдельно',
     furniture_included: 'С мебелью',
     installment_plan: 'Рассрочка',
@@ -73,6 +79,8 @@ const riskNoteMessages = {
   en: {
     area_not_all_living:
       'Not all living area: a yard, a terrace, an attic or a basement seems to be counted in the listed area.',
+    developer_listing:
+      'Developer listing: it seems to advertise a building project, not one finished flat. The photos may be renderings.',
     extras_priced_separately:
       'Extras priced separately: parking or storage cost more than the listed price.',
     installment_plan: 'Installment plan: the price is paid in parts.',
@@ -84,6 +92,8 @@ const riskNoteMessages = {
   ka: {
     area_not_all_living:
       'ფართობის ნაწილი არასაცხოვრებელია: მითითებულ ფართობში, როგორც ჩანს, შედის ეზო, ტერასა, სხვენი ან სარდაფი.',
+    developer_listing:
+      'დეველოპერის განცხადება: როგორც ჩანს, ეს სამშენებლო პროექტის რეკლამაა და არა ერთი დასრულებული ბინა. ფოტოები შეიძლება ვიზუალიზაცია იყოს.',
     extras_priced_separately:
       'დამატებითი ხარჯები ცალკე: პარკინგი ან სათავსო მითითებულ ფასზე ცალკე ფასდება.',
     installment_plan: 'განვადება: ფასი ნაწილ-ნაწილ იხდება.',
@@ -96,6 +106,8 @@ const riskNoteMessages = {
   ru: {
     area_not_all_living:
       'Не вся площадь жилая: похоже, в указанную площадь входит двор, терраса, чердак или подвал.',
+    developer_listing:
+      'Объявление застройщика: похоже, это реклама проекта, а не одной готовой квартиры. Фото могут быть визуализациями.',
     extras_priced_separately: 'Доплаты отдельно: парковка или кладовая стоят сверх указанной цены.',
     installment_plan: 'Рассрочка: цену выплачивают частями.',
     not_a_flat: 'Не квартира: судя по описанию, это магазин, офис, гараж, целый дом или участок.',
@@ -139,6 +151,11 @@ function getTagKind(name: DescriptionTag): TagKind {
     return 'risky'
   }
   return infoSet.has(name) ? 'info' : 'advantage'
+}
+
+// Whether a model found the tag, so the AI mark belongs to it.
+export function isFoundByModel(name: DescriptionTag): boolean {
+  return name !== 'developer_listing'
 }
 
 // The text of one tag, as on the badge of a card.

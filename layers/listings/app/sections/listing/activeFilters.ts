@@ -11,11 +11,11 @@ export interface FilterLabels {
   area: (name: string) => string
   price: (min: string, max: string) => string
   rating: (min: number) => string
+  risky: () => string
   rooms: (count: number) => string
   search: (text: string) => string
   station: (id: number) => string
   tag: (name: string) => string
-  trusted: () => string
 }
 
 const isSet = (value: null | number | string | undefined): value is number | string =>
@@ -50,8 +50,8 @@ export function getActiveFilters(filter: ListingFilter, labels: FilterLabels): A
   for (const name of filter.tags) {
     active.push({ id: `tag:${name}`, label: labels.tag(name) })
   }
-  if (filter.trusted) {
-    active.push({ id: 'trusted', label: labels.trusted() })
+  if (filter.showRisky) {
+    active.push({ id: 'risky', label: labels.risky() })
   }
 
   return active
@@ -74,8 +74,8 @@ export function clearActiveFilter(filter: ListingFilter, id: string): void {
     filter.maxPrice = null
   } else if (id.startsWith('tag:')) {
     filter.tags = filter.tags.filter((name) => name !== id.slice(4))
-  } else if (id === 'trusted') {
-    filter.trusted = false
+  } else if (id === 'risky') {
+    filter.showRisky = false
   }
 }
 
@@ -89,9 +89,9 @@ const emptyLabels: FilterLabels = {
   area: String,
   price: (min, max) => `${min}-${max}`,
   rating: String,
+  risky: () => '',
   rooms: String,
   search: String,
   station: String,
   tag: String,
-  trusted: () => '',
 }

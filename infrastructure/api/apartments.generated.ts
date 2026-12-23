@@ -373,6 +373,8 @@ export interface components {
             photosAnalyzed: number;
             /** Format: int32 */
             descriptionsRead: number;
+            /** Format: int32 */
+            flatsWithRiskFlags: number;
         };
         AreaDto: {
             district: string;

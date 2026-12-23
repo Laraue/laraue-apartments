@@ -54,7 +54,7 @@ export function toListRequest(filter: ListingFilter, page: number, perPage: numb
       sortOrder: filter.sortOrder ?? undefined,
       source: filter.source,
       tags: filter.tags,
-      trusted: filter.trusted,
+      trusted: !filter.showRisky,
     },
     pagination: { page, perPage },
   }
