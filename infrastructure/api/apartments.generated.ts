@@ -334,6 +334,11 @@ export interface components {
             /** Format: int32 */
             valuePoolSize?: null | number;
             valueArea?: null | string;
+            /** Format: int64 */
+            duplicateOfId?: null | number;
+            /** Format: int32 */
+            otherAdvertisementsCount?: null | number;
+            otherAdvertisements?: null | components["schemas"]["OtherAdvertisementDto"][];
             metroStations: components["schemas"]["AdvertisementMetroStationDto"][];
             images: components["schemas"]["AdvertisementImageDto"][];
         };
@@ -464,6 +469,21 @@ export interface components {
             /** Format: int32 */
             priority: number;
             color: string;
+        };
+        OtherAdvertisementDto: {
+            /** Format: int64 */
+            id: number;
+            sourceName: string;
+            link: string;
+            /** Format: double */
+            totalPrice: number;
+            /** Format: double */
+            square: number;
+            /** Format: int32 */
+            roomsCount: number;
+            district: null | string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         PaginationData: {
             /** Format: int32 */

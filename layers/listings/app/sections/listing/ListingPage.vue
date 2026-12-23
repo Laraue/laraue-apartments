@@ -7,16 +7,6 @@
         class="count">
         {{ countText }}
       </p>
-      <p
-        v-if="hiddenText"
-        class="hidden-note">
-        {{ hiddenText }}
-        <button
-          type="button"
-          @click="filter.showRisky = true">
-          {{ t('showRisky') }}
-        </button>
-      </p>
     </div>
 
     <div
@@ -79,6 +69,17 @@
           :filters="activeFilters"
           @clear="clearAllFilters(filter)"
           @remove="(id) => clearActiveFilter(filter, id)" />
+
+        <p
+          v-if="hiddenText"
+          class="hidden-note">
+          {{ hiddenText }}
+          <button
+            type="button"
+            @click="filter.showRisky = true">
+            {{ t('showRisky') }}
+          </button>
+        </p>
 
         <div id="listings">
           <p
@@ -341,7 +342,7 @@ h1 {
 .hidden-note {
   color: var(--text-dim);
   font-size: 13px;
-  margin-top: 2px;
+  margin-top: 8px;
 }
 .hidden-note button {
   background: none;

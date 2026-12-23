@@ -18,6 +18,8 @@ export interface Advertisement {
   comparedFlatsCount: null | number
   condition: null | string
   district: null | string
+  // The main ad of the same flat; null for the main ad itself and for the only one.
+  duplicateOfId: null | number
   floorNumber: number
   houseNumber: null | string
   id: number
@@ -26,6 +28,10 @@ export interface Advertisement {
   isTextAnalyzed: boolean
   link: string
   metroStations: MetroStation[]
+  // The other ads of the same flat, the main one first; only the flat page gets them.
+  otherAdvertisements: OtherAdvertisement[]
+  // How many other ads the flat has; only the list gets it.
+  otherAdvertisementsCount: number
   predictedMarketPrice: number
   publishedAt: null | string
   ratingConfidence: RatingConfidence
@@ -76,6 +82,18 @@ export interface AdvertisementImage {
   url: string
 }
 
+// Another ad of the same flat, with what its page address is built of.
+export interface OtherAdvertisement {
+  district: null | string
+  id: number
+  link: string
+  roomsCount: number
+  sourceName: string
+  square: number
+  totalPrice: number
+  updatedAt: string
+}
+
 export interface MetroStation {
   color: string
   distanceInMinutes: number
@@ -93,6 +111,7 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     comparedFlatsCount: dto.comparedFlatsCount ?? null,
     condition: dto.condition,
     district: dto.district,
+    duplicateOfId: dto.duplicateOfId ?? null,
     floorNumber: dto.floorNumber,
     houseNumber: dto.houseNumber,
     id: dto.id,
@@ -105,6 +124,8 @@ export function toAdvertisement(dto: AdvertisementDto): Advertisement {
     isTextAnalyzed: dto.isTextAnalyzed,
     link: dto.link,
     metroStations: dto.metroStations.map((station) => ({ ...station })),
+    otherAdvertisements: (dto.otherAdvertisements ?? []).map((other) => ({ ...other })),
+    otherAdvertisementsCount: dto.otherAdvertisementsCount ?? 0,
     predictedMarketPrice: dto.predictedMarketPrice ?? 0,
     publishedAt: dto.publishedAt,
     ratingConfidence: dto.ratingConfidence,

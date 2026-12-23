@@ -119,6 +119,14 @@
         }}
       </p>
 
+      <p
+        v-if="linkToFlat && advertisement.otherAdvertisementsCount > 0"
+        class="card-other-ads">
+        <NuxtLink :to="`${localizedPath(flatPath(advertisement), locale)}#${otherAdsAnchor}`">
+          {{ t('otherAds', { ads: tp('ads', advertisement.otherAdvertisementsCount + 1) }) }}
+        </NuxtLink>
+      </p>
+
       <ul class="card-stats">
         <li
           v-if="valueBadge"
@@ -221,7 +229,7 @@ import AppIcon from '#layers/core/app/ui/components/AppIcon.vue'
 import ImageSlider from '#layers/core/app/ui/components/ImageSlider.vue'
 import InfoHint from '#layers/core/app/ui/components/InfoHint.vue'
 
-import { flatPath, localizedPath } from '../../../../shared/urls'
+import { flatPath, localizedPath, otherAdsAnchor } from '../../../../shared/urls'
 import type { Advertisement } from '../../advertisement'
 import { RatingConfidence } from '../../advertisement'
 import {
@@ -468,6 +476,18 @@ const confidenceNote = computed(() =>
   display: flex;
   font-size: 13px;
   gap: 6px;
+}
+
+.card-other-ads {
+  font-size: 13px;
+}
+.card-other-ads a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.card-other-ads a:hover {
+  text-decoration: underline;
 }
 
 .card-stats {

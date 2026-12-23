@@ -12,6 +12,10 @@
     <AdvertisementCard
       :advertisement="advertisement"
       :link-to-flat="false" />
+    <OtherAdvertisements
+      v-if="advertisement.otherAdvertisements.length > 0"
+      :advertisements="advertisement.otherAdvertisements"
+      :has-risk-flags="getRiskNotes(advertisement, locale).length > 0" />
     <GradeBreakdown
       v-if="breakdown"
       :advertisement="advertisement"
@@ -31,10 +35,12 @@ import { useI18n } from '#layers/core/app/i18n/useI18n'
 import { districtLabel, listingPath, localizedPath } from '../../../shared/urls'
 import type { Advertisement } from '../../shared/advertisement'
 import { getTitle } from '../../shared/advertisementFormat'
+import { getRiskNotes } from '../../shared/advertisementTags'
 import AdvertisementCard from '../../shared/components/AdvertisementCard/AdvertisementCard.vue'
 import GradeBreakdown from '../../shared/components/GradeBreakdown/GradeBreakdown.vue'
 import GradeInfo from '../../shared/components/GradeInfo/GradeInfo.vue'
 import { getGradeBreakdown } from '../../shared/gradeBreakdown'
+import OtherAdvertisements from './components/OtherAdvertisements/OtherAdvertisements.vue'
 import { flatMessages } from './flatSeo.i18n'
 
 const props = defineProps<{
