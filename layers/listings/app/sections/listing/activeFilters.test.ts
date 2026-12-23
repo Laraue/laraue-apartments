@@ -8,11 +8,11 @@ const labels: FilterLabels = {
   area: (name) => `district ${name}`,
   price: (min, max) => `price ${min}-${max}`,
   rating: (min) => `grade ${min}+`,
+  risky: () => 'with risk flags',
   rooms: (count) => `${count} rooms`,
   search: (text) => `"${text}"`,
   station: (id) => `metro ${id}`,
   tag: (name) => `tag ${name}`,
-  trusted: () => 'no risk flags',
 }
 
 describe('getActiveFilters', () => {
@@ -30,7 +30,7 @@ describe('getActiveFilters', () => {
       minRenovationRating: 4,
       roomsCount: [3, 1],
       searchString: ' park ',
-      trusted: true,
+      showRisky: true,
     }
 
     expect(getActiveFilters(filter, labels).map((chip) => chip.label)).toEqual([
@@ -41,7 +41,7 @@ describe('getActiveFilters', () => {
       '3 rooms',
       'grade 4+',
       'price -200',
-      'no risk flags',
+      'with risk flags',
     ])
   })
 
@@ -78,17 +78,17 @@ describe('clearing', () => {
     expect(filter.maxPrice).toBeNull()
   })
 
-  it('has one chip for each tag, before the no-risk-flags chip', () => {
+  it('has one chip for each tag, before the risk flags chip', () => {
     const filter = {
       ...createListingFilter(),
+      showRisky: true,
       tags: ['owner_direct', 'urgent_sale'],
-      trusted: true,
     }
 
     expect(getActiveFilters(filter, labels)).toEqual([
       { id: 'tag:owner_direct', label: 'tag owner_direct' },
       { id: 'tag:urgent_sale', label: 'tag urgent_sale' },
-      { id: 'trusted', label: 'no risk flags' },
+      { id: 'risky', label: 'with risk flags' },
     ])
   })
 
@@ -100,12 +100,12 @@ describe('clearing', () => {
     expect(filter.tags).toEqual(['urgent_sale'])
   })
 
-  it('removes the no-risk-flags filter with its chip', () => {
-    const filter = { ...createListingFilter(), trusted: true }
+  it('hides the flats with risk flags again with its chip', () => {
+    const filter = { ...createListingFilter(), showRisky: true }
 
-    clearActiveFilter(filter, 'trusted')
+    clearActiveFilter(filter, 'risky')
 
-    expect(filter.trusted).toBe(false)
+    expect(filter.showRisky).toBe(false)
   })
 
   it('clears every filter but keeps the order', () => {
@@ -117,9 +117,9 @@ describe('clearing', () => {
       minRenovationRating: 5,
       roomsCount: [2],
       searchString: 'x',
+      showRisky: true,
       sortBy: 4,
       sortOrder: 1,
-      trusted: true,
     }
 
     clearAllFilters(filter)

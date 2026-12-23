@@ -24,7 +24,12 @@ function createDeps(flats = 21): ListingDeps {
       ]),
     ),
     loadStats: vi.fn<ListingDeps['loadStats']>(() =>
-      Promise.resolve({ descriptionsRead: 2100, flats: 2268, photosAnalyzed: 24_800 }),
+      Promise.resolve({
+        descriptionsRead: 2100,
+        flats: 2268,
+        flatsWithRiskFlags: 400,
+        photosAnalyzed: 24_800,
+      }),
     ),
   }
 }
@@ -45,6 +50,7 @@ describe('loadListingPageData', () => {
     expect(data?.initial.stats).toEqual({
       descriptionsRead: 2100,
       flats: 2268,
+      flatsWithRiskFlags: 400,
       photosAnalyzed: 24_800,
     })
   })

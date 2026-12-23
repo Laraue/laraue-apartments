@@ -17,6 +17,8 @@ export interface ListingDeps {
 export interface AnalysisStats {
   descriptionsRead: number
   flats: number
+  // The flats the list hides until the visitor asks for them.
+  flatsWithRiskFlags: number
   photosAnalyzed: number
 }
 
@@ -61,11 +63,12 @@ export interface ListingFilter {
   minSquare: null | number
   roomsCount: number[]
   searchString: null | string
+  // Flats with a risk flag, or with a description not read yet, are hidden unless this is on.
+  showRisky: boolean
   sortBy: number
   sortOrder: null | number
   source: null | number
   // Only flats that have all of these description tags (names of `filterableTags`).
   tags: string[]
   // Hides flats not checked yet and the ones whose description says something risky.
-  trusted: boolean
 }

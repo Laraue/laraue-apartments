@@ -31,16 +31,16 @@ export function createListingFilter(): ListingFilter {
     minSquare: null,
     roomsCount: [],
     searchString: null,
+    showRisky: false,
     sortBy: bestValueSort,
     sortOrder: 0,
     source: null,
     tags: [],
-    trusted: false,
   }
 }
 
-// The address can carry the price, the renovation limits, `trusted=1` and `tags=owner_direct,urgent_sale`,
-// so a link opens the same selection.
+// The address can carry the price, the renovation limits, `risky=1` and `tags=owner_direct,urgent_sale`,
+// so a link opens the same selection. Old links with `trusted=1` ask for what the list shows anyway.
 export function applyListingQuery(filter: ListingFilter, query: ListingQuery): ListingFilter {
   const minPrice = readInteger(query.minPrice)
   const maxPrice = readInteger(query.maxPrice)
@@ -53,8 +53,8 @@ export function applyListingQuery(filter: ListingFilter, query: ListingQuery): L
     maxRenovationRating: maxRenovationRating ?? filter.maxRenovationRating,
     minPrice: minPrice ?? filter.minPrice,
     minRenovationRating: minRenovationRating ?? filter.minRenovationRating,
+    showRisky: readFlag(query.risky) || filter.showRisky,
     tags: [...new Set([...filter.tags, ...readTags(query.tags)])],
-    trusted: readFlag(query.trusted) || filter.trusted,
   }
 }
 

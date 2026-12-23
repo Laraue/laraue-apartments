@@ -31,10 +31,10 @@ describe('toListRequest', () => {
     expect(body.roomsCount?.at(-1)).toBe(20)
   })
 
-  it('asks only for flats without risk flags when the filter is on', () => {
-    expect(toListRequest(createListingFilter(), 0, 21).filter.trusted).toBe(false)
-    expect(toListRequest({ ...createListingFilter(), trusted: true }, 0, 21).filter.trusted).toBe(
-      true,
+  it('asks only for flats without risk flags until the visitor wants to see them', () => {
+    expect(toListRequest(createListingFilter(), 0, 21).filter.trusted).toBe(true)
+    expect(toListRequest({ ...createListingFilter(), showRisky: true }, 0, 21).filter.trusted).toBe(
+      false,
     )
   })
 

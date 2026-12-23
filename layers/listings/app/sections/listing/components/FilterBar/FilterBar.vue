@@ -32,10 +32,7 @@
       </fieldset>
 
       <fieldset class="field">
-        <legend class="label">
-          {{ t('descriptionLegend') }}
-          <InfoHint :label="t('more')">{{ t('trustedHint') }}</InfoHint>
-        </legend>
+        <legend class="label">{{ t('descriptionLegend') }}</legend>
         <div class="choices">
           <button
             v-for="name in filterableTags"
@@ -46,12 +43,21 @@
             @click="toggleTag(name)">
             {{ getTagLabel(name, locale) }}
           </button>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="label">
+          {{ t('riskFlags') }}
+          <InfoHint :label="t('more')">{{ t('riskFlagsHint') }}</InfoHint>
+        </legend>
+        <div class="choices">
           <button
-            :aria-pressed="filter.trusted"
+            :aria-pressed="filter.showRisky"
             class="choice"
             type="button"
-            @click="filter.trusted = !filter.trusted">
-            {{ t('trusted') }}
+            @click="filter.showRisky = !filter.showRisky">
+            {{ t('showRisky') }}
           </button>
         </div>
       </fieldset>

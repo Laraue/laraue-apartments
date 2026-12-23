@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getRiskNotes, getTagBadges, getTagNote } from './advertisementTags'
+import { getRiskNotes, getTagBadges, getTagNote, isFoundByModel } from './advertisementTags'
 
 describe('getTagBadges', () => {
   it('shows nothing until the description was analyzed', () => {
@@ -24,13 +24,14 @@ describe('getTagBadges', () => {
     ])
   })
 
-  it('marks the six risky tags', () => {
+  it('marks the seven risky tags', () => {
     const risky = getTagBadges(
       {
         isTextAnalyzed: true,
         tags: [
           'not_a_flat',
           'area_not_all_living',
+          'developer_listing',
           'not_built_yet',
           'installment_plan',
           'extras_priced_separately',
@@ -40,7 +41,7 @@ describe('getTagBadges', () => {
       'en',
     )
 
-    expect(risky).toHaveLength(6)
+    expect(risky).toHaveLength(7)
     expect(risky.every((badge) => badge.kind === 'risky')).toBe(true)
   })
 
@@ -60,6 +61,14 @@ describe('getTagBadges', () => {
     const [badge] = getTagBadges({ isTextAnalyzed: true, tags: ['installment_plan'] }, 'ru')
 
     expect(badge?.label).toBe('Рассрочка')
+  })
+})
+
+describe('isFoundByModel', () => {
+  it('is false only for the tag that a rule sets', () => {
+    expect(isFoundByModel('developer_listing')).toBe(false)
+    expect(isFoundByModel('rented_out')).toBe(true)
+    expect(isFoundByModel('owner_direct')).toBe(true)
   })
 })
 
