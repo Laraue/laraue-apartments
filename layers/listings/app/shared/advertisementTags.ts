@@ -98,8 +98,7 @@ const riskNoteMessages = {
       'Не вся площадь жилая: похоже, в указанную площадь входит двор, терраса, чердак или подвал.',
     extras_priced_separately: 'Доплаты отдельно: парковка или кладовая стоят сверх указанной цены.',
     installment_plan: 'Рассрочка: цену выплачивают частями.',
-    not_a_flat:
-      'Не квартира: судя по описанию, это магазин, офис, гараж, целый дом или участок.',
+    not_a_flat: 'Не квартира: судя по описанию, это магазин, офис, гараж, целый дом или участок.',
     not_built_yet:
       'Недострой: фото могут быть визуализациями, поэтому оценка помечена как неточная.',
     rented_out: 'С арендаторами: в квартире живут арендаторы.',
@@ -110,7 +109,8 @@ const riskNoteMessages = {
 const neutralNoteMessages = {
   en: {
     furniture_included: 'Furnished: the description says the furniture stays with the flat.',
-    no_flat_info: 'No flat details: the description is empty or says nothing about the flat itself.',
+    no_flat_info:
+      'No flat details: the description is empty or says nothing about the flat itself.',
     owner_direct: 'From the owner: the description says there is no agent.',
     urgent_sale: 'Urgent sale: the owner is in a hurry, so the price may be open to discussion.',
   },

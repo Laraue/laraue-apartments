@@ -70,7 +70,10 @@ describe('getRiskNotes', () => {
 
   it('says nothing for neutral tags', () => {
     expect(
-      getRiskNotes({ isTextAnalyzed: true, tags: ['urgent_sale', 'furniture_included', 'no_flat_info'] }, 'en'),
+      getRiskNotes(
+        { isTextAnalyzed: true, tags: ['urgent_sale', 'furniture_included', 'no_flat_info'] },
+        'en',
+      ),
     ).toEqual([])
   })
 
