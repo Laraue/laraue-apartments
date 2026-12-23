@@ -22,6 +22,7 @@
 export type IconName =
   | 'area'
   | 'bed'
+  | 'blank-page'
   | 'building'
   | 'calendar'
   | 'check'
@@ -40,6 +41,7 @@ export type IconName =
   | 'pin'
   | 'price'
   | 'price-tag'
+  | 'shop'
   | 'sofa'
   | 'sort-down'
   | 'sort-up'
@@ -54,6 +56,7 @@ defineProps<{ name: IconName }>()
 const paths: Record<IconName, string[]> = {
   area: ['M4 4h16v16H4z', 'M4 9h5', 'M9 4v5'],
   bed: ['M3 18v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8', 'M3 15h18', 'M7 11h4'],
+  'blank-page': ['M6 3h8l4 4v14H6z', 'M14 3v4h4'],
   building: ['M5 21V4h9v17', 'M14 9h5v12', 'M3 21h18', 'M8 8h3', 'M8 12h3', 'M8 16h3'],
   calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   check: ['M5 12l5 5L20 7'],
@@ -78,6 +81,7 @@ const paths: Record<IconName, string[]> = {
     'M16 7.5c-.6-1.2-2-2-4-2-2.4 0-4 1.2-4 3s1.6 2.6 4 3 4 1.2 4 3-1.6 3-4 3c-2 0-3.4-.8-4-2',
   ],
   'price-tag': ['M3 4h8l10 10-7 7L4 11z', 'M7.5 8h.01'],
+  shop: ['M4 10v10h16V10', 'M3 10l2-6h14l2 6z', 'M10 20v-6h4v6'],
   sofa: [
     'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3',
     'M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z',

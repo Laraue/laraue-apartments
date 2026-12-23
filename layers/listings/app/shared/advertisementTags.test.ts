@@ -17,24 +17,37 @@ describe('getTagBadges', () => {
       'en',
     )
 
-    expect(badges.map((badge) => [badge.name, badge.risky])).toEqual([
-      ['rented_out', true],
-      ['urgent_sale', false],
-      ['furniture_included', false],
+    expect(badges.map((badge) => [badge.name, badge.kind])).toEqual([
+      ['rented_out', 'risky'],
+      ['urgent_sale', 'advantage'],
+      ['furniture_included', 'advantage'],
     ])
   })
 
-  it('marks the four risky tags', () => {
+  it('marks the six risky tags', () => {
     const risky = getTagBadges(
       {
         isTextAnalyzed: true,
-        tags: ['not_built_yet', 'installment_plan', 'extras_priced_separately', 'rented_out'],
+        tags: [
+          'not_a_flat',
+          'area_not_all_living',
+          'not_built_yet',
+          'installment_plan',
+          'extras_priced_separately',
+          'rented_out',
+        ],
       },
       'en',
     )
 
-    expect(risky).toHaveLength(4)
-    expect(risky.every((badge) => badge.risky)).toBe(true)
+    expect(risky).toHaveLength(6)
+    expect(risky.every((badge) => badge.kind === 'risky')).toBe(true)
+  })
+
+  it('marks a flat without details as neither a risk nor an advantage', () => {
+    const badges = getTagBadges({ isTextAnalyzed: true, tags: ['no_flat_info'] }, 'en')
+
+    expect(badges).toEqual([{ kind: 'info', label: 'No flat details', name: 'no_flat_info' }])
   })
 
   it('skips a tag the site does not know', () => {
@@ -57,7 +70,10 @@ describe('getRiskNotes', () => {
 
   it('says nothing for neutral tags', () => {
     expect(
-      getRiskNotes({ isTextAnalyzed: true, tags: ['urgent_sale', 'furniture_included'] }, 'en'),
+      getRiskNotes(
+        { isTextAnalyzed: true, tags: ['urgent_sale', 'furniture_included', 'no_flat_info'] },
+        'en',
+      ),
     ).toEqual([])
   })
 
@@ -88,5 +104,8 @@ describe('getTagNote', () => {
     expect(getTagNote('rented_out', 'ru')).toContain('арендатор')
     expect(getTagNote('owner_direct', 'en')).toContain('no agent')
     expect(getTagNote('furniture_included', 'ru')).toContain('мебель')
+    expect(getTagNote('not_a_flat', 'ru')).toContain('магазин')
+    expect(getTagNote('area_not_all_living', 'en')).toContain('listed area')
+    expect(getTagNote('no_flat_info', 'ka')).toContain('აღწერა')
   })
 })

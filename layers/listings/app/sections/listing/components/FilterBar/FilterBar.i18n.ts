@@ -49,7 +49,7 @@ export const filterMessages = {
     sortSquareMeterPrice: 'Price per m²',
     trusted: 'No risk flags',
     trustedHint:
-      'Hides flats whose description mentions an unfinished building, installments, extra costs or tenants, and flats not checked yet. The check is automatic and can miss things.',
+      'Hides flats whose description mentions an unfinished building, installments, extra costs or tenants, listings that are not a flat or count a yard or an attic as area, and flats not checked yet. The check is automatic and can miss things.',
   },
   ka: {
     aiHint: 'ერთი მოდელი ფოტოებს უყურებს, მეორე აღწერას კითხულობს. ორივეს შეუძლია შეცდომა.',
@@ -101,7 +101,7 @@ export const filterMessages = {
     sortSquareMeterPrice: 'ფასი 1 მ²-ზე',
     trusted: 'რისკების გარეშე',
     trustedHint:
-      'მალავს ბინებს, რომელთა აღწერაში ნახსენებია დაუმთავრებელი მშენებლობა, განვადება, ცალკე დამატებითი ხარჯები ან მდგმურები, და ბინებს, რომლებიც ჯერ არ შემოწმებულა. შემოწმება ავტომატურია და შეიძლება რაღაც გამოტოვოს.',
+      'მალავს ბინებს, რომელთა აღწერაში ნახსენებია დაუმთავრებელი მშენებლობა, განვადება, ცალკე დამატებითი ხარჯები ან მდგმურები, განცხადებებს, სადაც არ იყიდება ბინა ან ფართობში შედის ეზო ან სხვენი, და ბინებს, რომლებიც ჯერ არ შემოწმებულა. შემოწმება ავტომატურია და შეიძლება რაღაც გამოტოვოს.',
   },
   ru: {
     aiHint: 'Одна модель смотрит фото, другая читает описание. Обе могут ошибаться.',
@@ -153,6 +153,6 @@ export const filterMessages = {
     sortSquareMeterPrice: 'Цена за м²',
     trusted: 'Без рисков',
     trustedHint:
-      'Скрывает квартиры, у которых в описании недострой, рассрочка, доплаты отдельно или арендаторы, и квартиры, которые ещё не проверены. Проверка автоматическая, она может что-то пропустить.',
+      'Скрывает квартиры, у которых в описании недострой, рассрочка, доплаты отдельно или арендаторы, объявления, где продают не квартиру или в площадь входит двор или чердак, и квартиры, которые ещё не проверены. Проверка автоматическая, она может что-то пропустить.',
   },
 }

@@ -77,7 +77,7 @@
           v-for="badge in tagBadges"
           :key="badge.name"
           class="tag"
-          :class="{ 'tag-risky': badge.risky, 'tag-icon': linkToFlat }">
+          :class="[`tag-${badge.kind}`, { 'tag-icon': linkToFlat }]">
           <InfoHint
             v-if="linkToFlat"
             :label="badge.label">
@@ -268,9 +268,12 @@ const pageUrl = computed(() =>
 )
 // The icon of a tag. In the list it is all the tag shows, so each one has its own.
 const tagIcons: Record<DescriptionTag, IconName> = {
+  area_not_all_living: 'area',
   extras_priced_separately: 'coin-plus',
   furniture_included: 'sofa',
   installment_plan: 'calendar',
+  no_flat_info: 'blank-page',
+  not_a_flat: 'shop',
   not_built_yet: 'hard-hat',
   owner_direct: 'key',
   rented_out: 'user',
@@ -499,7 +502,7 @@ const confidenceNote = computed(() =>
   padding: 3px 10px 3px 8px;
 }
 /* In the list a tag is only its icon; the tap opens the hint with the sentence. Risky tags are amber
-   circles, the advantages (the other tags) green ones. */
+   circles, the advantages green ones, a tag that only informs a grey one. */
 .tag.tag-icon {
   background: none;
   border: 0;
@@ -521,6 +524,11 @@ const confidenceNote = computed(() =>
   background: color-mix(in srgb, var(--grade-mid) 12%, #fff);
   border-color: color-mix(in srgb, var(--grade-mid) 40%, #fff);
   color: var(--grade-mid);
+}
+.tag-icon.tag-info :deep(.hint-button) {
+  background: var(--surface);
+  border-color: var(--border-hover);
+  color: var(--text-dim);
 }
 .tag-icon :deep(.hint-button)::after {
   inset: -8px;

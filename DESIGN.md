@@ -119,15 +119,17 @@ px between rows, 12 px between cards, 14 px of card padding.
 - **Tag badges** (`card-tags` in the card, right under the value badges, above the address): what
   the description says, found by a model, for a flat whose description was analyzed. A pill with a 1
   px `--border-hover` on `--surface`, 13 px semibold `--text` and a small outline icon in front
-  (sofa: furnished, key: from the owner, clock: urgent sale). Risky tags (hard hat: not built yet,
-  calendar: installment plan, coin with plus: extras priced separately, person: rented out) are
-  amber like the middle grade (`--grade-mid` on a 12% mix, 40% border). In the list a tag is only
-  its icon, a 28 px circle (amber for risky, green for the advantages: `--grade-high` on a 10% mix,
-  40% border) that is the button of an `InfoHint` (the `trigger` slot; its label is the tag text);
-  the hint holds the sentence (what a risky tag means, or what the description claims for a neutral
-  one). The flat page keeps the text pills, with the AI mark in front. In the list the AI mark is
-  not in the row (it took room as text); each hint ends with it and "found by a model". Risky first.
-  A flat that was not analyzed shows none, so no badge never says "no risks".
+  (sofa: furnished, key: from the owner, clock: urgent sale, blank page: no flat details). Risky
+  tags (shop: not a flat, square: not all living area, hard hat: not built yet, calendar:
+  installment plan, coin with plus: extras priced separately, person: rented out) are amber like the
+  middle grade (`--grade-mid` on a 12% mix, 40% border). In the list a tag is only its icon, a 28 px
+  circle (amber for risky, green for the advantages: `--grade-high` on a 10% mix, 40% border, grey
+  for "no flat details", which is neither) that is the button of an `InfoHint` (the `trigger` slot;
+  its label is the tag text); the hint holds the sentence (what a risky tag means, or what the
+  description claims for a neutral one). The flat page keeps the text pills, with the AI mark in
+  front. In the list the AI mark is not in the row (it took room as text); each hint ends with it
+  and "found by a model". Risky first. A flat that was not analyzed shows none, so no badge never
+  says "no risks".
 - **AI mark** (`AiMark.vue`): a 10 px chip, "AI" ("ИИ"), neutral `--pill-bg` background and
   `--text-dim` text, 4 px radius, with the tooltip "Found by a model. It can be wrong." It marks
   every fact a model found: the hint of the renovation grade tile and of each tag in the list (a
