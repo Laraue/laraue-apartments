@@ -1,5 +1,6 @@
 export const cardMessages = {
   en: {
+    ads: 'ad | ads',
     design: 'designer finish',
     driveMinutes: '{minutes} min by car',
     gradeHint: 'The grade is set by a model that looks at the photos. It can be wrong.',
@@ -8,6 +9,7 @@ export const cardMessages = {
     more: 'More information',
     new: 'New',
     next: 'Next photo',
+    otherAds: '{ads} for this flat',
     previous: 'Previous photo',
     priceCheck: 'Check the price',
     renovation: 'Renovation',
@@ -22,6 +24,7 @@ export const cardMessages = {
     walkMinutes: '{minutes} min on foot',
   },
   ka: {
+    ads: 'განცხადება | განცხადება',
     design: 'დიზაინერული რემონტი',
     driveMinutes: '{minutes} წთ მანქანით',
     gradeHint: 'შეფასებას აყენებს მოდელი ფოტოების მიხედვით. მას შეუძლია შეცდომა.',
@@ -30,6 +33,7 @@ export const cardMessages = {
     more: 'დეტალურად',
     new: 'ახალი',
     next: 'შემდეგი ფოტო',
+    otherAds: '{ads} ამ ბინაზე',
     previous: 'წინა ფოტო',
     priceCheck: 'შეამოწმეთ ფასი',
     renovation: 'რემონტი',
@@ -44,6 +48,7 @@ export const cardMessages = {
     walkMinutes: '{minutes} წთ ფეხით',
   },
   ru: {
+    ads: 'объявление | объявления | объявлений',
     design: 'дизайнерский ремонт',
     driveMinutes: '{minutes} мин на машине',
     gradeHint: 'Оценку ставит модель по фото. Она может ошибаться.',
@@ -52,6 +57,7 @@ export const cardMessages = {
     more: 'Подробнее',
     new: 'Новое',
     next: 'Следующее фото',
+    otherAds: '{ads} об этой квартире',
     previous: 'Предыдущее фото',
     priceCheck: 'Проверьте цену',
     renovation: 'Ремонт',

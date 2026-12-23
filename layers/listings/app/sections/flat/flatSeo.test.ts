@@ -19,6 +19,7 @@ function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
     comparedFlatsCount: null,
     condition: null,
     district: 'Сабуртало',
+    duplicateOfId: null,
     floorNumber: 3,
     houseNumber: null,
     id: 48_213,
@@ -27,6 +28,8 @@ function createFlat(overrides: Partial<Advertisement> = {}): Advertisement {
     isTextAnalyzed: false,
     link: 'https://source.test/1',
     metroStations: [],
+    otherAdvertisements: [],
+    otherAdvertisementsCount: 0,
     predictedMarketPrice: 0,
     publishedAt: null,
     ratingConfidence: RatingConfidence.High,
@@ -74,6 +77,32 @@ describe('buildFlatSeo', () => {
     expect(buildFlatSeo(createFlat(), 'en').title).toBe(
       '2-room apartment for sale in Saburtalo, Tbilisi, 64.5 m², $118,000',
     )
+  })
+
+  it('names the page of the main ad as the address of every ad of the flat', () => {
+    const main = {
+      district: 'Сабуртало',
+      id: 100,
+      link: 'https://source.test/100',
+      roomsCount: 2,
+      sourceName: 'ss.ge',
+      square: 64,
+      totalPrice: 115_000,
+      updatedAt: '2026-12-10T00:00:00Z',
+    }
+    const other = { ...main, id: 101 }
+
+    const duplicate = createFlat({ duplicateOfId: 100, otherAdvertisements: [main, other] })
+    expect(buildFlatSeo(duplicate, 'en').paths).toMatchObject({
+      en: '/flat/100-2-room-apartment-saburtalo-64m2',
+      ru: '/ru/flat/100-2-room-apartment-saburtalo-64m2',
+    })
+    // the main ad, and an ad whose main one is not shown any more, keep their own address
+    const own = '/flat/48213-2-room-apartment-saburtalo-65m2'
+    expect(buildFlatSeo(createFlat({ otherAdvertisements: [other] }), 'en').paths.en).toBe(own)
+    expect(
+      buildFlatSeo(createFlat({ duplicateOfId: 100, otherAdvertisements: [other] }), 'en').paths.en,
+    ).toBe(own)
   })
 
   it('shows the first photo in link previews', () => {

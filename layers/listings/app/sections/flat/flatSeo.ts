@@ -11,6 +11,7 @@ import {
   localizedPath,
   siteLocales,
 } from '../../../shared/urls'
+import type { FlatAddress } from '../../../shared/urls'
 import type { Advertisement } from '../../shared/advertisement'
 import {
   formatMoney,
@@ -31,6 +32,12 @@ export function buildFlatHeading(flat: Advertisement, locale: Locale): string {
   const kind = flat.roomsCount > 0 ? t('kind', { rooms: flat.roomsCount }) : t('kindStudio')
   const place = flat.district ? `${districtLabel(flat.district, locale)}, ` : ''
   return t('heading', { kind, place })
+}
+
+// The ad whose page search engines should keep: all the ads of one flat name the main one, so their
+// pages do not compete with each other.
+function getMainAd(flat: Advertisement): FlatAddress {
+  return flat.otherAdvertisements.find((other) => other.id === flat.duplicateOfId) ?? flat
 }
 
 // The title, description and picture of a flat's page.
@@ -62,7 +69,7 @@ export function buildFlatSeo(flat: Advertisement, locale: Locale): PageSeo {
     jsonLd: (origin, language) =>
       buildFlatJsonLd(origin, flat, `${heading}, ${square}`, description, language),
     paths: Object.fromEntries(
-      siteLocales.map((code) => [code, localizedPath(flatPath(flat), code)]),
+      siteLocales.map((code) => [code, localizedPath(flatPath(getMainAd(flat)), code)]),
     ) as Record<Locale, string>,
     title: t('title', { heading, price, square }),
   }

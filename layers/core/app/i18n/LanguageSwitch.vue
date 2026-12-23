@@ -31,6 +31,7 @@ import { computed } from 'vue'
 import { NuxtLink } from '#components'
 import { useSwitchLocalePath } from '#imports'
 
+import type { Locale } from './translator'
 import { isLocale } from './translator'
 import { useLocale } from './useI18n'
 
@@ -41,9 +42,15 @@ const switchLocalePath = useSwitchLocalePath()
 
 const options = computed(() =>
   $i18n.locales.value.flatMap(({ code, name }) =>
-    isLocale(code) ? [{ code, href: switchLocalePath(code) || '/', name: name ?? code }] : [],
+    isLocale(code) ? [{ code, href: getPagePath(code), name: name ?? code }] : [],
   ),
 )
+
+// The server never gets the #anchor of the address, so a link that keeps it would differ from the
+// one the server rendered.
+function getPagePath(code: Locale): string {
+  return switchLocalePath(code).split('#')[0] || '/'
+}
 </script>
 
 <style scoped>

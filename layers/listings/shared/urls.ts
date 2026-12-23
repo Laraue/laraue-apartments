@@ -118,6 +118,9 @@ export function flatSlug(flat: FlatAddress): string {
     .join('-')
 }
 
+// The part of the flat page with the other ads of the same flat.
+export const otherAdsAnchor = 'other-ads'
+
 export function flatPath(flat: FlatAddress): string {
   return `/flat/${flatSlug(flat)}`
 }

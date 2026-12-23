@@ -84,6 +84,31 @@ describe('toAdvertisement', () => {
     ).toMatchObject({ valueArea: null, valuePercentile: null, valuePoolSize: null })
   })
 
+  it('keeps the other ads of the flat; an answer without them has none', () => {
+    const other = {
+      district: 'Vake',
+      id: 43,
+      link: 'https://example.test/flat/43',
+      roomsCount: 2,
+      sourceName: 'ss.ge',
+      square: 65,
+      totalPrice: 98_000,
+      updatedAt: '2026-12-03T00:00:00Z',
+    }
+
+    expect(
+      toAdvertisement({ ...dto, duplicateOfId: 43, otherAdvertisements: [other] }),
+    ).toMatchObject({ duplicateOfId: 43, otherAdvertisements: [other] })
+    expect(toAdvertisement({ ...dto, otherAdvertisementsCount: 2 }).otherAdvertisementsCount).toBe(
+      2,
+    )
+    expect(toAdvertisement(dto)).toMatchObject({
+      duplicateOfId: null,
+      otherAdvertisements: [],
+      otherAdvertisementsCount: 0,
+    })
+  })
+
   it('copies the photos and the metro stations', () => {
     const advertisement = toAdvertisement(dto)
 
