@@ -39,8 +39,9 @@ export function createListingFilter(): ListingFilter {
   }
 }
 
-// The address can carry the price, the renovation limits, `risky=1` and `tags=owner_direct,urgent_sale`,
-// so a link opens the same selection. Old links with `trusted=1` ask for what the list shows anyway.
+// The address can carry the price, the renovation limits, `rooms=2`, `risky=1` and
+// `tags=owner_direct,urgent_sale`, so a link opens the same selection; the Telegram bot
+// sends such links. Old links with `trusted=1` ask for what the list shows anyway.
 export function applyListingQuery(filter: ListingFilter, query: ListingQuery): ListingFilter {
   const minPrice = readInteger(query.minPrice)
   const maxPrice = readInteger(query.maxPrice)
@@ -53,6 +54,7 @@ export function applyListingQuery(filter: ListingFilter, query: ListingQuery): L
     maxRenovationRating: maxRenovationRating ?? filter.maxRenovationRating,
     minPrice: minPrice ?? filter.minPrice,
     minRenovationRating: minRenovationRating ?? filter.minRenovationRating,
+    roomsCount: filter.roomsCount.length > 0 ? filter.roomsCount : readRooms(query.rooms),
     showRisky: readFlag(query.risky) || filter.showRisky,
     tags: [...new Set([...filter.tags, ...readTags(query.tags)])],
   }
@@ -63,6 +65,12 @@ function readTags(value: ListingQuery[string]): string[] {
   const text = Array.isArray(value) ? value[0] : value
   const known: readonly string[] = filterableTags
   return (text ?? '').split(',').filter((name) => known.includes(name))
+}
+
+// A number the filter does not offer is skipped. Rooms named by the path win over the query.
+function readRooms(value: ListingQuery[string]): number[] {
+  const rooms = readInteger(value)
+  return rooms !== undefined && rooms >= 1 && rooms <= maxRoomsOption ? [rooms] : []
 }
 
 // `1` or `true` turns a filter on; anything else leaves it as it was.

@@ -129,6 +129,9 @@ export default defineNuxtConfig({
         process.env.NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS ||
         'https://apartments.laraue.com/api/real-estate',
       siteUrl,
+      // The username of the Telegram bot without @, the footer has no link to it while empty. Set
+      // with NUXT_PUBLIC_TELEGRAM_BOT_USERNAME.
+      telegramBotUsername: '',
     },
   },
 
