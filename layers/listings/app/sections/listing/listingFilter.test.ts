@@ -7,6 +7,8 @@ const readTags = (tags: string) => applyListingQuery(createListingFilter(), { ta
 
 const readRisky = (risky: string) => applyListingQuery(createListingFilter(), { risky }).showRisky
 
+const readRooms = (rooms: string) => applyListingQuery(createListingFilter(), { rooms }).roomsCount
+
 describe('createListingFilter', () => {
   it('lists the best flats for their price first, and offers that order first', () => {
     expect(createListingFilter().sortBy).toBe(bestValueSort)
@@ -70,6 +72,20 @@ describe('applyListingQuery', () => {
     const filter = { ...createListingFilter(), showRisky: true }
 
     expect(applyListingQuery(filter, {}).showRisky).toBe(true)
+  })
+
+  it('reads the number of rooms, skipping one the filter does not offer', () => {
+    expect(readRooms('2')).toEqual([2])
+    expect(readRooms('4')).toEqual([4])
+    expect(readRooms('0')).toEqual([])
+    expect(readRooms('5')).toEqual([])
+    expect(readRooms('many')).toEqual([])
+  })
+
+  it('keeps the rooms named by the path when the query has others', () => {
+    const filter = { ...createListingFilter(), roomsCount: [3] }
+
+    expect(applyListingQuery(filter, { rooms: '2' }).roomsCount).toEqual([3])
   })
 
   it('takes the first value of a repeated parameter', () => {
