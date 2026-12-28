@@ -84,7 +84,7 @@ export default defineNuxtConfig({
 
   gtag: {
     enabled: process.env.NODE_ENV === 'production',
-    id: 'G-RGM3JHLBGL',
+    id: 'G-58SPNXM3FJ',
   },
 
   // English at /..., Russian at /ru/..., Georgian at /ka/... The language comes from the address only: no redirect by
