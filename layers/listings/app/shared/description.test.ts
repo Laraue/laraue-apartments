@@ -36,7 +36,7 @@ describe('getDescriptionLanguage', () => {
 })
 
 describe('getTranslationUrl', () => {
-  const page = 'https://apartments.laraue.com/flat/4283-3-room-apartment-vake-saburtalo-61m2'
+  const page = 'https://tbilisiflats.com/flat/4283-3-room-apartment-vake-saburtalo-61m2'
 
   it('opens the Google translation of the page into the language of the site', () => {
     const url = getTranslationUrl(georgian, page, 'en')

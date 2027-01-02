@@ -10,15 +10,15 @@ const seo = {
 
 describe('buildPageHead', () => {
   it('points the canonical address at the page without a query', () => {
-    const head = buildPageHead('https://apartments.laraue.com/', seo, 'en')
+    const head = buildPageHead('https://tbilisiflats.com/', seo, 'en')
 
-    expect(head.canonical).toBe('https://apartments.laraue.com/tbilisi/vake')
+    expect(head.canonical).toBe('https://tbilisiflats.com/tbilisi/vake')
     expect(head.meta.ogUrl).toBe(head.canonical)
   })
 
   it('repeats the title and the description for link previews', () => {
     const { meta } = buildPageHead(
-      'https://apartments.laraue.com',
+      'https://tbilisiflats.com',
       {
         ...seo,
         image: 'https://x/1.jpg',
@@ -41,9 +41,9 @@ describe('buildPageHead', () => {
   })
 
   it('shows the picture of the site when the page has none', () => {
-    const { meta } = buildPageHead('https://apartments.laraue.com', seo, 'en')
+    const { meta } = buildPageHead('https://tbilisiflats.com', seo, 'en')
 
-    expect(meta.ogImage).toBe('https://apartments.laraue.com/og-image.png')
+    expect(meta.ogImage).toBe('https://tbilisiflats.com/og-image.png')
     expect(meta.twitterImage).toBe(meta.ogImage)
     expect(meta.ogImageAlt).toContain('Tbilisi flats')
     expect(meta.ogSiteName).toBe('Laraue Apartments')
