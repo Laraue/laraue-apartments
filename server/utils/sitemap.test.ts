@@ -27,15 +27,11 @@ describe('pageEntries', () => {
       { count: 9, district: 'Исани' },
     ])
 
-    expect(entries.map((entry) => entry.path)).toEqual([
-      '/tbilisi',
-      '/tbilisi/saburtalo',
-      '/tbilisi/vake',
-    ])
+    expect(entries.map((entry) => entry.path)).toEqual(['/', '/saburtalo', '/vake'])
   })
 
   it('has the listing even with no districts', () => {
-    expect(pageEntries([]).map((entry) => entry.path)).toEqual(['/tbilisi'])
+    expect(pageEntries([]).map((entry) => entry.path)).toEqual(['/'])
   })
 })
 
@@ -78,29 +74,29 @@ describe('flatsPage', () => {
 describe('renderUrlSet', () => {
   it('writes absolute addresses and the date of the last change', () => {
     const xml = renderUrlSet('https://tbilisiflats.com/', [
-      { path: '/tbilisi' },
+      { path: '/' },
       { lastModified: '2026-12-10T08:30:00Z', path: '/flat/1-studio-30m2' },
     ])
 
     expect(xml.startsWith('<?xml')).toBe(true)
-    expect(xml).toContain('<url><loc>https://tbilisiflats.com/tbilisi</loc><xhtml:link')
+    expect(xml).toContain('<url><loc>https://tbilisiflats.com/</loc><xhtml:link')
     expect(xml).toContain(
       '<loc>https://tbilisiflats.com/flat/1-studio-30m2</loc><lastmod>2026-12-10T08:30:00.000Z</lastmod>',
     )
   })
 
   it('lists each page in every language, each with links to the whole group', () => {
-    const xml = renderUrlSet('https://a.test', [{ path: '/tbilisi/vake' }])
+    const xml = renderUrlSet('https://a.test', [{ path: '/vake' }])
     const group = [
-      '<xhtml:link rel="alternate" hreflang="en" href="https://a.test/tbilisi/vake"/>',
-      '<xhtml:link rel="alternate" hreflang="ru" href="https://a.test/ru/tbilisi/vake"/>',
-      '<xhtml:link rel="alternate" hreflang="ka" href="https://a.test/ka/tbilisi/vake"/>',
-      '<xhtml:link rel="alternate" hreflang="x-default" href="https://a.test/tbilisi/vake"/>',
+      '<xhtml:link rel="alternate" hreflang="en" href="https://a.test/vake"/>',
+      '<xhtml:link rel="alternate" hreflang="ru" href="https://a.test/ru/vake"/>',
+      '<xhtml:link rel="alternate" hreflang="ka" href="https://a.test/ka/vake"/>',
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://a.test/vake"/>',
     ].join('')
 
-    expect(xml).toContain(`<url><loc>https://a.test/tbilisi/vake</loc>${group}</url>`)
-    expect(xml).toContain(`<url><loc>https://a.test/ru/tbilisi/vake</loc>${group}</url>`)
-    expect(xml).toContain(`<url><loc>https://a.test/ka/tbilisi/vake</loc>${group}</url>`)
+    expect(xml).toContain(`<url><loc>https://a.test/vake</loc>${group}</url>`)
+    expect(xml).toContain(`<url><loc>https://a.test/ru/vake</loc>${group}</url>`)
+    expect(xml).toContain(`<url><loc>https://a.test/ka/vake</loc>${group}</url>`)
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(xml.match(/<url>/g)).toHaveLength(3)
   })

@@ -88,7 +88,7 @@ function readInteger(value: ListingQuery[string]): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed
 }
 
-// The address can name a district and a number of rooms: /tbilisi/saburtalo/2-room.
+// The address can name a district and a number of rooms: /saburtalo/2-room.
 export function applyListingPath(
   filter: ListingFilter,
   selection: { district: null | string; rooms: null | number },

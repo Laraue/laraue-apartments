@@ -4,7 +4,7 @@ import { buildPageHead } from './pageHead'
 
 const seo = {
   description: 'Flats',
-  paths: { en: '/tbilisi/vake', ka: '/ka/tbilisi/vake', ru: '/ru/tbilisi/vake' },
+  paths: { en: '/vake', ka: '/ka/vake', ru: '/ru/vake' },
   title: 'Vake flats',
 }
 
@@ -12,7 +12,7 @@ describe('buildPageHead', () => {
   it('points the canonical address at the page without a query', () => {
     const head = buildPageHead('https://tbilisiflats.com/', seo, 'en')
 
-    expect(head.canonical).toBe('https://tbilisiflats.com/tbilisi/vake')
+    expect(head.canonical).toBe('https://tbilisiflats.com/vake')
     expect(head.meta.ogUrl).toBe(head.canonical)
   })
 
@@ -73,13 +73,13 @@ describe('buildPageHead', () => {
   it('is canonical in its own language and lists every language for hreflang', () => {
     const russian = buildPageHead('https://a.test', seo, 'ru')
 
-    expect(russian.canonical).toBe('https://a.test/ru/tbilisi/vake')
+    expect(russian.canonical).toBe('https://a.test/ru/vake')
     expect(russian.htmlLang).toBe('ru')
     expect(russian.alternates).toEqual([
-      { href: 'https://a.test/tbilisi/vake', hreflang: 'en' },
-      { href: 'https://a.test/ru/tbilisi/vake', hreflang: 'ru' },
-      { href: 'https://a.test/ka/tbilisi/vake', hreflang: 'ka' },
-      { href: 'https://a.test/tbilisi/vake', hreflang: 'x-default' },
+      { href: 'https://a.test/vake', hreflang: 'en' },
+      { href: 'https://a.test/ru/vake', hreflang: 'ru' },
+      { href: 'https://a.test/ka/vake', hreflang: 'ka' },
+      { href: 'https://a.test/vake', hreflang: 'x-default' },
     ])
     expect(russian.meta.ogLocale).toBe('ru_RU')
     expect(russian.meta.ogLocaleAlternate).toEqual(['en_US', 'ka_GE'])

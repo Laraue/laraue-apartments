@@ -115,8 +115,8 @@ describe('buildFlatSeo', () => {
 
     expect(breadcrumbs).toMatchObject({ '@type': 'BreadcrumbList' })
     expect((breadcrumbs.itemListElement as { item: string }[]).map((item) => item.item)).toEqual([
-      'https://tbilisiflats.com/tbilisi',
-      'https://tbilisiflats.com/tbilisi/saburtalo',
+      'https://tbilisiflats.com/',
+      'https://tbilisiflats.com/saburtalo',
       'https://tbilisiflats.com/flat/48213-2-room-apartment-saburtalo-65m2',
     ])
     expect(product).toMatchObject({

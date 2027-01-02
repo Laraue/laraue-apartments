@@ -113,13 +113,6 @@ export default defineNuxtConfig({
     imports: false,
   },
 
-  routeRules: {
-    // The old address of the listing.
-    '/': { redirect: { statusCode: 301, to: '/tbilisi' } },
-    '/ka': { redirect: { statusCode: 301, to: '/ka/tbilisi' } },
-    '/ru': { redirect: { statusCode: 301, to: '/ru/tbilisi' } },
-  },
-
   runtimeConfig: {
     // The address of the API the server renders from, when it differs from the public one (inside
     // the Docker network). Set with NUXT_APARTMENTS_SERVER_BASE_ADDRESS.

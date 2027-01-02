@@ -4,7 +4,7 @@ import type { Locale } from '../i18n/translator'
 // functions of the site origin, so they can be tested; `usePageSeo` writes the result into the head.
 
 export interface BreadcrumbItem {
-  // The address with no origin, like `/tbilisi`.
+  // The address with no origin, like `/vake`.
   path: string
   title: string
 }

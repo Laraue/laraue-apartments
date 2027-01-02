@@ -35,7 +35,7 @@ function createDeps(flats = 21): ListingDeps {
 }
 
 describe('loadListingPageData', () => {
-  it('loads the first page of the whole city for /tbilisi', async () => {
+  it('loads the first page of the whole city for /', async () => {
     const deps = createDeps()
     const data = await loadListingPageData(deps, [], {})
 
@@ -98,6 +98,7 @@ describe('loadListingPageData', () => {
   it('answers nothing for an address that does not exist', async () => {
     const deps = createDeps()
 
+    expect(await loadListingPageData(deps, ['wp-login.php'], {})).toBeNull()
     expect(await loadListingPageData(deps, ['nowhere'], {})).toBeNull()
     expect(await loadListingPageData(deps, ['vake', '9-room'], {})).toBeNull()
     expect(await loadListingPageData(deps, ['vake', '2-room', 'extra'], {})).toBeNull()
@@ -144,7 +145,7 @@ describe('listing SEO', () => {
     expect(buildListingSeo(city!, {}, 'en').noindex).toBe(false)
     expect(buildListingSeo(district!, {}, 'en')).toMatchObject({
       noindex: false,
-      paths: { en: '/tbilisi/vake', ru: '/ru/tbilisi/vake' },
+      paths: { en: '/vake', ru: '/ru/vake' },
     })
   })
 
@@ -159,7 +160,7 @@ describe('listing SEO', () => {
     const seo = buildListingSeo(data!, { minPrice: '50' }, 'en')
 
     expect(seo.noindex).toBe(true)
-    expect(seo.paths.en).toBe('/tbilisi/vake')
+    expect(seo.paths.en).toBe('/vake')
   })
 
   it('writes the site, breadcrumbs and the list of flats for the city page', async () => {
@@ -177,9 +178,9 @@ describe('listing SEO', () => {
     expect(nodes.map((node) => node['@type'])).toEqual(['BreadcrumbList', 'ItemList'])
     const crumbs = (nodes[0]?.itemListElement ?? []) as { item: string }[]
     expect(crumbs.map((item) => item.item)).toEqual([
-      'https://a.test/tbilisi',
-      'https://a.test/tbilisi/vake',
-      'https://a.test/tbilisi/vake/2-room',
+      'https://a.test/',
+      'https://a.test/vake',
+      'https://a.test/vake/2-room',
     ])
   })
 
@@ -191,14 +192,14 @@ describe('listing SEO', () => {
     expect(seo.title).toBe(
       '2-комнатные квартиры на продажу в Ваке, Тбилиси, Грузия: рейтинг по качеству ремонта',
     )
-    expect(seo.paths.ru).toBe('/ru/tbilisi/vake/2-room')
+    expect(seo.paths.ru).toBe('/ru/vake/2-room')
 
     const nodes = seo.jsonLd?.('https://a.test', 'ru') ?? []
     const crumbs = (nodes[0]?.itemListElement ?? []) as { item: string }[]
     expect(crumbs.map((item) => item.item)).toEqual([
-      'https://a.test/ru/tbilisi',
-      'https://a.test/ru/tbilisi/vake',
-      'https://a.test/ru/tbilisi/vake/2-room',
+      'https://a.test/ru',
+      'https://a.test/ru/vake',
+      'https://a.test/ru/vake/2-room',
     ])
   })
 })
