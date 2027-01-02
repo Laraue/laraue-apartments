@@ -1,14 +1,12 @@
 // The addresses of the public pages and how they are built from the data. This module has no Vue and
 // no Nuxt, because the server (the sitemap) builds the same addresses as the pages do.
 
-export const listingBasePath = '/tbilisi'
-
 // The languages of the site. English is at the address itself, Russian under /ru, Georgian under /ka.
 export type SiteLocale = 'en' | 'ka' | 'ru'
 
 export const siteLocales: SiteLocale[] = ['en', 'ru', 'ka']
 
-// The address of a page in a language: `/tbilisi` becomes `/ru/tbilisi`.
+// The address of a page in a language: `/vake` becomes `/ru/vake`.
 export function localizedPath(path: string, locale: SiteLocale): string {
   if (locale === 'en') {
     return path
@@ -105,9 +103,8 @@ export function parseRoomsSlug(slug: string): null | number {
 }
 
 export function listingPath(district?: string, rooms?: number): string {
-  return [listingBasePath, district && districtSlug(district), rooms && roomsSlug(rooms)]
-    .filter(Boolean)
-    .join('/')
+  const segments = [district && districtSlug(district), rooms && roomsSlug(rooms)].filter(Boolean)
+  return `/${segments.join('/')}`
 }
 
 export function flatSlug(flat: FlatAddress): string {

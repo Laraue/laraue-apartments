@@ -4,20 +4,20 @@ import { absoluteUrl, breadcrumbList, serializeJsonLd, webSite } from './jsonLd'
 
 describe('jsonLd', () => {
   it('joins the origin and the path with one slash', () => {
-    expect(absoluteUrl('https://a.test/', '/tbilisi')).toBe('https://a.test/tbilisi')
+    expect(absoluteUrl('https://a.test/', '/')).toBe('https://a.test/')
     expect(absoluteUrl('https://a.test', '/')).toBe('https://a.test/')
   })
 
   it('numbers the breadcrumbs from 1 with absolute addresses', () => {
     const node = breadcrumbList('https://a.test', [
-      { path: '/tbilisi', title: 'Tbilisi' },
-      { path: '/tbilisi/vake', title: 'Vake' },
+      { path: '/', title: 'Tbilisi' },
+      { path: '/vake', title: 'Vake' },
     ])
 
     expect(node['@type']).toBe('BreadcrumbList')
     expect(node.itemListElement).toEqual([
-      { '@type': 'ListItem', item: 'https://a.test/tbilisi', name: 'Tbilisi', position: 1 },
-      { '@type': 'ListItem', item: 'https://a.test/tbilisi/vake', name: 'Vake', position: 2 },
+      { '@type': 'ListItem', item: 'https://a.test/', name: 'Tbilisi', position: 1 },
+      { '@type': 'ListItem', item: 'https://a.test/vake', name: 'Vake', position: 2 },
     ])
   })
 

@@ -50,9 +50,9 @@ describe('rooms', () => {
 
 describe('listingPath', () => {
   it('builds the listing, district and rooms addresses', () => {
-    expect(listingPath()).toBe('/tbilisi')
-    expect(listingPath('Сабуртало')).toBe('/tbilisi/saburtalo')
-    expect(listingPath('Сабуртало', 2)).toBe('/tbilisi/saburtalo/2-room')
+    expect(listingPath()).toBe('/')
+    expect(listingPath('Сабуртало')).toBe('/saburtalo')
+    expect(listingPath('Сабуртало', 2)).toBe('/saburtalo/2-room')
   })
 })
 
@@ -88,8 +88,8 @@ describe('flat addresses', () => {
 
 describe('localizedPath', () => {
   it('leaves English as it is and puts Russian under /ru', () => {
-    expect(localizedPath('/tbilisi/vake', 'en')).toBe('/tbilisi/vake')
-    expect(localizedPath('/tbilisi/vake', 'ru')).toBe('/ru/tbilisi/vake')
+    expect(localizedPath('/vake', 'en')).toBe('/vake')
+    expect(localizedPath('/vake', 'ru')).toBe('/ru/vake')
     expect(localizedPath('/', 'ru')).toBe('/ru')
     expect(localizedPath('/flat/1-studio-30m2', 'ru')).toBe('/ru/flat/1-studio-30m2')
   })

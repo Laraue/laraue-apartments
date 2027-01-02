@@ -14,13 +14,13 @@ import { createError, useAsyncData, useRoute } from 'nuxt/app'
 import { useLocale } from '#layers/core/app/i18n/useI18n'
 import { usePageSeo } from '#layers/core/app/seo/usePageSeo'
 
-import { createListingDeps } from '../../sections/listing/ListingPage.deps.impl'
-import ListingPage from '../../sections/listing/ListingPage.vue'
-import { buildListingSeo } from '../../sections/listing/listingSeo'
-import { loadListingPageData } from '../../sections/listing/loadListingPageData'
-import { useApartmentsClient } from '../../shared/composables/useApartmentsClient'
+import { createListingDeps } from '../sections/listing/ListingPage.deps.impl'
+import ListingPage from '../sections/listing/ListingPage.vue'
+import { buildListingSeo } from '../sections/listing/listingSeo'
+import { loadListingPageData } from '../sections/listing/loadListingPageData'
+import { useApartmentsClient } from '../shared/composables/useApartmentsClient'
 
-// /tbilisi, /tbilisi/{district} and /tbilisi/{district}/{n}-room
+// /, /{district} and /{district}/{n}-room; any other address with no page of its own ends here too
 const route = useRoute()
 const deps = createListingDeps(useApartmentsClient())
 const segments = [route.params.path ?? []].flat().filter(Boolean)

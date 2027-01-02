@@ -92,15 +92,15 @@ browser as the visitor scrolls. In a container the server reaches the API throug
 
 ### Addresses
 
-| Address                        | Page                                                              |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `/`, `/ru`, `/ka`              | 301 to `/tbilisi`, `/ru/tbilisi`, `/ka/tbilisi`                   |
-| `/ru/...`, `/ka/...`           | The same pages in Russian and Georgian (see Languages)            |
-| `/tbilisi`                     | All flats                                                         |
-| `/tbilisi/{district}`          | A district (slug from the district name, `urls.ts`)               |
-| `/tbilisi/{district}/{n}-room` | Rooms in a district (`1-room`, `2-room`, `3-room`, `4-plus-room`) |
-| `/flat/{id}-{description}`     | A flat; a wrong description is redirected (301)                   |
-| `/sitemap.xml`, `/robots.txt`  | Server routes (see Sitemap below)                                 |
+| Address                       | Page                                                              |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `/ru/...`, `/ka/...`          | The same pages in Russian and Georgian (see Languages)            |
+| `/`                           | All flats                                                         |
+| `/{district}`                 | A district (slug from the district name, `urls.ts`)               |
+| `/{district}/{n}-room`        | Rooms in a district (`1-room`, `2-room`, `3-room`, `4-plus-room`) |
+| `/tbilisi/...`                | The old addresses: 301 to the same address without `/tbilisi`     |
+| `/flat/{id}-{description}`    | A flat; a wrong description is redirected (301)                   |
+| `/sitemap.xml`, `/robots.txt` | Server routes (see Sitemap below)                                 |
 
 ### Look and layout
 

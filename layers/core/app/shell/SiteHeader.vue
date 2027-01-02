@@ -32,7 +32,7 @@ const { t } = useI18n({
   ru: { brand: 'Laraue Apartments' },
 })
 
-const homePath = computed(() => localePath('/tbilisi'))
+const homePath = computed(() => localePath('/'))
 </script>
 
 <style scoped>

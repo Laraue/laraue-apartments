@@ -4,7 +4,7 @@
     <h1>{{ title }}</h1>
     <p>{{ message }}</p>
     <NuxtLink
-      :to="localePath('/tbilisi')"
+      :to="localePath('/')"
       @click="clearError()">
       {{ t('home') }}
     </NuxtLink>

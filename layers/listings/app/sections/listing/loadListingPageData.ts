@@ -16,7 +16,7 @@ export interface ListingPageData {
   rooms: null | number
 }
 
-// What the route needs before the page can be shown. The segments are what follows /tbilisi:
+// What the route needs before the page can be shown. The segments are the parts of the address:
 // nothing, a district, or a district and a number of rooms. Returns null for an address that does
 // not exist (an unknown district, a number of rooms nobody offers, too many segments).
 export async function loadListingPageData(
@@ -27,6 +27,10 @@ export async function loadListingPageData(
   const [districtSegment, roomsSegment, ...rest] = segments
   const rooms = roomsSegment === undefined ? null : parseRoomsSlug(roomsSegment)
   if (rest.length > 0 || (roomsSegment !== undefined && rooms === null)) {
+    return null
+  }
+  // Addresses like /wp-login.php come here as well: no need to ask the API about them.
+  if (districtSegment !== undefined && !/^[a-z0-9-]+$/.test(districtSegment)) {
     return null
   }
 
