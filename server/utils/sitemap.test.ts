@@ -77,15 +77,15 @@ describe('flatsPage', () => {
 
 describe('renderUrlSet', () => {
   it('writes absolute addresses and the date of the last change', () => {
-    const xml = renderUrlSet('https://apartments.laraue.com/', [
+    const xml = renderUrlSet('https://tbilisiflats.com/', [
       { path: '/tbilisi' },
       { lastModified: '2026-12-10T08:30:00Z', path: '/flat/1-studio-30m2' },
     ])
 
     expect(xml.startsWith('<?xml')).toBe(true)
-    expect(xml).toContain('<url><loc>https://apartments.laraue.com/tbilisi</loc><xhtml:link')
+    expect(xml).toContain('<url><loc>https://tbilisiflats.com/tbilisi</loc><xhtml:link')
     expect(xml).toContain(
-      '<loc>https://apartments.laraue.com/flat/1-studio-30m2</loc><lastmod>2026-12-10T08:30:00.000Z</lastmod>',
+      '<loc>https://tbilisiflats.com/flat/1-studio-30m2</loc><lastmod>2026-12-10T08:30:00.000Z</lastmod>',
     )
   })
 

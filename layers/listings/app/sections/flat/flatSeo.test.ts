@@ -6,7 +6,7 @@ import type { Advertisement } from '../../shared/advertisement'
 import { RatingConfidence } from '../../shared/advertisement'
 import { buildFlatHeading, buildFlatSeo } from './flatSeo'
 
-const origin = 'https://apartments.laraue.com'
+const origin = 'https://tbilisiflats.com'
 
 const photo = (url: string) => ({ grade: null, kind: null, url })
 
@@ -115,9 +115,9 @@ describe('buildFlatSeo', () => {
 
     expect(breadcrumbs).toMatchObject({ '@type': 'BreadcrumbList' })
     expect((breadcrumbs.itemListElement as { item: string }[]).map((item) => item.item)).toEqual([
-      'https://apartments.laraue.com/tbilisi',
-      'https://apartments.laraue.com/tbilisi/saburtalo',
-      'https://apartments.laraue.com/flat/48213-2-room-apartment-saburtalo-65m2',
+      'https://tbilisiflats.com/tbilisi',
+      'https://tbilisiflats.com/tbilisi/saburtalo',
+      'https://tbilisiflats.com/flat/48213-2-room-apartment-saburtalo-65m2',
     ])
     expect(product).toMatchObject({
       '@type': 'Product',
@@ -129,7 +129,7 @@ describe('buildFlatSeo', () => {
         availability: 'https://schema.org/InStock',
         price: 118_000,
         priceCurrency: 'USD',
-        url: 'https://apartments.laraue.com/flat/48213-2-room-apartment-saburtalo-65m2',
+        url: 'https://tbilisiflats.com/flat/48213-2-room-apartment-saburtalo-65m2',
       },
       sku: '48213',
     })

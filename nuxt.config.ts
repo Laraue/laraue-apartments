@@ -10,7 +10,7 @@ import {
 } from './layers/core/app/constants/site'
 
 // Public origin of the site (override with NUXT_PUBLIC_SITE_URL): canonical and og:url are built from it.
-const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://apartments.laraue.com'
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://tbilisiflats.com'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 // Host config. The areas are Nuxt layers in `layers/` (core, listings), registered automatically.
@@ -127,7 +127,7 @@ export default defineNuxtConfig({
     public: {
       apartmentsBaseAddress:
         process.env.NUXT_PUBLIC_APARTMENTS_BASE_ADDRESS ||
-        'https://apartments.laraue.com/api/real-estate',
+        'https://tbilisiflats.com/api/real-estate',
       siteUrl,
       // The username of the Telegram bot without @, the footer has no link to it while empty. Set
       // with NUXT_PUBLIC_TELEGRAM_BOT_USERNAME.
